@@ -1,7 +1,7 @@
 {
   "app": "NanotechSoft-Cifras",
   "version": 7,
-  "date": "2026-11-28T22:20:00.000Z",
+  "date": "2026-12-05T23:40:07.120Z",
   "db": {
     "version": 7,
     "songs": [
@@ -5076,6 +5076,16 @@
         "text": "",
         "pending": true,
         "observation": ""
+      },
+      {
+        "id": "bombeiros_2026_112",
+        "title": "Você Vai Ver",
+        "artist": "Zezé Di Camargo e Luciano",
+        "key": "E",
+        "html": "",
+        "text": "INT[B C#m G#7 A E B7 E B7]\nPRT1[E B/D# C#m C#m/B A G#m F#m F#m/E B/D# G#7 C#m A E B E B7]\nPRT2[E B/D# C#m C#m/B A G#m F#m F#m/E B/D# G#7 C#m A E B E B7]\nREF[E B C#m E7 A E/G# A/B B][E B C#m E7 A E/G# A/B B]\nSOLO[E B C#m G#7 A E B7 E B7]\nPRT2+REF+REF\nFNL[E/G# A/B B E]\n",
+        "pending": false,
+        "observation": "Tom transposto para Mi maior (E). Cifra em formato de acordes/partes, sem letra."
       }
     ],
     "reps": [
@@ -5264,7 +5274,8 @@
           "m0007",
           "rissato_10096",
           "rissato_10097",
-          "m0005"
+          "m0005",
+          "bombeiros_2026_112"
         ]
       },
       {
