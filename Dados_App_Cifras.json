@@ -1,7 +1,7 @@
 {
   "app": "NanotechSoft-Cifras",
   "version": 7,
-  "date": "2026-12-05T23:43:22.708Z",
+  "date": "2026-12-05T23:56:03.584Z",
   "db": {
     "version": 7,
     "songs": [
@@ -2745,13 +2745,13 @@
       },
       {
         "id": "m0306",
-        "title": "VIVENDO AQUI NO MATO",
-        "artist": "",
-        "key": "",
-        "html": "<div class=\"cifra-pre\" data-cifra-nome=\"VIVENDO AQUI NO MATO\">\n<div class=\"cifra-line\">PART1[E G# C# C# A E F# F# G# G# ][C# A E F# . E pass B(C# D#)]</div>\n<div class=\"cifra-line\">REF[E E G# G# A B E B(C# D#)]</div>\n</div>",
+        "title": "Vivendo Aqui no Mato",
+        "artist": "Zé Neto & Cristiano (part. Trio Parada Dura)",
+        "key": "B",
+        "html": "<div class=\"cifra-pre\" data-cifra-nome=\"Vivendo Aqui no Mato\">\n<div class=\"cifra-line\">PART1[B D# G# G# E B C# C# D# D# ][G# E B C# . B pass F#(G# A#)]</div>\n<div class=\"cifra-line\">REF[B B D# D# E F# B F#(G# A#)]</div>\n</div>",
         "text": null,
         "pending": false,
-        "observation": "Importado do documento Acústico.docx"
+        "observation": "Cifra já existente no banco, transposta para Si maior (B) e adicionada ao repertório Bombeiros."
       },
       {
         "id": "m0307",
@@ -5286,7 +5286,8 @@
           "rissato_10097",
           "m0005",
           "bombeiros_2026_112",
-          "bombeiros_2026_113"
+          "bombeiros_2026_113",
+          "m0306"
         ]
       },
       {
