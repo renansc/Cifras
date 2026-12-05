@@ -1,7 +1,7 @@
 {
   "app": "NanotechSoft-Cifras",
   "version": 7,
-  "date": "2026-12-05T23:40:07.120Z",
+  "date": "2026-12-05T23:43:22.708Z",
   "db": {
     "version": 7,
     "songs": [
@@ -5086,6 +5086,16 @@
         "text": "INT[B C#m G#7 A E B7 E B7]\nPRT1[E B/D# C#m C#m/B A G#m F#m F#m/E B/D# G#7 C#m A E B E B7]\nPRT2[E B/D# C#m C#m/B A G#m F#m F#m/E B/D# G#7 C#m A E B E B7]\nREF[E B C#m E7 A E/G# A/B B][E B C#m E7 A E/G# A/B B]\nSOLO[E B C#m G#7 A E B7 E B7]\nPRT2+REF+REF\nFNL[E/G# A/B B E]\n",
         "pending": false,
         "observation": "Tom transposto para Mi maior (E). Cifra em formato de acordes/partes, sem letra."
+      },
+      {
+        "id": "bombeiros_2026_113",
+        "title": "Pão de Mel",
+        "artist": "Zezé Di Camargo e Luciano",
+        "key": "Eb",
+        "html": "",
+        "text": "INT[Eb Bb7 Ab Bb7]\nPRT1[Eb Bb7 Ab Bb7]\nPRE[Fm Ab Eb Fm Ab Eb Bb7]\nREF[Eb Bb7 Fm Bb7 Eb][Bb7 Fm Bb7 Eb]\nSOLO[Eb Bb7 Ab Bb7]\nREF+REF\nFNL[Ab Bb7 Eb Eb7][Ab Bb7 Eb]\n",
+        "pending": false,
+        "observation": "Tom transposto para Mi bemol maior (Eb)."
       }
     ],
     "reps": [
@@ -5275,7 +5285,8 @@
           "rissato_10096",
           "rissato_10097",
           "m0005",
-          "bombeiros_2026_112"
+          "bombeiros_2026_112",
+          "bombeiros_2026_113"
         ]
       },
       {
