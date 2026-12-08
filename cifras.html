@@ -1378,7 +1378,7 @@ window.addEventListener('load',()=>{ntApplyMode();if(ntMode==='normal')ntClose()
      current.key=keyInput.value.trim();
      current.observation=observationInput.value.trim();
      const youtubeValue=youtubeInput.value.trim();
-     if(youtubeValue&&!/^https?:\\/\\/(?:www\\.|music\\.)?(?:youtube\\.com|youtu\\.be)\\//i.test(youtubeValue))return alert("Informe um link válido do YouTube.");
+     if(youtubeValue&&!/^https?:\/\/(?:www\.|music\.)?(?:youtube\.com|youtu\.be)\//i.test(youtubeValue))return alert("Informe um link válido do YouTube.");
      current.youtubeUrl=youtubeValue;
      if(area.value!==(typeof textof==="function"?textof({text:previous.text,html:previous.html}):(previous.text||""))){
        current.text=area.value;
