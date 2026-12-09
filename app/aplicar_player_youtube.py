@@ -4,10 +4,10 @@ target = Path("saida/NanotechSoft-Cifras.html")
 html = target.read_text(encoding="utf-8")
 
 CSS = r'''/* NT_PLAYER_COMPACT_V3 */
-#float{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);position:fixed;left:4px;right:4px;bottom:4px;width:auto;max-width:none;align-items:center;gap:7px;padding:5px 7px;background:#111;border:1px solid #405447;border-radius:8px;z-index:40;box-shadow:0 4px 18px #0008}
-#nt-player{grid-column:1;flex:none;width:100%;min-width:0;max-width:100%;overflow:hidden;display:flex;align-items:center;gap:5px;margin:0;padding:0;background:transparent;color:#f3f6f3;border:0;font:12px Arial,sans-serif;position:relative;z-index:1;pointer-events:none}
+#float{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;position:fixed;left:4px;right:4px;bottom:4px;width:auto;max-width:none;align-items:center;gap:7px;padding:5px 7px;background:#111;border:1px solid #405447;border-radius:8px;z-index:40;box-shadow:0 4px 18px #0008}
+#nt-player{grid-column:1;grid-row:1;flex:none;width:100%;min-width:0;max-width:100%;overflow:hidden;display:flex;align-items:center;gap:5px;margin:0;padding:0;background:transparent;color:#f3f6f3;border:0;font:12px Arial,sans-serif;position:relative;z-index:1;pointer-events:none}
 #nt-player button,#nt-player select,#nt-player input{pointer-events:auto}
-#nt-stage-controls{grid-column:2;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:4px;min-width:0;width:100%;position:relative;z-index:2}
+#nt-stage-controls{grid-column:1;grid-row:2;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;min-width:0;width:100%;position:relative;z-index:2}
 #nt-stage-controls>button{position:relative;z-index:2;flex:1 1 auto;min-width:0;pointer-events:auto}
 #nt-stage-controls button{font-size:11px;padding:6px 7px;white-space:nowrap}
 #nt-player .ntp-toolbar{display:flex;align-items:center;gap:5px;flex-wrap:nowrap;min-width:0;width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain}
@@ -26,7 +26,7 @@ CSS = r'''/* NT_PLAYER_COMPACT_V3 */
 #nt-player.ntp-expanded .ntp-extra{display:flex}
 #nt-player .ntp-progress{display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums;color:#c7d8ca;flex:1 1 150px}
 #nt-player .ntp-progress input{flex:1;min-width:70px}
-@media(max-width:900px){#float{grid-template-columns:minmax(0,1fr)}#nt-player{grid-column:1;width:100%;max-width:100%;min-width:0;overflow-x:auto}#nt-stage-controls{grid-column:1;justify-content:center}#nt-player .ntp-toolbar{flex-wrap:wrap}#nt-player #ntp-status{flex-basis:100%;order:99}}
+@media(max-width:900px){#float{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto}#nt-player{grid-column:1;grid-row:1;width:100%;max-width:100%;min-width:0;overflow-x:auto}#nt-stage-controls{grid-column:1;grid-row:2;justify-content:center}#nt-player .ntp-toolbar{flex-wrap:wrap}#nt-player #ntp-status{flex-basis:100%;order:99}}
 @media print{#float,#ntp-frame-wrap{display:none!important}}
 '''
 PLAYER = "<section id=\"nt-player\" aria-label=\"Player da música\">\n <div class=\"ntp-toolbar\">\n  <span class=\"ntp-brand\">♫ YOUTUBE</span>\n  <button type=\"button\" id=\"ntp-visualizar\">▶ VISUALIZAR VÍDEO</button>\n  <button type=\"button\" id=\"ntp-play\">▶/Ⅱ</button>\n  <button type=\"button\" id=\"ntp-back\">↶ 5s</button>\n  <button type=\"button\" id=\"ntp-forward\">5s ↷</button>\n  <label>VELOCIDADE <select id=\"ntp-speed\"><option value=\"0.5\">0,50x</option><option value=\"0.75\">0,75x</option><option value=\"1\" selected>1,00x</option><option value=\"1.25\">1,25x</option><option value=\"1.5\">1,50x</option><option value=\"2\">2,00x</option></select></label>\n  <label>VOL. <input id=\"ntp-volume\" type=\"range\" min=\"0\" max=\"100\" value=\"80\"></label>\n  <span id=\"ntp-status\">Selecione uma música com vídeo cadastrado</span>\n </div>\n <div id=\"ntp-frame-wrap\"><div id=\"ntp-frame\"></div></div>\n <div class=\"ntp-extra\">\n  <strong>LOOP A–B</strong><button type=\"button\" id=\"ntp-mark-a\">MARCAR A</button><span id=\"ntp-a\">A: --:--</span>\n  <button type=\"button\" id=\"ntp-mark-b\">MARCAR B</button><span id=\"ntp-b\">B: --:--</span>\n  <button type=\"button\" id=\"ntp-loop-toggle\" aria-pressed=\"false\">⟲ LOOP DESLIGADO</button><button type=\"button\" id=\"ntp-loop-clear\">LIMPAR</button>\n  <div class=\"ntp-progress\"><span id=\"ntp-current\">00:00</span><input id=\"ntp-seek\" type=\"range\" min=\"0\" max=\"1000\" value=\"0\"><span id=\"ntp-duration\">00:00</span></div>\n </div>\n</section><div id=\"nt-stage-controls\">"
@@ -133,7 +133,7 @@ PLAYER_SCRIPT = r'''/* NANOTECH_YOUTUBE_STUDY_PLAYER_V3 */
   const current=typeof song==='function'?song(id):null;
   const videoUrl=current?(current.youtubeUrl||current.youtube||current.videoUrl||''):'';
   selectVideo(parseVideoId(videoUrl));
-  const bar=$('float');if(bar)bar.style.display='flex';
+  const bar=$('float');if(bar)bar.style.display='grid';
  };
  const oldEdit=window.editsong;
  if(typeof oldEdit==='function')window.editsong=function(id){oldEdit(id);const s=id&&typeof song==='function'?song(id):null;if($('syoutube'))$('syoutube').value=s?(s.youtubeUrl||''):''};
