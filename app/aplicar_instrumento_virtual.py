@@ -17,6 +17,9 @@ css = r"""
 /* NT_CIFRAS_VIRTUAL_INSTRUMENT_V1 — layout teclado inferior 50% */
 #nt-vi-panel{display:none;position:fixed;left:0;right:0;bottom:0;top:auto;width:100vw;height:50vh;height:50dvh;z-index:1200;background:#07100df2;color:#f2f8f2;font:14px Arial,sans-serif;padding:0;overflow:hidden;touch-action:pan-y}
 #nt-vi-panel.open{display:flex;align-items:stretch;justify-content:flex-end}
+#nt-vi-panel.controller-full{inset:0;width:100vw;height:100vh;height:100dvh;border-radius:0;z-index:3000}
+#nt-vi-panel.controller-full .ntvi-shell{border-radius:0;padding:12px 14px 8px}
+#nt-vi-panel.controller-full .ntvi-keyboard-wrap{padding:8px 3px 10px}
 #nt-vi-panel .ntvi-shell{box-sizing:border-box;width:100%;height:100%;min-height:0;background:linear-gradient(145deg,#1a3023,#0c1711);border:1px solid #62836b;border-bottom:0;border-radius:14px 14px 0 0;padding:7px 10px 5px;box-shadow:0 -8px 30px #0008;display:flex;flex-direction:column;gap:3px}
 #nt-vi-panel .ntvi-head{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin:0;min-height:28px}
 #nt-vi-panel .ntvi-title{font-weight:800;color:#c4ef9a;font-size:13px;flex:1;white-space:nowrap}
@@ -39,7 +42,8 @@ css = r"""
 #nt-vi-panel .ntvi-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:nowrap;color:#aebfb1;font-size:9px;min-height:14px}
 @media(max-width:600px){#nt-vi-panel .ntvi-shell{padding:5px 5px 3px;gap:2px}#nt-vi-panel .ntvi-title{font-size:11px}#nt-vi-panel .ntvi-head{min-height:25px}#nt-vi-panel .ntvi-controls{gap:4px;min-height:28px}#nt-vi-panel button,#nt-vi-panel select{padding:5px 6px;font-size:9px}#nt-vi-panel label{font-size:9px;gap:3px}#nt-vi-panel input[type=range]{width:48px}#nt-vi-panel .ntvi-foot{font-size:8px}}
 @media(max-height:420px){#nt-vi-panel .ntvi-foot{display:none}#nt-vi-panel .ntvi-head{min-height:22px}#nt-vi-panel .ntvi-controls{min-height:24px}}
-body.ntvi-open #float{bottom:calc(50vh + 4px);bottom:calc(50dvh + 4px)}\n@media print{#nt-vi-panel{display:none!important}}
+body.ntvi-open #float{bottom:calc(50vh + 4px);bottom:calc(50dvh + 4px)}
+@media print{#nt-vi-panel{display:none!important}}
 """
 if "</head>" not in html:
     raise SystemExit("ERRO: não encontrei </head>.")
@@ -48,7 +52,7 @@ html = html.replace("</head>", "<style>\n" + css + "\n</style>\n</head>", 1)
 panel = r"""
 <div id="nt-vi-panel" aria-label="Instrumento virtual">
  <section class="ntvi-shell">
-  <div class="ntvi-head"><span class="ntvi-title">♫ INSTRUMENTO VIRTUAL — CIFRAS</span><button type="button" id="ntvi-close">FECHAR ✕</button></div>
+  <div class="ntvi-head"><span class="ntvi-title">♫ CONTROLADOR MIDI — CIFRAS</span><button type="button" id="ntvi-fullscreen">TELA CHEIA</button><button type="button" id="ntvi-audio-reset">ATUALIZAR SAÍDA</button><button type="button" id="ntvi-close">FECHAR ✕</button></div>
   <div class="ntvi-controls">
    <label>TIMBRE
     <select id="ntvi-preset">
@@ -61,7 +65,7 @@ panel = r"""
    <div class="ntvi-octave"><button type="button" id="ntvi-oct-down">− OITAVA</button><strong id="ntvi-oct-label">C3–B4</strong><button type="button" id="ntvi-oct-up">+ OITAVA</button></div>
    <label>VOLUME <input type="range" id="ntvi-volume" min="0" max="100" value="70"></label>
   </div>
-  <div class="ntvi-status" id="ntvi-status">Toque nas teclas para ouvir. O áudio é gerado no próprio navegador.</div>
+  <div class="ntvi-status" id="ntvi-status">Toque nas teclas para ouvir. Se usar fone Bluetooth, selecione-o como saída de mídia no Android.</div>
   <div class="ntvi-keyboard-wrap"><div class="ntvi-keyboard" id="ntvi-keyboard" role="group" aria-label="Teclado de duas oitavas"></div></div>
   <div class="ntvi-foot"><span>Teclado sensível ao toque • Polifonia • Sem instalação de sintetizador externo</span><span id="ntvi-note">Nota: —</span></div>
  </section>
@@ -145,13 +149,18 @@ js = r"""
   const release=e=>{e.preventDefault();up(note,el)};
   el.addEventListener('pointerup',release);el.addEventListener('pointercancel',release);el.addEventListener('lostpointercapture',()=>up(note,el));
  }
- open.addEventListener('click',()=>{panel.classList.add('open');document.body.classList.add('ntvi-open');});
- $('ntvi-close').addEventListener('click',()=>{releaseAll();panel.classList.remove('open');document.body.classList.remove('ntvi-open')});
+ function openController(full=false){panel.classList.add('open');document.body.classList.add('ntvi-open');panel.classList.toggle('controller-full',!!full);$('ntvi-fullscreen').textContent=full?'SAIR DA TELA CHEIA':'TELA CHEIA';}
+ window.NTopenController=()=>openController(true);
+ open.addEventListener('click',()=>openController(false));
+ $('ntvi-fullscreen').addEventListener('click',()=>openController(!panel.classList.contains('controller-full')));
+ $('ntvi-audio-reset').addEventListener('click',()=>{releaseAll();if(audio){const old=audio;audio=null;master=null;old.close().catch(()=>{});}status('Saída de áudio atualizada. Confira no Android se o fone está selecionado como saída de mídia e toque numa tecla para reiniciar o áudio.');});
+ $('ntvi-close').addEventListener('click',()=>{releaseAll();panel.classList.remove('open','controller-full');document.body.classList.remove('ntvi-open')});
  $('ntvi-oct-down').addEventListener('click',()=>{base=Math.max(24,base-12);render()});
  $('ntvi-oct-up').addEventListener('click',()=>{base=Math.min(84,base+12);render()});
  $('ntvi-preset').addEventListener('change',e=>{preset=e.target.value;status('Timbre selecionado: '+e.target.options[e.target.selectedIndex].text)});
  $('ntvi-volume').addEventListener('input',e=>{if(master)master.gain.setTargetAtTime(Number(e.target.value)/100,audio.currentTime,0.015)});
  window.addEventListener('blur',releaseAll);
+ if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)navigator.mediaDevices.addEventListener('devicechange',()=>{if(audio&&audio.state==='running')audio.suspend().then(()=>audio.resume()).catch(()=>{});});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAll()});
  render();
 })();
