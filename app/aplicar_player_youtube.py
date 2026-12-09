@@ -16,7 +16,8 @@ CSS = r'''/* NT_PLAYER_COMPACT_V3 */
 #nt-player input[type=range]{accent-color:#b8ff56;width:62px;max-width:8vw}
 #ntp-frame-wrap{display:none;position:fixed;left:50%;bottom:58px;transform:translateX(-50%);width:min(720px,calc(100vw - 24px));aspect-ratio:16/9;background:#050805;border-radius:7px;overflow:hidden;z-index:39;box-shadow:0 5px 28px #000b}
 #nt-player.ntp-expanded #ntp-frame-wrap{display:block}
-#ntp-frame{position:absolute;inset:0;width:100%;height:100%}\n#ntp-frame-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#ntp-frame{position:absolute;inset:0;width:100%;height:100%}
+#ntp-frame-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 #nt-player .ntp-extra{display:none;position:fixed;left:50%;bottom:calc(58px + min(40vw,405px));transform:translateX(-50%);align-items:center;gap:5px;flex-wrap:wrap;background:#17221a;padding:6px;border-radius:6px;z-index:39}
 #nt-player.ntp-expanded .ntp-extra{display:flex}
 #nt-player .ntp-progress{display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums;color:#c7d8ca;flex:1 1 150px}
