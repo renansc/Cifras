@@ -64,10 +64,7 @@ body.ntvi-open #float{bottom:calc(50vh + 4px);bottom:calc(50dvh + 4px)}
 """
 if "</head>" not in html:
     raise SystemExit("ERRO: não encontrei </head>.")
-html = html.replace("</head>", "<style>
-" + css + "
-</style>
-</head>", 1)
+html = html.replace("</head>", "<style>\n" + css + "\n</style>\n</head>", 1)
 
 panel = r"""
 <div id="nt-vi-panel" aria-label="Instrumento virtual">
@@ -93,8 +90,7 @@ panel = r"""
 </div>
 """
 if 'id="nt-vi-panel"' not in html:
-    html = html.replace("</body>", panel + "
-</body>", 1)
+    html = html.replace("</body>", panel + "\n</body>", 1)
 
 js = r"""
 <script>
@@ -213,7 +209,6 @@ js = r"""
 })();
 </script>
 """
-html = html.replace("</body>", js + "
-</body>", 1)
+html = html.replace("</body>", js + "\n</body>", 1)
 target.write_text(html, encoding="utf-8")
 print("Instrumento virtual integrado ao HTML gerado.")
