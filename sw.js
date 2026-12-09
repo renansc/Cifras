@@ -1,4 +1,4 @@
-const CACHE='nanotech-cifras-offline-v1';
+const CACHE='nanotech-cifras-offline-v2';
 const APP=['./','./index.html','./cifras.html','./saida/NanotechSoft-Cifras.html','./Dados_App_Cifras.json','./assets/nanotechsoft-logo.png','./manifest.webmanifest'];
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(CACHE).then(async cache=>{
