@@ -5,7 +5,7 @@ html = target.read_text(encoding="utf-8")
 
 CSS = r'''/* NT_PLAYER_COMPACT_V3 */
 #float{display:flex;position:fixed;left:4px;right:4px;bottom:4px;width:auto;max-width:none;align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:7px;padding:5px 7px;background:#111;border:1px solid #405447;border-radius:8px;z-index:40;box-shadow:0 4px 18px #0008}
-#nt-player{order:-1;flex:0 1 48%;min-width:0;max-width:48%;overflow:hidden;display:flex;align-items:center;gap:5px;margin:0;padding:0;background:transparent;color:#f3f6f3;border:0;font:12px Arial,sans-serif}
+#nt-player{order:-1;flex:0 0 50%;width:50%;min-width:0;max-width:50%;overflow:hidden;display:flex;align-items:center;gap:5px;margin:0;padding:0;background:transparent;color:#f3f6f3;border:0;font:12px Arial,sans-serif}
 #nt-player{position:relative;z-index:1;pointer-events:none}
 #nt-player button,#nt-player select,#nt-player input{pointer-events:auto}
 #float>button{position:relative;z-index:2;flex:0 0 auto;pointer-events:auto}
@@ -154,7 +154,6 @@ PLAYER_SCRIPT = r'''/* NANOTECH_YOUTUBE_STUDY_PLAYER_V3 */
  };
  $('ntp-play').onclick=function(){
   if(!currentVideo){status('Esta música não possui um link de vídeo válido');return}
-  $('nt-player').classList.add('ntp-expanded');$('ntp-visualizar').textContent='▼ OCULTAR VÍDEO';
   if(!playerReady){wantPlay=true;loadApi();return}
   const state=player.getPlayerState();
   if(state===YT.PlayerState.PLAYING)player.pauseVideo();else player.playVideo();
