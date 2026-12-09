@@ -123,17 +123,17 @@ js = r"""
   else{osc('sawtooth',freq,0.65);osc('triangle',freq*0.5,0.2)}
   return {gain,filter,oscillators};
  }
- function down(note,el){
+ function down(note,el,remote=false){
   if(active.has(note))return;
   if(!ensureAudio())return;
   const voice=makeVoice(note);active.set(note,voice);
   if(el)el.classList.add('active');
-  sendMidi([0x90,note,100]);
+  if(!remote)sendMidi([0x90,note,100]);
   $('ntvi-note').textContent='Nota: '+noteName(note);
  }
- function up(note,el){
+ function up(note,el,remote=false){
   const voice=active.get(note);if(!voice)return;
-  active.delete(note);if(el)el.classList.remove('active');sendMidi([0x80,note,0]);
+  active.delete(note);if(el)el.classList.remove('active');if(!remote)sendMidi([0x80,note,0]);
   const now=audio.currentTime,g=voice.gain.gain;
   g.cancelScheduledValues(now);g.setValueAtTime(Math.max(g.value,0.0001),now);g.exponentialRampToValueAtTime(0.0001,now+0.16);
   voice.oscillators.forEach(o=>{try{o.stop(now+0.18)}catch(e){}});
@@ -160,7 +160,7 @@ js = r"""
  }
  function netState(t){$('ntvi-net-state').textContent=t}
  function sendMidi(bytes){if(dataChannel&&dataChannel.readyState==='open')dataChannel.send(JSON.stringify({midi:Array.from(bytes)}))}
- function receiveMidi(bytes){if(!Array.isArray(bytes)||!bytes.length)return;const status=bytes[0]&0xf0,note=bytes[1],velocity=bytes[2]||0;if(status===0x90&&velocity>0)down(note,null);else if(status===0x80||(status===0x90&&velocity===0))up(note,null)}
+ function receiveMidi(bytes){if(!Array.isArray(bytes)||!bytes.length)return;const status=bytes[0]&0xf0,note=bytes[1],velocity=bytes[2]||0;if(status===0x90&&velocity>0)down(note,null,true);else if(status===0x80||(status===0x90&&velocity===0))up(note,null,true)}
  function setupChannel(ch){dataChannel=ch;ch.onopen=()=>netState('Conectado • MIDI pronto');ch.onclose=()=>netState('Conexão encerrada');ch.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.midi)receiveMidi(m.midi)}catch(_){}}}
  function waitIce(pc){return new Promise(resolve=>{if(pc.iceGatheringState==='complete')return resolve();const timer=setTimeout(()=>resolve(),12000);pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete'){clearTimeout(timer);resolve()}},{once:false})})}
  async function makeOffer(){try{peer=new RTCPeerConnection({iceServers:[]});setupChannel(peer.createDataChannel('cifras-midi',{ordered:true}));const offer=await peer.createOffer();await peer.setLocalDescription(offer);netState('Preparando convite local...');await waitIce(peer);$('ntvi-sdp').value=JSON.stringify(peer.localDescription);netState('Convite pronto • copie e envie ao receptor')}catch(e){netState('Erro ao gerar convite: '+e.message)}}
