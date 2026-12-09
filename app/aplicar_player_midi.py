@@ -57,7 +57,7 @@ script = r"""
  const $=id=>document.getElementById(id);
  const panel=$('nt-midi-panel'),open=$('ntp-midi-open'),file=$('ntm-file');
  if(!panel||!open||!file)return;
- let midi=null,duration=0,loaded=false,playing=false,timer=null,loading=false,scriptPromise=null,seeking=false;
+ let midi=null,duration=0,loaded=false,playing=false,timer=null,loading=false,scriptPromise=null,seeking=false,presetsResolve=null,presetsPromise=null;
  const status=t=>$('ntm-status').textContent=t;
  const fmt=n=>{n=Math.max(0,Math.floor(Number(n)||0));return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')};
  function loadLibrary(){
@@ -85,7 +85,7 @@ script = r"""
   if(midi)return midi;
   midi=new window.MidiAudioPlayer({volume:Number($('ntm-volume').value)/100,reverb:Number($('ntm-reverb').value)/100,localCache:true,preferred:['FluidR3_GM']});
   midi.on('computed',info=>{duration=Number(info.duration)||0;$('ntm-duration').textContent=fmt(duration);$('ntm-file-name').title=info.title||'';});
-  midi.on('presetsLoaded',()=>{loaded=true;buttons(true);status('MIDI pronto. Pressione REPRODUZIR.');});
+  midi.on('presetsLoaded',()=>{loaded=true;buttons(true);status('MIDI pronto. Pressione REPRODUZIR.');if(presetsResolve){presetsResolve();presetsResolve=null;}});
   midi.on('endOfFile',()=>{playing=false;stopTimer();$('ntm-play').disabled=false;update();status('Reprodução MIDI finalizada.');});
   midi.on('logs',message=>{if(typeof message==='string'&&/error|fail/i.test(message))status(message);});
   return midi;
@@ -103,10 +103,11 @@ script = r"""
    status('Carregando sintetizador e analisando o arquivo MIDI…');
    await loadLibrary();
    const engine=createPlayer();
+   presetsPromise=new Promise(resolve=>{presetsResolve=resolve;});
    await engine.load(await chosen.arrayBuffer());
    status('Arquivo MIDI analisado. Carregando instrumentos e sons…');
-   // Some library builds resolve load before the presetsLoaded event.
-   if(!loaded){buttons(true);status('Arquivo carregado. Os instrumentos serão preparados ao iniciar a reprodução.');}
+   if(!loaded){await Promise.race([presetsPromise,new Promise((_,reject)=>setTimeout(()=>reject(new Error('Tempo limite ao carregar os instrumentos MIDI. Verifique sua conexão.')),90000))]);}
+   buttons(true);status('MIDI pronto. Pressione REPRODUZIR.');
   }catch(e){status('Erro ao abrir MIDI: '+(e&&e.message?e.message:String(e)));buttons(false);}
   finally{loading=false;}
  });
