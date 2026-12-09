@@ -31,7 +31,7 @@ if "NANOTECH_YOUTUBE_STUDY_PLAYER_V1" not in html:
     end = html.find("</script>", pos)
     if end < 0:
         raise SystemExit("ERRO: fechamento do script de transposição não encontrado")
-    html = html[:end] + "\\n" + EDITOR + html[end:]
+    html = html[:end] + "\n" + EDITOR + html[end:]
     # Player YouTube, em script independente no final do documento
     once_replace("</body>", "<script>\\n" + PLAYER_SCRIPT + "\\n</script>\\n</body>", "script do player")
 
