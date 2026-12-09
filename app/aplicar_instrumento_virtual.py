@@ -11,7 +11,7 @@ if MARK in html:
 button_anchor = '<button type="button" id="ntp-midi-open" title="Reproduzir arquivo MIDI">♫ MIDI</button>'
 if button_anchor not in html:
     raise SystemExit("ERRO: não encontrei o botão do player MIDI.")
-html = html.replace(button_anchor, button_anchor + '\\n  <button type="button" id="ntp-instrument-open" title="Abrir instrumento virtual">♫ INSTRUMENTO</button>', 1)
+html = html.replace(button_anchor, button_anchor + '\n  <button type="button" id="ntp-instrument-open" title="Abrir instrumento virtual">♫ INSTRUMENTO</button>', 1)
 
 css = r"""
 /* NT_CIFRAS_VIRTUAL_INSTRUMENT_V1 */
@@ -42,7 +42,7 @@ css = r"""
 """
 if "</head>" not in html:
     raise SystemExit("ERRO: não encontrei </head>.")
-html = html.replace("</head>", "<style>\\n" + css + "\\n</style>\\n</head>", 1)
+html = html.replace("</head>", "<style>\n" + css + "\n</style>\n</head>", 1)
 
 panel = r"""
 <div id="nt-vi-panel" aria-label="Instrumento virtual">
@@ -67,7 +67,7 @@ panel = r"""
 </div>
 """
 if 'id="nt-vi-panel"' not in html:
-    html = html.replace("</body>", panel + "\\n</body>", 1)
+    html = html.replace("</body>", panel + "\n</body>", 1)
 
 js = r"""
 <script>
@@ -156,6 +156,6 @@ js = r"""
 })();
 </script>
 """
-html = html.replace("</body>", js + "\\n</body>", 1)
+html = html.replace("</body>", js + "\n</body>", 1)
 target.write_text(html, encoding="utf-8")
 print("Instrumento virtual integrado ao HTML gerado.")
