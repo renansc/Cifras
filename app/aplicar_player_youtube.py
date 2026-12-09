@@ -6,6 +6,9 @@ html = target.read_text(encoding="utf-8")
 CSS = r'''/* NT_PLAYER_COMPACT_V3 */
 #float{display:flex;position:fixed;left:4px;right:4px;bottom:4px;width:auto;max-width:none;align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:7px;padding:5px 7px;background:#111;border:1px solid #405447;border-radius:8px;z-index:40;box-shadow:0 4px 18px #0008}
 #nt-player{order:-1;flex:1 1 auto;min-width:0;max-width:calc(100% - 220px);display:flex;align-items:center;gap:5px;margin:0;padding:0;background:transparent;color:#f3f6f3;border:0;font:12px Arial,sans-serif}
+#nt-player{position:relative;z-index:1;pointer-events:none}
+#nt-player button,#nt-player select,#nt-player input{pointer-events:auto}
+#float>button{position:relative;z-index:2;flex:0 0 auto;pointer-events:auto}
 #nt-player .ntp-toolbar{display:flex;align-items:center;gap:5px;flex-wrap:nowrap;min-width:0;width:100%}
 #nt-player .ntp-brand{font-weight:bold;color:#c4ef9a;white-space:nowrap}
 #nt-player #ntp-status{font-size:11px;color:#cbd6cb;flex:1 1 90px;min-width:50px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
