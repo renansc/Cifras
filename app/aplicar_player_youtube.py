@@ -4,7 +4,7 @@ target = Path("saida/NanotechSoft-Cifras.html")
 html = target.read_text(encoding="utf-8")
 
 CSS = r'''/* NT_PLAYER_COMPACT_V3 */
-#float{display:flex!important;position:fixed;left:4px;right:4px;bottom:4px;width:auto;max-width:none;align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:7px;padding:5px 7px;background:#111;border:1px solid #405447;border-radius:8px;z-index:40;box-shadow:0 4px 18px #0008}
+#float{display:flex;position:fixed;left:4px;right:4px;bottom:4px;width:auto;max-width:none;align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:7px;padding:5px 7px;background:#111;border:1px solid #405447;border-radius:8px;z-index:40;box-shadow:0 4px 18px #0008}
 #nt-player{order:-1;flex:1 1 auto;min-width:0;max-width:calc(100% - 220px);display:flex;align-items:center;gap:5px;margin:0;padding:0;background:transparent;color:#f3f6f3;border:0;font:12px Arial,sans-serif}
 #nt-player .ntp-toolbar{display:flex;align-items:center;gap:5px;flex-wrap:nowrap;min-width:0;width:100%}
 #nt-player .ntp-brand{font-weight:bold;color:#c4ef9a;white-space:nowrap}
@@ -16,7 +16,7 @@ CSS = r'''/* NT_PLAYER_COMPACT_V3 */
 #nt-player input[type=range]{accent-color:#b8ff56;width:62px;max-width:8vw}
 #ntp-frame-wrap{display:none;position:fixed;left:50%;bottom:58px;transform:translateX(-50%);width:min(720px,calc(100vw - 24px));aspect-ratio:16/9;background:#050805;border-radius:7px;overflow:hidden;z-index:39;box-shadow:0 5px 28px #000b}
 #nt-player.ntp-expanded #ntp-frame-wrap{display:block}
-#ntp-frame-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#ntp-frame{position:absolute;inset:0;width:100%;height:100%}\n#ntp-frame-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 #nt-player .ntp-extra{display:none;position:fixed;left:50%;bottom:calc(58px + min(40vw,405px));transform:translateX(-50%);align-items:center;gap:5px;flex-wrap:wrap;background:#17221a;padding:6px;border-radius:6px;z-index:39}
 #nt-player.ntp-expanded .ntp-extra{display:flex}
 #nt-player .ntp-progress{display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums;color:#c7d8ca;flex:1 1 150px}
@@ -94,6 +94,8 @@ PLAYER_SCRIPT = r'''/* NANOTECH_YOUTUBE_STUDY_PLAYER_V3 */
  }
  function selectVideo(id){
   if(!id){currentVideo='';pendingVideo='';if(playerReady)player.stopVideo();status('Esta música não tem vídeo cadastrado');return}
+  id=parseVideoId(id)||String(id||'').trim();
+  if(!id){currentVideo='';if(playerReady)try{player.stopVideo()}catch(e){}status('Link de vídeo inválido ou ausente nesta música');return}
   if(id===currentVideo)return;
   currentVideo=id;pendingVideo=id;loopA=loopB=null;loopOn=false;paintLoop();
   status('Vídeo cadastrado — clique em reproduzir');
@@ -121,7 +123,13 @@ PLAYER_SCRIPT = r'''/* NANOTECH_YOUTUBE_STUDY_PLAYER_V3 */
   }
  }
  const oldStage=window.stage;
- if(typeof oldStage==='function')window.stage=function(id,rid){oldStage(id,rid);selectVideo(typeof song==='function'?song(id)?.youtubeUrl||'': '')};
+ if(typeof oldStage==='function')window.stage=function(id,rid){
+  oldStage(id,rid);
+  const current=typeof song==='function'?song(id):null;
+  const videoUrl=current?(current.youtubeUrl||current.youtube||current.videoUrl||''):'';
+  selectVideo(parseVideoId(videoUrl));
+  const bar=$('float');if(bar)bar.style.display='flex';
+ };
  const oldEdit=window.editsong;
  if(typeof oldEdit==='function')window.editsong=function(id){oldEdit(id);const s=id&&typeof song==='function'?song(id):null;if($('syoutube'))$('syoutube').value=s?(s.youtubeUrl||''):''};
  const oldSave=window.savesong;
@@ -134,13 +142,14 @@ PLAYER_SCRIPT = r'''/* NANOTECH_YOUTUBE_STUDY_PLAYER_V3 */
  };
  const oldBack=window.back;
  if(typeof oldBack==='function')window.back=function(){if(playerReady&&player.pauseVideo)try{player.pauseVideo()}catch(e){}oldBack()};
+ paintLoop();
  $('ntp-visualizar').onclick=function(){
   const expanded=$('nt-player').classList.toggle('ntp-expanded');
   this.textContent=expanded?'▼ OCULTAR VÍDEO':'▶ VISUALIZAR VÍDEO';
   if(expanded&&currentVideo)loadApi();
  };
  $('ntp-play').onclick=function(){
-  if(!currentVideo){status('Selecione uma música com vídeo');return}
+  if(!currentVideo){status('Esta música não possui um link de vídeo válido');return}
   $('nt-player').classList.add('ntp-expanded');$('ntp-visualizar').textContent='▼ OCULTAR VÍDEO';
   if(!playerReady){wantPlay=true;loadApi();return}
   const state=player.getPlayerState();
