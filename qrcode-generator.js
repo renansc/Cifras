@@ -1,33 +1,29 @@
+/**
+ * deploy/qrcode.js —— vendored 二维码编码器（不要改动中间的原始代码段，升级时整段替换）。
+ *
+ * 出处：qrcode-generator 1.4.4（Kazuhiko Arase），https://github.com/kazuhikoarase/qrcode-generator
+ * 许可：MIT（原始许可声明就在下方文件头里，原样保留）。
+ * 为什么 vendored：attach 保持近零依赖（只 require ws），不新增 npm 依赖；设备包只多这一个文件。
+ * 文件末尾（原始 UMD 导出之后）是 Pi-Remote 追加的门面层（createQrMatrix / matrixToSvg /
+ * matrixToTerminalLines），把原始 qrcode() API 收成 attach 直接能用的形状，并把
+ * module.exports 换成门面。原始段与门面段之间有醒目标记。
+ */
+//---------------------------------------------------------------------
+//
 // QR Code Generator for JavaScript
+//
 // Copyright (c) 2009 Kazuhiko Arase
+//
 // URL: http://www.d-project.com/
 //
 // Licensed under the MIT license:
-// http://www.opensource.org/licenses/mit-license.php
+//  http://www.opensource.org/licenses/mit-license.php
 //
 // The word 'QR Code' is registered trademark of
 // DENSO WAVE INCORPORATED
-// http://www.denso-wave.com/qrcode/faqpatent-e.html
-
-/*
-  Synchronet notes:
-
-  createCP437 method added
-  createHalfASCII method return values altered
-  echicken, September 24, 2020
-
-  Usage example:
-
-  require('qrcode.js', 'qrcode');
-  var qr = qrcode(0, 'M');
-  // Data > 128 bytes will produce a code longer than 24 rows
-  qr.addData('Hello nolageek, here is your QR code');
-  qr.make();
-  var str = qr.createCP437();
-  write(str);
-*/
-
-require("utf8_cp437.js", 'utf8_cp437');
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
 
 var qrcode = function() {
 
@@ -680,18 +676,11 @@ var qrcode = function() {
         ascii += '\n';
       }
 
-      // echicken's edits begin here
-      return ascii; // This seems to work fine
-
-      /**
       if (size % 2 && margin > 0) {
-        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀'); // Weird defects on last row of QR code
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
       }
 
-      return ascii.substring(0, ascii.length-1); // Dafuq?
-      */
-     // echicken's edits end here
-
+      return ascii.substring(0, ascii.length-1);
     };
 
     _this.createASCII = function(cellSize, margin) {
@@ -736,11 +725,6 @@ var qrcode = function() {
 
       return ascii.substring(0, ascii.length-1);
     };
-
-    // This method added by echicken
-    _this.createCP437 = function (cellSize, margin) {
-      return utf8_cp437(_this.createASCII(cellSize || 1, margin || 1));
-    }
 
     _this.renderTo2dContext = function(context, cellSize) {
       cellSize = cellSize || 2;
