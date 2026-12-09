@@ -9,7 +9,8 @@ const ntSections=[
  {name:'GERENCIAR REPERTÓRIOS',desc:'Selecionar, editar ou excluir um ou vários repertórios.',icon:'☑',kind:'manage-reps'},
  {name:'BACKUP',desc:'Exportar seus repertórios, cifras e anotações.',icon:'⇩',kind:'backup'},
  {name:'RESTAURAR',desc:'Recuperar um backup JSON salvo anteriormente.',icon:'↻',kind:'restore'},
- {name:'IMPORTAR TXT',desc:'Importar músicas a partir de arquivos de texto.',icon:'⇧',kind:'import'}
+ {name:'IMPORTAR TXT',desc:'Importar músicas a partir de arquivos de texto.',icon:'⇧',kind:'import'},
+ {name:'CONTROLADOR MIDI',desc:'Abrir o teclado virtual e preparar a conexão com TouchDAW e outros dispositivos.',icon:'🎹',kind:'controller'}
 ];
 let ntLevel='main',ntItems=ntSections,ntIndex=0,ntCurrentRep=null,ntReturn=null;
 const ntEl=id=>document.getElementById(id);
@@ -87,6 +88,7 @@ function ntActivate(){
  case 'backup':backup();break;
  case 'restore':restore();break;
  case 'import':importtxt();break;
+ case 'controller':ntClose();if(typeof window.NTopenController==='function')window.NTopenController();else alert('O controlador MIDI ainda não foi carregado. Atualize a página e tente novamente.');break;
  case 'empty':ntMenu('main');break;
  }
 }
