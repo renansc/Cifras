@@ -155,8 +155,9 @@ PLAYER_SCRIPT = r'''/* NANOTECH_YOUTUBE_STUDY_PLAYER_V3 */
  if(typeof oldBack==='function')window.back=function(){if(playerReady&&player.pauseVideo)try{player.pauseVideo()}catch(e){}oldBack()};
  paintLoop();
  $('ntp-source').onclick=function(){if(sourceMode==='youtube'){setSource('local');localInput.click();}else{setSource('youtube');}};
- localInput.onchange=function(){const file=this.files&&this.files[0];if(!file)return;releaseLocal();localObjectUrl=URL.createObjectURL(file);localAudio.src=localObjectUrl;localAudio.load();status('Arquivo carregado: '+file.name);loopA=loopB=null;loopOn=false;paintLoop();};
+ localInput.onchange=function(){const file=this.files&&this.files[0];if(!file)return;releaseLocal();localObjectUrl=URL.createObjectURL(file);localAudio.src=localObjectUrl;localAudio.volume=Number($('ntp-volume').value||80)/100;localAudio.playbackRate=Number($('ntp-speed').value||1);localAudio.load();status('Arquivo carregado: '+file.name);loopA=loopB=null;loopOn=false;paintLoop();};
  localAudio.addEventListener('loadedmetadata',function(){update();status('Pronto: '+(localInput.files[0]?.name||'áudio local'));});
+ localAudio.addEventListener('timeupdate',update);
  localAudio.addEventListener('play',function(){status('Reproduzindo arquivo local');});
  localAudio.addEventListener('pause',function(){if(!localAudio.ended)status('Arquivo local pausado');});
  localAudio.addEventListener('ended',function(){status('Arquivo local finalizado');});
