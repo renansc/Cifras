@@ -95,6 +95,7 @@ printf '\n=== Gerando NanotechSoft-Cifras ===\n'
 "$PYTHON" app/aplicar_drive.py
 "$PYTHON" app/gerar_pdf.py
 "$PYTHON" app/aplicar_player_youtube.py
+"$PYTHON" app/aplicar_player_midi.py
 cp saida/NanotechSoft-Cifras.html cifras.html
 
 echo
