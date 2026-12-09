@@ -1,7 +1,7 @@
 {
   "app": "NanotechSoft-Cifras",
   "version": 7,
-  "date": "2026-12-05T23:56:03.584Z",
+  "date": "2026-12-09T13:10:51.721Z",
   "db": {
     "version": 7,
     "songs": [
@@ -3851,7 +3851,8 @@
         "html": "",
         "text": "@Eb F\n=INTRO\n@G F# 3X A B\n=PRE \n=PART\n=PRE\n=PART\n=PRE",
         "pending": false,
-        "observation": "Cifra pendente de preenchimento"
+        "observation": "Cifra pendente de preenchimento",
+        "youtubeUrl": "https://www.youtube.com/watch?v=_naArkkHMMs&list=RD_naArkkHMMs&start_radio=1"
       },
       {
         "id": "rissato_10002",
