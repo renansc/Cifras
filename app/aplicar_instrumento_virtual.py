@@ -11,8 +11,7 @@ if MARK in html:
 button_anchor = '<button type="button" id="ntp-midi-open" title="Reproduzir arquivo MIDI">♫ MIDI</button>'
 if button_anchor not in html:
     raise SystemExit("ERRO: não encontrei o botão do player MIDI.")
-html = html.replace(button_anchor, button_anchor + '
-  <button type="button" id="ntp-instrument-open" title="Abrir instrumento virtual">♫ INSTRUMENTO</button>', 1)
+html = html.replace(button_anchor, button_anchor + '\n  <button type="button" id="ntp-instrument-open" title="Abrir instrumento virtual">♫ INSTRUMENTO</button>', 1)
 
 css = r"""
 /* NT_CIFRAS_VIRTUAL_INSTRUMENT_V1 — layout teclado inferior 50% */
@@ -37,6 +36,8 @@ css = r"""
 #nt-vi-panel .ntvi-network.open{display:flex}
 #nt-vi-panel .ntvi-network-row{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
 #nt-vi-panel .ntvi-network textarea{box-sizing:border-box;width:100%;height:62px;resize:vertical;background:#07100d;color:#dff5df;border:1px solid #66836b;border-radius:6px;padding:6px;font:10px monospace}
+#nt-vi-panel .ntvi-network textarea{display:none}
+#nt-vi-panel .ntvi-network.manual-mode textarea{display:block}
 #nt-vi-panel .ntvi-network small{color:#b9cdbb;font-size:10px}
 #nt-vi-panel .ntvi-net-state{color:#c4ef9a;font-size:10px;font-weight:700}
 #nt-vi-panel .ntvi-codebox{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px;background:#14271a;border:1px solid #55715b;border-radius:8px}
@@ -84,7 +85,7 @@ panel = r"""
    <div class="ntvi-octave"><button type="button" id="ntvi-oct-down">− OITAVA</button><strong id="ntvi-oct-label">C3–B4</strong><button type="button" id="ntvi-oct-up">+ OITAVA</button></div>
    <label>VOLUME <input type="range" id="ntvi-volume" min="0" max="100" value="70"></label>
   </div>
-  <div class="ntvi-network" id="ntvi-network"><div class="ntvi-net-state" id="ntvi-net-state">Sem conexão • Wi-Fi local ponto a ponto</div><div class="ntvi-network-row"><button type="button" id="ntvi-offer">GERAR CONVITE</button><button type="button" id="ntvi-answer">RESPONDER</button><button type="button" id="ntvi-finish">FINALIZAR</button></div><div class="ntvi-codebox"><span> CÓDIGO DA SESSÃO </span><strong id="ntvi-session-code">------</strong><small>Use este número para confirmar que os dois aparelhos estão na mesma sessão. Para transferir a conexão, leia o QR Code.</small></div><div class="ntvi-qr-area"><div id="ntvi-qr" aria-label="QR Code de pareamento"></div><video id="ntvi-qr-video" playsinline muted></video></div><div class="ntvi-network-row"><button type="button" id="ntvi-scan">LER QR CODE</button><button type="button" id="ntvi-stop-scan">PARAR CÂMERA</button><button type="button" id="ntvi-copy">COPIAR CÓDIGO COMPLETO</button></div><textarea id="ntvi-sdp" spellcheck="false" placeholder="Alternativa: cole aqui o código completo recebido..."></textarea><div class="ntvi-network-row"><button type="button" id="ntvi-midi-input">ATIVAR MIDI USB / BLE</button><small id="ntvi-midi-state">Entrada MIDI não ativada</small></div></div>
+  <div class="ntvi-network" id="ntvi-network"><div class="ntvi-net-state" id="ntvi-net-state">Sem conexão • Wi-Fi local ponto a ponto</div><div class="ntvi-network-row"><button type="button" id="ntvi-offer">GERAR CONVITE</button><button type="button" id="ntvi-answer">RESPONDER</button><button type="button" id="ntvi-finish">FINALIZAR</button></div><div class="ntvi-codebox"><span> CÓDIGO DA SESSÃO </span><strong id="ntvi-session-code">------</strong><small>Use este número para confirmar que os dois aparelhos estão na mesma sessão. Para transferir a conexão, leia o QR Code.</small></div><div class="ntvi-qr-area"><div id="ntvi-qr" aria-label="QR Code de pareamento"></div><video id="ntvi-qr-video" playsinline muted></video></div><div class="ntvi-network-row"><button type="button" id="ntvi-scan">LER QR CODE</button><button type="button" id="ntvi-stop-scan">PARAR CÂMERA</button><button type="button" id="ntvi-manual-toggle">MOSTRAR CAMPO MANUAL</button><button type="button" id="ntvi-copy">COPIAR CÓDIGO COMPLETO</button></div><textarea id="ntvi-sdp" spellcheck="false" placeholder="Alternativa: cole aqui o código completo recebido..."></textarea><div class="ntvi-network-row"><button type="button" id="ntvi-midi-input">ATIVAR MIDI USB / BLE</button><small id="ntvi-midi-state">Entrada MIDI não ativada</small></div></div>
   <div class="ntvi-status" id="ntvi-status">Toque nas teclas para ouvir. Se usar fone Bluetooth, selecione-o como saída de mídia no Android.</div>
   <div class="ntvi-keyboard-wrap"><div class="ntvi-keyboard" id="ntvi-keyboard" role="group" aria-label="Teclado de duas oitavas"></div></div>
   <div class="ntvi-foot"><span>Teclado sensível ao toque • Polifonia • Sem instalação de sintetizador externo</span><span id="ntvi-note">Nota: —</span></div>
@@ -196,6 +197,7 @@ js = r"""
  $('ntvi-offer').addEventListener('click',makeOffer);$('ntvi-answer').addEventListener('click',makeAnswer);$('ntvi-finish').addEventListener('click',finishConnection);
  $('ntvi-copy').addEventListener('click',()=>{const t=$('ntvi-sdp');t.select();if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t.value).then(()=>netState('Código completo copiado')).catch(()=>netState('Selecione e copie o código manualmente'));else netState('Selecione e copie o código manualmente')});
  $('ntvi-scan').addEventListener('click',startQrScan);$('ntvi-stop-scan').addEventListener('click',stopQrScan);
+ $('ntvi-manual-toggle').addEventListener('click',()=>{const box=$('ntvi-network');const on=box.classList.toggle('manual-mode');$('ntvi-manual-toggle').textContent=on?'OCULTAR CAMPO MANUAL':'MOSTRAR CAMPO MANUAL'});
  $('ntvi-midi-input').addEventListener('click',enableMidi);
  $('ntvi-fullscreen').addEventListener('click',()=>openController(!panel.classList.contains('controller-full')));
  $('ntvi-audio-reset').addEventListener('click',()=>{releaseAll();if(audio){const old=audio;audio=null;master=null;old.close().catch(()=>{});}status('Saída de áudio atualizada. Confira no Android se o fone está selecionado como saída de mídia e toque numa tecla para reiniciar o áudio.');});
