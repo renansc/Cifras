@@ -32,6 +32,12 @@ css = r"""
 #nt-vi-panel .ntvi-octave{display:flex;align-items:center;gap:4px}
 #nt-vi-panel .ntvi-octave strong{min-width:36px;text-align:center;color:#c4ef9a;font-size:10px}
 #nt-vi-panel .ntvi-status{display:none}
+#nt-vi-panel .ntvi-network{display:none;flex-direction:column;gap:5px;padding:6px;background:#0b1710;border:1px solid #55715b;border-radius:8px;max-height:34%;overflow:auto}
+#nt-vi-panel .ntvi-network.open{display:flex}
+#nt-vi-panel .ntvi-network-row{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+#nt-vi-panel .ntvi-network textarea{box-sizing:border-box;width:100%;height:62px;resize:vertical;background:#07100d;color:#dff5df;border:1px solid #66836b;border-radius:6px;padding:6px;font:10px monospace}
+#nt-vi-panel .ntvi-network small{color:#b9cdbb;font-size:10px}
+#nt-vi-panel .ntvi-net-state{color:#c4ef9a;font-size:10px;font-weight:700}
 #nt-vi-panel .ntvi-keyboard-wrap{box-sizing:border-box;flex:1;min-height:0;width:100%;overflow:hidden;padding:3px 1px 5px;touch-action:pan-x}
 #nt-vi-panel .ntvi-keyboard{position:relative;display:flex;width:100%;min-width:0;height:100%;user-select:none;-webkit-user-select:none}
 #nt-vi-panel .ntvi-white{position:relative;flex:1;min-width:0;background:linear-gradient(180deg,#fff,#dfe6df);border:1px solid #66756a;border-radius:0 0 6px 6px;z-index:1;display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px;color:#26342a;font-size:9px;font-weight:700;touch-action:none}
@@ -52,7 +58,7 @@ html = html.replace("</head>", "<style>\n" + css + "\n</style>\n</head>", 1)
 panel = r"""
 <div id="nt-vi-panel" aria-label="Instrumento virtual">
  <section class="ntvi-shell">
-  <div class="ntvi-head"><span class="ntvi-title">♫ CONTROLADOR MIDI — CIFRAS</span><button type="button" id="ntvi-fullscreen">TELA CHEIA</button><button type="button" id="ntvi-audio-reset">ATUALIZAR SAÍDA</button><button type="button" id="ntvi-close">FECHAR ✕</button></div>
+  <div class="ntvi-head"><span class="ntvi-title">♫ CONTROLADOR MIDI — CIFRAS</span><button type="button" id="ntvi-fullscreen">TELA CHEIA</button><button type="button" id="ntvi-audio-reset">ATUALIZAR SAÍDA</button><button type="button" id="ntvi-network-toggle">CONEXÃO WI-FI</button><button type="button" id="ntvi-close">FECHAR ✕</button></div>
   <div class="ntvi-controls">
    <label>TIMBRE
     <select id="ntvi-preset">
@@ -65,6 +71,7 @@ panel = r"""
    <div class="ntvi-octave"><button type="button" id="ntvi-oct-down">− OITAVA</button><strong id="ntvi-oct-label">C3–B4</strong><button type="button" id="ntvi-oct-up">+ OITAVA</button></div>
    <label>VOLUME <input type="range" id="ntvi-volume" min="0" max="100" value="70"></label>
   </div>
+  <div class="ntvi-network" id="ntvi-network"><div class="ntvi-net-state" id="ntvi-net-state">Sem conexão • Wi-Fi local ponto a ponto</div><small>1. No aparelho controlador, toque em GERAR CONVITE e copie o código. 2. No receptor, cole o convite e toque em RESPONDER. 3. Copie a resposta de volta ao controlador e toque em FINALIZAR.</small><textarea id="ntvi-sdp" spellcheck="false" placeholder="Cole aqui o código de conexão recebido ou gere um convite..."></textarea><div class="ntvi-network-row"><button type="button" id="ntvi-offer">GERAR CONVITE</button><button type="button" id="ntvi-answer">RESPONDER</button><button type="button" id="ntvi-finish">FINALIZAR</button><button type="button" id="ntvi-copy">COPIAR CÓDIGO</button></div><div class="ntvi-network-row"><button type="button" id="ntvi-midi-input">ATIVAR MIDI USB / BLE</button><small id="ntvi-midi-state">Entrada MIDI não ativada</small></div></div>
   <div class="ntvi-status" id="ntvi-status">Toque nas teclas para ouvir. Se usar fone Bluetooth, selecione-o como saída de mídia no Android.</div>
   <div class="ntvi-keyboard-wrap"><div class="ntvi-keyboard" id="ntvi-keyboard" role="group" aria-label="Teclado de duas oitavas"></div></div>
   <div class="ntvi-foot"><span>Teclado sensível ao toque • Polifonia • Sem instalação de sintetizador externo</span><span id="ntvi-note">Nota: —</span></div>
@@ -82,6 +89,7 @@ js = r"""
  const panel=$('nt-vi-panel'),open=$('ntp-instrument-open'),keyboard=$('ntvi-keyboard');
  if(!panel||!open||!keyboard)return;
  let audio=null,master=null,base=48,active=new Map(),preset='piano';
+ let peer=null,dataChannel=null,midiAccess=null;
  const white=[0,2,4,5,7,9,11,12,14,16,17,19,21,23];
  const black=[1,3,6,8,10,13,15,18,20,22];
  const names=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
@@ -120,11 +128,12 @@ js = r"""
   if(!ensureAudio())return;
   const voice=makeVoice(note);active.set(note,voice);
   if(el)el.classList.add('active');
+  sendMidi([0x90,note,100]);
   $('ntvi-note').textContent='Nota: '+noteName(note);
  }
  function up(note,el){
   const voice=active.get(note);if(!voice)return;
-  active.delete(note);if(el)el.classList.remove('active');
+  active.delete(note);if(el)el.classList.remove('active');sendMidi([0x80,note,0]);
   const now=audio.currentTime,g=voice.gain.gain;
   g.cancelScheduledValues(now);g.setValueAtTime(Math.max(g.value,0.0001),now);g.exponentialRampToValueAtTime(0.0001,now+0.16);
   voice.oscillators.forEach(o=>{try{o.stop(now+0.18)}catch(e){}});
@@ -149,9 +158,22 @@ js = r"""
   const release=e=>{e.preventDefault();up(note,el)};
   el.addEventListener('pointerup',release);el.addEventListener('pointercancel',release);el.addEventListener('lostpointercapture',()=>up(note,el));
  }
+ function netState(t){$('ntvi-net-state').textContent=t}
+ function sendMidi(bytes){if(dataChannel&&dataChannel.readyState==='open')dataChannel.send(JSON.stringify({midi:Array.from(bytes)}))}
+ function receiveMidi(bytes){if(!Array.isArray(bytes)||!bytes.length)return;const status=bytes[0]&0xf0,note=bytes[1],velocity=bytes[2]||0;if(status===0x90&&velocity>0)down(note,null);else if(status===0x80||(status===0x90&&velocity===0))up(note,null)}
+ function setupChannel(ch){dataChannel=ch;ch.onopen=()=>netState('Conectado • MIDI pronto');ch.onclose=()=>netState('Conexão encerrada');ch.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.midi)receiveMidi(m.midi)}catch(_){}}}
+ function waitIce(pc){return new Promise(resolve=>{if(pc.iceGatheringState==='complete')return resolve();const timer=setTimeout(()=>resolve(),12000);pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete'){clearTimeout(timer);resolve()}},{once:false})})}
+ async function makeOffer(){try{peer=new RTCPeerConnection({iceServers:[]});setupChannel(peer.createDataChannel('cifras-midi',{ordered:true}));const offer=await peer.createOffer();await peer.setLocalDescription(offer);netState('Preparando convite local...');await waitIce(peer);$('ntvi-sdp').value=JSON.stringify(peer.localDescription);netState('Convite pronto • copie e envie ao receptor')}catch(e){netState('Erro ao gerar convite: '+e.message)}}
+ async function makeAnswer(){try{const offer=JSON.parse($('ntvi-sdp').value.trim());if(offer.type!=='offer')throw new Error('O código precisa ser um convite do controlador.');peer=new RTCPeerConnection({iceServers:[]});peer.ondatachannel=e=>setupChannel(e.channel);await peer.setRemoteDescription(offer);const answer=await peer.createAnswer();await peer.setLocalDescription(answer);netState('Preparando resposta local...');await waitIce(peer);$('ntvi-sdp').value=JSON.stringify(peer.localDescription);netState('Resposta pronta • copie de volta ao controlador')}catch(e){netState('Erro ao responder: '+e.message)}}
+ async function finishConnection(){try{const answer=JSON.parse($('ntvi-sdp').value.trim());if(answer.type!=='answer')throw new Error('Cole aqui a resposta gerada pelo receptor.');await peer.setRemoteDescription(answer);netState('Conectando os aparelhos na rede local...')}catch(e){netState('Erro ao finalizar: '+e.message)}}
+ async function enableMidi(){try{if(!navigator.requestMIDIAccess)throw new Error('Este navegador não disponibiliza Web MIDI. Use Chrome/Edge atualizado em HTTPS.');midiAccess=await navigator.requestMIDIAccess({sysex:false});let count=0;midiAccess.inputs.forEach(input=>{input.onmidimessage=e=>sendMidi(e.data);count++});midiAccess.onstatechange=()=>{let n=0;midiAccess.inputs.forEach(input=>{input.onmidimessage=e=>sendMidi(e.data);n++});$('ntvi-midi-state').textContent=n+' entrada(s) MIDI encontrada(s)'};$('ntvi-midi-state').textContent=count+' entrada(s) MIDI encontrada(s)';}catch(e){$('ntvi-midi-state').textContent=e.message}}
  function openController(full=false){panel.classList.add('open');document.body.classList.add('ntvi-open');panel.classList.toggle('controller-full',!!full);$('ntvi-fullscreen').textContent=full?'SAIR DA TELA CHEIA':'TELA CHEIA';}
  window.NTopenController=()=>openController(true);
  open.addEventListener('click',()=>openController(false));
+ $('ntvi-network-toggle').addEventListener('click',()=>$('ntvi-network').classList.toggle('open'));
+ $('ntvi-offer').addEventListener('click',makeOffer);$('ntvi-answer').addEventListener('click',makeAnswer);$('ntvi-finish').addEventListener('click',finishConnection);
+ $('ntvi-copy').addEventListener('click',()=>{const t=$('ntvi-sdp');t.select();if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t.value).then(()=>netState('Código copiado')).catch(()=>netState('Selecione e copie o código manualmente'));else netState('Selecione e copie o código manualmente')});
+ $('ntvi-midi-input').addEventListener('click',enableMidi);
  $('ntvi-fullscreen').addEventListener('click',()=>openController(!panel.classList.contains('controller-full')));
  $('ntvi-audio-reset').addEventListener('click',()=>{releaseAll();if(audio){const old=audio;audio=null;master=null;old.close().catch(()=>{});}status('Saída de áudio atualizada. Confira no Android se o fone está selecionado como saída de mídia e toque numa tecla para reiniciar o áudio.');});
  $('ntvi-close').addEventListener('click',()=>{releaseAll();panel.classList.remove('open','controller-full');document.body.classList.remove('ntvi-open')});
