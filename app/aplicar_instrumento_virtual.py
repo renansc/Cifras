@@ -11,7 +11,8 @@ if MARK in html:
 button_anchor = '<button type="button" id="ntp-midi-open" title="Reproduzir arquivo MIDI">♫ MIDI</button>'
 if button_anchor not in html:
     raise SystemExit("ERRO: não encontrei o botão do player MIDI.")
-html = html.replace(button_anchor, button_anchor + '\n  <button type="button" id="ntp-instrument-open" title="Abrir instrumento virtual">♫ INSTRUMENTO</button>', 1)
+html = html.replace(button_anchor, button_anchor + '
+  <button type="button" id="ntp-instrument-open" title="Abrir instrumento virtual">♫ INSTRUMENTO</button>', 1)
 
 css = r"""
 /* NT_CIFRAS_VIRTUAL_INSTRUMENT_V1 — layout teclado inferior 50% */
@@ -37,7 +38,16 @@ css = r"""
 #nt-vi-panel .ntvi-network-row{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
 #nt-vi-panel .ntvi-network textarea{box-sizing:border-box;width:100%;height:62px;resize:vertical;background:#07100d;color:#dff5df;border:1px solid #66836b;border-radius:6px;padding:6px;font:10px monospace}
 #nt-vi-panel .ntvi-network small{color:#b9cdbb;font-size:10px}
-#nt-vi-panel .ntvi-net-state{color:#c4ef9a;font-size:10px;font-weight:700}\n#nt-vi-panel .ntvi-codebox{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px;background:#14271a;border:1px solid #55715b;border-radius:8px}\n#nt-vi-panel .ntvi-codebox span{font-size:9px;color:#b9cdbb;font-weight:700}\n#nt-vi-panel .ntvi-codebox strong{font:800 22px monospace;letter-spacing:3px;color:#d4ff9d}\n#nt-vi-panel .ntvi-codebox small{font-size:9px;color:#b9cdbb;flex:1;min-width:140px}\n#nt-vi-panel .ntvi-qr-area{display:flex;align-items:center;justify-content:center;gap:10px;min-height:0}\n#nt-vi-panel #ntvi-qr{background:#fff;padding:7px;border-radius:7px;min-width:0}\n#nt-vi-panel #ntvi-qr canvas,#nt-vi-panel #ntvi-qr img{display:block;max-width:min(210px,42vw);height:auto}\n#nt-vi-panel #ntvi-qr-video{display:none;width:min(230px,45vw);max-height:190px;background:#000;border-radius:7px}\n#nt-vi-panel #ntvi-qr-video.scanning{display:block}
+#nt-vi-panel .ntvi-net-state{color:#c4ef9a;font-size:10px;font-weight:700}
+#nt-vi-panel .ntvi-codebox{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px;background:#14271a;border:1px solid #55715b;border-radius:8px}
+#nt-vi-panel .ntvi-codebox span{font-size:9px;color:#b9cdbb;font-weight:700}
+#nt-vi-panel .ntvi-codebox strong{font:800 22px monospace;letter-spacing:3px;color:#d4ff9d}
+#nt-vi-panel .ntvi-codebox small{font-size:9px;color:#b9cdbb;flex:1;min-width:140px}
+#nt-vi-panel .ntvi-qr-area{display:flex;align-items:center;justify-content:center;gap:10px;min-height:0}
+#nt-vi-panel #ntvi-qr{background:#fff;padding:7px;border-radius:7px;min-width:0}
+#nt-vi-panel #ntvi-qr canvas,#nt-vi-panel #ntvi-qr img{display:block;max-width:min(210px,42vw);height:auto}
+#nt-vi-panel #ntvi-qr-video{display:none;width:min(230px,45vw);max-height:190px;background:#000;border-radius:7px}
+#nt-vi-panel #ntvi-qr-video.scanning{display:block}
 #nt-vi-panel .ntvi-keyboard-wrap{box-sizing:border-box;flex:1;min-height:0;width:100%;overflow:hidden;padding:3px 1px 5px;touch-action:pan-x}
 #nt-vi-panel .ntvi-keyboard{position:relative;display:flex;width:100%;min-width:0;height:100%;user-select:none;-webkit-user-select:none}
 #nt-vi-panel .ntvi-white{position:relative;flex:1;min-width:0;background:linear-gradient(180deg,#fff,#dfe6df);border:1px solid #66756a;border-radius:0 0 6px 6px;z-index:1;display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px;color:#26342a;font-size:9px;font-weight:700;touch-action:none}
@@ -53,7 +63,10 @@ body.ntvi-open #float{bottom:calc(50vh + 4px);bottom:calc(50dvh + 4px)}
 """
 if "</head>" not in html:
     raise SystemExit("ERRO: não encontrei </head>.")
-html = html.replace("</head>", "<style>\n" + css + "\n</style>\n</head>", 1)
+html = html.replace("</head>", "<style>
+" + css + "
+</style>
+</head>", 1)
 
 panel = r"""
 <div id="nt-vi-panel" aria-label="Instrumento virtual">
@@ -79,7 +92,8 @@ panel = r"""
 </div>
 """
 if 'id="nt-vi-panel"' not in html:
-    html = html.replace("</body>", panel + "\n</body>", 1)
+    html = html.replace("</body>", panel + "
+</body>", 1)
 
 js = r"""
 <script>
@@ -158,7 +172,15 @@ js = r"""
   const release=e=>{e.preventDefault();up(note,el)};
   el.addEventListener('pointerup',release);el.addEventListener('pointercancel',release);el.addEventListener('lostpointercapture',()=>up(note,el));
  }
- function netState(t){$('ntvi-net-state').textContent=t}\n function newSessionCode(){return String(Math.floor(100000+Math.random()*900000))}\n function sessionPayload(desc){return JSON.stringify({app:"cifras-midi",code:sessionCode,description:desc})}\n function parsePayload(raw){const v=JSON.parse(raw);if(v&&v.app==="cifras-midi"&&v.description)return v;return {app:"cifras-midi",code:"",description:v}}\n function showSessionCode(code){sessionCode=code;$("ntvi-session-code").textContent=code||"------"}\n function loadQrLibrary(){return new Promise((resolve,reject)=>{if(window.QRCode)return resolve();const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js";sc.onload=resolve;sc.onerror=()=>reject(new Error("Não foi possível carregar o gerador de QR Code."));document.head.appendChild(sc)})}\n async function renderQr(){const target=$("ntvi-qr");target.innerHTML="";try{await loadQrLibrary();const payload=$("ntvi-sdp").value;if(!payload)return;const canvas=document.createElement("canvas");target.appendChild(canvas);await QRCode.toCanvas(canvas,payload,{width:220,margin:1,errorCorrectionLevel:"L"});}catch(e){netState(e.message)}}\n async function stopQrScan(){if(qrScanTimer){clearInterval(qrScanTimer);qrScanTimer=null}if(qrStream){qrStream.getTracks().forEach(t=>t.stop());qrStream=null}$("ntvi-qr-video").srcObject=null;$("ntvi-qr-video").classList.remove("scanning")}\n async function startQrScan(){try{if(!("BarcodeDetector" in window))throw new Error("Este navegador não oferece leitura de QR Code pela câmera. Use o campo de código completo.");const detector=new BarcodeDetector({formats:["qr_code"]});qrStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});const video=$("ntvi-qr-video");video.srcObject=qrStream;video.classList.add("scanning");await video.play();netState("Aponte a câmera para o QR Code do outro aparelho");qrScanTimer=setInterval(async()=>{try{const codes=await detector.detect(video);if(codes.length){$("ntvi-sdp").value=codes[0].rawValue;await stopQrScan();netState("QR Code lido • código recebido");const p=parsePayload($("ntvi-sdp").value);if(p.code)showSessionCode(p.code);}}catch(_){}},350)}catch(e){netState("Leitura indisponível: "+e.message)}}
+ function netState(t){$('ntvi-net-state').textContent=t}
+ function newSessionCode(){return String(Math.floor(100000+Math.random()*900000))}
+ function sessionPayload(desc){return JSON.stringify({app:"cifras-midi",code:sessionCode,description:desc})}
+ function parsePayload(raw){const v=JSON.parse(raw);if(v&&v.app==="cifras-midi"&&v.description)return v;return {app:"cifras-midi",code:"",description:v}}
+ function showSessionCode(code){sessionCode=code;$("ntvi-session-code").textContent=code||"------"}
+ function loadQrLibrary(){return new Promise((resolve,reject)=>{if(window.QRCode)return resolve();const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js";sc.onload=resolve;sc.onerror=()=>reject(new Error("Não foi possível carregar o gerador de QR Code."));document.head.appendChild(sc)})}
+ async function renderQr(){const target=$("ntvi-qr");target.innerHTML="";try{await loadQrLibrary();const payload=$("ntvi-sdp").value;if(!payload)return;const canvas=document.createElement("canvas");target.appendChild(canvas);await QRCode.toCanvas(canvas,payload,{width:220,margin:1,errorCorrectionLevel:"L"});}catch(e){netState(e.message)}}
+ async function stopQrScan(){if(qrScanTimer){clearInterval(qrScanTimer);qrScanTimer=null}if(qrStream){qrStream.getTracks().forEach(t=>t.stop());qrStream=null}$("ntvi-qr-video").srcObject=null;$("ntvi-qr-video").classList.remove("scanning")}
+ async function startQrScan(){try{if(!("BarcodeDetector" in window))throw new Error("Este navegador não oferece leitura de QR Code pela câmera. Use o campo de código completo.");const detector=new BarcodeDetector({formats:["qr_code"]});qrStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});const video=$("ntvi-qr-video");video.srcObject=qrStream;video.classList.add("scanning");await video.play();netState("Aponte a câmera para o QR Code do outro aparelho");qrScanTimer=setInterval(async()=>{try{const codes=await detector.detect(video);if(codes.length){$("ntvi-sdp").value=codes[0].rawValue;await stopQrScan();netState("QR Code lido • código recebido");const p=parsePayload($("ntvi-sdp").value);if(p.code)showSessionCode(p.code);}}catch(_){}},350)}catch(e){netState("Leitura indisponível: "+e.message)}}
  function sendMidi(bytes){if(dataChannel&&dataChannel.readyState==='open')dataChannel.send(JSON.stringify({midi:Array.from(bytes)}))}
  function receiveMidi(bytes){if(!Array.isArray(bytes)||!bytes.length)return;const status=bytes[0]&0xf0,note=bytes[1],velocity=bytes[2]||0;if(status===0x90&&velocity>0)down(note,null,true);else if(status===0x80||(status===0x90&&velocity===0))up(note,null,true)}
  function setupChannel(ch){dataChannel=ch;ch.onopen=()=>netState('Conectado • MIDI pronto');ch.onclose=()=>netState('Conexão encerrada');ch.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.midi)receiveMidi(m.midi)}catch(_){}}}
@@ -172,7 +194,8 @@ js = r"""
  open.addEventListener('click',()=>openController(false));
  $('ntvi-network-toggle').addEventListener('click',()=>$('ntvi-network').classList.toggle('open'));
  $('ntvi-offer').addEventListener('click',makeOffer);$('ntvi-answer').addEventListener('click',makeAnswer);$('ntvi-finish').addEventListener('click',finishConnection);
- $('ntvi-copy').addEventListener('click',()=>{const t=$('ntvi-sdp');t.select();if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t.value).then(()=>netState('Código completo copiado')).catch(()=>netState('Selecione e copie o código manualmente'));else netState('Selecione e copie o código manualmente')});\n $('ntvi-scan').addEventListener('click',startQrScan);$('ntvi-stop-scan').addEventListener('click',stopQrScan);
+ $('ntvi-copy').addEventListener('click',()=>{const t=$('ntvi-sdp');t.select();if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t.value).then(()=>netState('Código completo copiado')).catch(()=>netState('Selecione e copie o código manualmente'));else netState('Selecione e copie o código manualmente')});
+ $('ntvi-scan').addEventListener('click',startQrScan);$('ntvi-stop-scan').addEventListener('click',stopQrScan);
  $('ntvi-midi-input').addEventListener('click',enableMidi);
  $('ntvi-fullscreen').addEventListener('click',()=>openController(!panel.classList.contains('controller-full')));
  $('ntvi-audio-reset').addEventListener('click',()=>{releaseAll();if(audio){const old=audio;audio=null;master=null;old.close().catch(()=>{});}status('Saída de áudio atualizada. Confira no Android se o fone está selecionado como saída de mídia e toque numa tecla para reiniciar o áudio.');});
@@ -188,6 +211,7 @@ js = r"""
 })();
 </script>
 """
-html = html.replace("</body>", js + "\n</body>", 1)
+html = html.replace("</body>", js + "
+</body>", 1)
 target.write_text(html, encoding="utf-8")
 print("Instrumento virtual integrado ao HTML gerado.")
