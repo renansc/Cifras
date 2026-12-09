@@ -17,21 +17,34 @@ async function atualizarDrive(silent=false){
   if(!response.ok)throw new Error('HTTP '+response.status);
   const x=await response.json();
   if(x.app!=='NanotechSoft-Cifras'||x.version!==7||!x.db||x.db.version!==7||!Array.isArray(x.db.songs)||!Array.isArray(x.db.reps))throw new Error('Backup v7 inválido');
-  const fingerprint=JSON.stringify(x.db);
-  const existing=localStorage.getItem(K);
-  const last=localStorage.getItem(NT_SYNC_KEY);
-  if(existing&&existing===fingerprint){
-   localStorage.setItem(NT_SYNC_KEY,fingerprint);
-   if(!silent)alert('O repertório já está atualizado.');
-   return;
-  }
-  if(existing&&last!==existing){
-   if(silent){console.info('Alterações locais preservadas; use ATUALIZAR para substituir manualmente.');return;}
-   if(!silent&&!confirm('Existem dados locais possivelmente diferentes. Salve um BACKUP antes de substituir. Continuar?'))return;
-  }
-  if(!silent&&existing&&last===existing&&!confirm('Substituir os dados locais pelo JSON mais recente do GitHub?'))return;
-  if(silent&&existing&&existing!==fingerprint){try{localStorage.setItem('nt_backup_antes_sync_'+Date.now(),existing)}catch(e){console.warn('Não foi possível guardar cópia local antes da sincronização',e)}}
-  const old=db;db=x.db;
+
+  // O JSON do GitHub é a fonte principal. Dados locais só completam campos
+  // ausentes e músicas/repertórios que ainda não existem no JSON.
+  let local=null;
+  try{local=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}
+  const merged=JSON.parse(JSON.stringify(x.db));
+  const localSongs=new Map((local&&Array.isArray(local.songs)?local.songs:[]).map(s=>[String(s.id),s]));
+  const remoteIds=new Set(merged.songs.map(s=>String(s.id)));
+  merged.songs=merged.songs.map(remote=>{
+   const localSong=localSongs.get(String(remote.id));
+   if(localSong)Object.keys(localSong).forEach(key=>{
+    if(!Object.prototype.hasOwnProperty.call(remote,key)||remote[key]===null||remote[key]===undefined||remote[key]==='')remote[key]=localSong[key];
+   });
+   return remote;
+  });
+  if(local&&Array.isArray(local.songs))local.songs.forEach(s=>{if(!remoteIds.has(String(s.id)))merged.songs.push(s)});
+  const localReps=new Map((local&&Array.isArray(local.reps)?local.reps:[]).map(r=>[String(r.id),r]));
+  const remoteRepIds=new Set(merged.reps.map(r=>String(r.id)));
+  merged.reps=merged.reps.map(remote=>{
+   const localRep=localReps.get(String(remote.id));
+   if(localRep)Object.keys(localRep).forEach(key=>{
+    if(!Object.prototype.hasOwnProperty.call(remote,key)||remote[key]===null||remote[key]===undefined||remote[key]==='')remote[key]=localRep[key];
+   });
+   return remote;
+  });
+  if(local&&Array.isArray(local.reps))local.reps.forEach(r=>{if(!remoteRepIds.has(String(r.id)))merged.reps.push(r)});
+
+  const old=db;db=merged;
   try{save()}catch(e){db=old;throw e}
   const ids=new Set(db.songs.map(item=>String(item.id)));
   for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('nanotech_note_'))localStorage.removeItem(k);}
@@ -42,7 +55,7 @@ async function atualizarDrive(silent=false){
   }
   localStorage.setItem(NT_SYNC_KEY,JSON.stringify(db));
   selectedSongIds.clear();selectedRepIds.clear();reps();
-  if(!silent)alert('Repertório atualizado pelo GitHub.');
+  if(!silent)alert('Repertório sincronizado: dados do GitHub atualizados; itens locais ausentes no JSON foram preservados.');
  }catch(e){
   if(!silent)alert('Falha ao consultar o JSON do GitHub: '+e.message+'. Dados locais preservados.');
   else console.warn('Falha na atualização do GitHub',e);
