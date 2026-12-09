@@ -14,30 +14,31 @@ if button_anchor not in html:
 html = html.replace(button_anchor, button_anchor + '\n  <button type="button" id="ntp-instrument-open" title="Abrir instrumento virtual">♫ INSTRUMENTO</button>', 1)
 
 css = r"""
-/* NT_CIFRAS_VIRTUAL_INSTRUMENT_V1 */
-#nt-vi-panel{display:none;position:fixed;inset:0;z-index:1200;background:#07100df2;color:#f2f8f2;font:14px Arial,sans-serif;padding:clamp(10px,3vw,24px);overflow:auto;touch-action:pan-y}
-#nt-vi-panel.open{display:flex;align-items:center;justify-content:center}
-#nt-vi-panel .ntvi-shell{width:min(100%,1050px);background:linear-gradient(145deg,#1a3023,#0c1711);border:1px solid #62836b;border-radius:16px;padding:clamp(12px,2.5vw,22px);box-shadow:0 20px 70px #000b}
-#nt-vi-panel .ntvi-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-#nt-vi-panel .ntvi-title{font-weight:800;color:#c4ef9a;font-size:16px;flex:1}
-#nt-vi-panel button,#nt-vi-panel select{background:#263b2c;border:1px solid #66836b;color:#f4fff4;border-radius:8px;padding:9px 12px;font-size:12px;font-weight:700}
+/* NT_CIFRAS_VIRTUAL_INSTRUMENT_V1 — layout teclado inferior 50% */
+#nt-vi-panel{display:none;position:fixed;left:0;right:0;bottom:0;top:auto;width:100vw;height:50vh;height:50dvh;z-index:1200;background:#07100df2;color:#f2f8f2;font:14px Arial,sans-serif;padding:0;overflow:hidden;touch-action:pan-y}
+#nt-vi-panel.open{display:flex;align-items:stretch;justify-content:flex-end}
+#nt-vi-panel .ntvi-shell{box-sizing:border-box;width:100%;height:100%;min-height:0;background:linear-gradient(145deg,#1a3023,#0c1711);border:1px solid #62836b;border-bottom:0;border-radius:14px 14px 0 0;padding:7px 10px 5px;box-shadow:0 -8px 30px #0008;display:flex;flex-direction:column;gap:3px}
+#nt-vi-panel .ntvi-head{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin:0;min-height:28px}
+#nt-vi-panel .ntvi-title{font-weight:800;color:#c4ef9a;font-size:13px;flex:1;white-space:nowrap}
+#nt-vi-panel button,#nt-vi-panel select{background:#263b2c;border:1px solid #66836b;color:#f4fff4;border-radius:7px;padding:6px 9px;font-size:11px;font-weight:700}
 #nt-vi-panel button{cursor:pointer}
 #nt-vi-panel button:active{background:#b8ff56;color:#102013}
-#nt-vi-panel .ntvi-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 16px}
-#nt-vi-panel label{display:flex;align-items:center;gap:7px;color:#d7e6d8;font-size:12px}
-#nt-vi-panel input[type=range]{accent-color:#b8ff56;width:115px}
-#nt-vi-panel .ntvi-octave{display:flex;align-items:center;gap:6px}
-#nt-vi-panel .ntvi-octave strong{min-width:42px;text-align:center;color:#c4ef9a}
-#nt-vi-panel .ntvi-status{font-size:12px;color:#c5d5c8;min-height:18px;margin:8px 0}
-#nt-vi-panel .ntvi-keyboard-wrap{width:100%;overflow-x:auto;padding:8px 2px 12px;touch-action:pan-x}
-#nt-vi-panel .ntvi-keyboard{position:relative;display:flex;width:100%;min-width:560px;height:clamp(170px,30vw,245px);user-select:none;-webkit-user-select:none}
-#nt-vi-panel .ntvi-white{position:relative;flex:1;background:linear-gradient(180deg,#fff,#dfe6df);border:1px solid #66756a;border-radius:0 0 7px 7px;z-index:1;display:flex;align-items:flex-end;justify-content:center;padding-bottom:9px;color:#26342a;font-size:10px;font-weight:700;touch-action:none}
+#nt-vi-panel .ntvi-controls{display:flex;align-items:center;gap:7px;flex-wrap:nowrap;margin:0;min-height:30px}
+#nt-vi-panel label{display:flex;align-items:center;gap:5px;color:#d7e6d8;font-size:10px;white-space:nowrap}
+#nt-vi-panel input[type=range]{accent-color:#b8ff56;width:75px}
+#nt-vi-panel .ntvi-octave{display:flex;align-items:center;gap:4px}
+#nt-vi-panel .ntvi-octave strong{min-width:36px;text-align:center;color:#c4ef9a;font-size:10px}
+#nt-vi-panel .ntvi-status{display:none}
+#nt-vi-panel .ntvi-keyboard-wrap{box-sizing:border-box;flex:1;min-height:0;width:100%;overflow:hidden;padding:3px 1px 5px;touch-action:pan-x}
+#nt-vi-panel .ntvi-keyboard{position:relative;display:flex;width:100%;min-width:0;height:100%;user-select:none;-webkit-user-select:none}
+#nt-vi-panel .ntvi-white{position:relative;flex:1;min-width:0;background:linear-gradient(180deg,#fff,#dfe6df);border:1px solid #66756a;border-radius:0 0 6px 6px;z-index:1;display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px;color:#26342a;font-size:9px;font-weight:700;touch-action:none}
 #nt-vi-panel .ntvi-white.active{background:linear-gradient(180deg,#caff8b,#82c94a)}
 #nt-vi-panel .ntvi-black{position:absolute;top:0;height:62%;width:4.45%;margin-left:-2.225%;background:linear-gradient(110deg,#354039,#080d0a 65%);border:1px solid #000;border-radius:0 0 5px 5px;z-index:3;box-shadow:0 4px 5px #0008;touch-action:none}
 #nt-vi-panel .ntvi-black.active{background:linear-gradient(110deg,#b8e88c,#527b38)}
 #nt-vi-panel .ntvi-black:after{content:"";position:absolute;bottom:5px;left:20%;right:20%;height:3px;border-radius:3px;background:#ffffff35}
-#nt-vi-panel .ntvi-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#aebfb1;font-size:11px}
-@media(max-width:600px){#nt-vi-panel{padding:7px}#nt-vi-panel .ntvi-shell{padding:10px;border-radius:12px}#nt-vi-panel .ntvi-title{font-size:14px}#nt-vi-panel .ntvi-keyboard{min-width:520px;height:190px}#nt-vi-panel button,#nt-vi-panel select{padding:8px 9px}#nt-vi-panel input[type=range]{width:85px}}
+#nt-vi-panel .ntvi-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:nowrap;color:#aebfb1;font-size:9px;min-height:14px}
+@media(max-width:600px){#nt-vi-panel .ntvi-shell{padding:5px 5px 3px;gap:2px}#nt-vi-panel .ntvi-title{font-size:11px}#nt-vi-panel .ntvi-head{min-height:25px}#nt-vi-panel .ntvi-controls{gap:4px;min-height:28px}#nt-vi-panel button,#nt-vi-panel select{padding:5px 6px;font-size:9px}#nt-vi-panel label{font-size:9px;gap:3px}#nt-vi-panel input[type=range]{width:48px}#nt-vi-panel .ntvi-foot{font-size:8px}}
+@media(max-height:420px){#nt-vi-panel .ntvi-foot{display:none}#nt-vi-panel .ntvi-head{min-height:22px}#nt-vi-panel .ntvi-controls{min-height:24px}}
 @media print{#nt-vi-panel{display:none!important}}
 """
 if "</head>" not in html:
