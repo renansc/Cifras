@@ -28,6 +28,8 @@ jobs:
         run: |
           grep -q 'NANOTECH_TRANSPOSICAO_EMBUTIDA' cifras.html
           grep -q 'ntChangeTone' cifras.html
+          grep -q 'NT_CIFRAS_MIDI_PLAYER_V1' cifras.html
+          grep -q 'ntm-file' cifras.html
       - name: Atualizar HTML no repositório (compatível com Pages pela branch)
         run: |
           git config user.name 'github-actions[bot]'
