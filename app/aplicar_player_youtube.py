@@ -191,7 +191,11 @@ if "NANOTECH_YOUTUBE_STUDY_PLAYER_V3" not in html:
     end = html.find("</script>", pos)
     if end < 0:
         raise SystemExit("ERRO: fechamento do script de transposição não encontrado")
-    html = html[:end] + "\n" + EDITOR + html[end:]
+    transposition_script = html[pos:end]
+    # O editor já faz parte de app/transposicao.js nas versões atuais.
+    # Só injeta o fallback quando a implementação ainda não estiver nesse script.
+    if "window.ntEditOnStage=function" not in transposition_script:
+        html = html[:end] + "\n" + EDITOR + html[end:]
     once_replace("</body>", "<script>\n" + PLAYER_SCRIPT + "\n</script>\n</body>", "script do player")
 
 target.write_text(html, encoding="utf-8")
