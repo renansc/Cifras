@@ -46,7 +46,8 @@ css=r'''*{box-sizing:border-box}html,body{margin:0;background:#101010;color:#fff
 manifest_path=ROOT/"repertorios_manifest.json"
 manifest_json=manifest_path.read_text(encoding="utf-8") if manifest_path.exists() else '{"repertoires":[],"songs":[]}'
 js=r'''const SEED=__SEED__,MANIFEST=__MANIFEST__,K="nanotech_cifras_v7";let db,rep=null,sid=null,order=[],pos=-1,mark=false,fs=+(localStorage.palco_fonte||19),cols=+(localStorage.palco_colunas||1),selectedSongIds=new Set(),selectedRepIds=new Set();
-const $=x=>document.getElementById(x), esc=x=>{let d=document.createElement("div");d.textContent=x||"";return d.innerHTML}, uid=p=>p+"_"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);\nfunction youtubeSearchUrl(title,artist){return "https://www.youtube.com/results?search_query="+encodeURIComponent([title,artist].filter(Boolean).join(" "));}
+const $=x=>document.getElementById(x), esc=x=>{let d=document.createElement("div");d.textContent=x||"";return d.innerHTML}, uid=p=>p+"_"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function youtubeSearchUrl(title,artist){return "https://www.youtube.com/results?search_query="+encodeURIComponent([title,artist].filter(Boolean).join(" "));}
 function fresh(){
  let byKey={};SEED.forEach(s=>byKey[(s.song||"").trim().toLowerCase()+"|"+(s.artist||"").trim().toLowerCase()]=s);
  let songs=(MANIFEST.songs||[]).map(m=>{let z=byKey[(m.title||"").trim().toLowerCase()+"|"+(m.artist||"").trim().toLowerCase()];return{id:m.id,title:m.title,artist:m.artist,key:m.key,html:z?z.html:"",text:null,pending:!(z&&z.html),observation:m.observation||"",youtubeUrl:m.youtubeUrl||youtubeSearchUrl(m.title,m.artist)}});
