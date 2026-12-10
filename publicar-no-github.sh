@@ -1,48 +1,9 @@
-#!/usr/bin/env bash
-set -euo pipefail
-REPO="https://github.com/renansc/Cifras.git"
-BRANCH="main"
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-for command in git rsync; do
-  if ! command -v "$command" >/dev/null; then
-    echo "Falta o comando $command. Instale: sudo apt install git rsync"
-    exit 1
-  fi
-done
-if ! git config --global user.name >/dev/null || ! git config --global user.email >/dev/null; then
-  echo "Configure sua identidade uma vez antes de publicar:"
-  echo '  git config --global user.name "Seu Nome"'
-  echo '  git config --global user.email "seu@email.com"'
-  exit 1
-fi
-TEMP="$(mktemp -d)"
-trap 'rm -rf "$TEMP"' EXIT
-echo "Clonando $REPO..."
-git clone --branch "$BRANCH" "$REPO" "$TEMP/repo"
-echo "Copiando aplicativo completo..."
-rsync -a --exclude='.git/' \
- --exclude='backup*.json' --exclude='*.bak' --exclude='__pycache__/' \
- --exclude='.venv/' --exclude='venv/' --exclude='*.pyc' \
- "$ROOT/" "$TEMP/repo/"
-cd "$TEMP/repo"
-cat >> .gitignore <<'IGNORE'
-
-# Backups locais: nunca publicar dados pessoais no repositÃ³rio pÃºblico.
-backup*.json
-**/backup*.json
-__pycache__/
-*.pyc
-.venv/
-venv/
-IGNORE
-git add .
-if git diff --cached --quiet; then
-  echo "Nada novo para publicar."
-  exit 0
-fi
-git commit -m "feat: publicar NanotechSoft-Cifras V16 completo com modo TV"
-echo "Enviando alteraÃ§Ãµes ao GitHub..."
-git push origin "$BRANCH"
-echo
-echo "OK! Projeto publicado em https://github.com/renansc/Cifras"
-echo "Verifique no GitHub os arquivos servidor_tv.py, tv.html, saida/, app/."
+ÂÉEj)^vÚ-­©ì•«^f)Ý¦¸ÈKÝ\Ü‹Øš[‹Ù[ˆ˜\ÚœÙ]Y][È\Y˜Z[”‘TÏHšÎ‹ËÙÚ]X‹˜ÛÛKÜ™[˜[œØËÐÚYœ˜\Ë™Ú]‚”SÒH›XZ[ˆ‚”“ÓÕH‰
+Ù‰
+\›˜[YH‰ÐTÒÔÓÕTÑVÌ_HŠHˆ	‰ˆÙ
+H‚™›ÜˆÛÛ[X[™[ˆÚ]œÞ[˜ÎÈÂˆYˆHÛÛ[X[™]ˆ‰ÛÛ[X[™ˆ‹Ù]‹Û[È[‚ˆXÚÈ‘˜[HÈÛÛX[™È	ÛÛ[X[™ˆ[œÝ[NˆÝYÈ\[œÝ[Ú]œÞ[˜È‚ˆ^]BˆšB™Û™BšYˆHÚ]ÛÛ™šYÈKYÛØ˜[\Ù\‹›˜[YH‹Ù]‹Û[HÚ]ÛÛ™šYÈKYÛØ˜[\Ù\‹™[XZ[‹Ù]‹Û[È[‚ˆXÚÈÛÛ™šYÝ\™HÝXHY[YYH[XH™^ˆ[\ÈHX›XØ\Žˆ‚ˆXÚÈ	ÈÚ]ÛÛ™šYÈKYÛØ˜[\Ù\‹›˜[YH”Ù]H›ÛYH‰ÂˆXÚÈ	ÈÚ]ÛÛ™šYÈKYÛØ˜[\Ù\‹™[XZ[œÙ]P[XZ[˜ÛÛH‰Âˆ^]B™šB•STH‰
+ZÝ[\Y
+H‚˜\	Ü›H\™ˆ‰ST‰ÈVU™XÚÈÛÛ˜[™È	‘TË‹‹ˆ‚™Ú]ÛÛ™HKXœ˜[˜Ú‰”SÒˆ‰‘TÈˆ‰STÜ™\È‚™XÚÈÛÜX[™È\XØ]]›ÈÛÛ\]Ë‹‹ˆ‚œœÞ[˜ÈXHKY^ÛYOIË™Ú]ÉÈˆKY^ÛYOIØ\ØÙ\ËÉÈˆKY^ÛYOIØ˜XÚÝ\
+‹šœÛÛ‰ÈKY^ÛYOIÊ‹˜˜ZÉÈKY^ÛYOI××ÜXØXÚW×ËÉÈˆKY^ÛYOIË™[‹ÉÈKY^ÛYOIÝ™[‹ÉÈKY^ÛYOIÊ‹œXÉÈˆ‰“ÓÕÈˆ‰STÜ™\ËÈ‚˜Ù‰STÜ™\È‚˜Ø]ˆ™Ú]YÛ›Ü™H	ÒQÓ“Ô‘IÂ‚ˆÈ˜XÚÝ\ÈØØZ\Îˆ[˜ØHX›XØ\ˆYÜÈ\ÜÛØZ\È›È™\ÜÚ]0ìÜš[È0î˜›XÛË‚˜˜XÚÝ\
+‹šœÛÛ‚ŠŠ‹Ø˜XÚÝ\
+‹šœÛÛ‚—×ÜXØXÚW×ËÂŠ‹œXÂ‹™[‹Â™[‹Â’QÓ“Ô‘B™Ú]Y‚šYˆÚ]Y™ˆKXØXÚYK\]ZY]È[‚ˆXÚÈ“˜YH›Ý›È\˜HX›XØ\‹ˆ‚ˆ^]™šB™Ú]ÛÛ[Z][H™™X]ˆX›XØ\ˆ˜[›ÝXÚÛÙPÚYœ˜\ÈŒMˆÛÛ\]ÈÛÛH[ÙÈˆ‚™XÚÈ‘[šX[™È[\˜péðíY\È[ÈÚ]X‹‹‹ˆ‚™Ú]\ÚÜšYÚ[ˆ‰”SÒ‚™XÚÂ™XÚÈ“ÒÈH›Ú™]ÈX›XØYÈ[HÎ‹ËÙÚ]X‹˜ÛÛKÜ™[˜[œØËÐÚYœ˜\È‚™XÚÈ•™\šYš\]YH›ÈÚ]XˆÜÈ\œ]Z]›ÜÈÙ\šYÜ—Ý‹œK‹š[ØZYKË\Ëˆ‚
