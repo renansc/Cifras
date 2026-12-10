@@ -78,9 +78,15 @@ panel = r"""
    <label>TIMBRE
     <select id="ntvi-preset">
      <option value="piano">Piano suave</option>
-     <option value="electric">Piano elétrico</option>
-     <option value="organ">Órgão</option>
-     <option value="synth">Synth</option>
+     <option value="grand">Piano de cauda (modelado)</option>
+     <option value="rhodes">Piano elétrico Rhodes</option>
+     <option value="wurlitzer">Piano elétrico Wurlitzer</option>
+     <option value="electric">Piano elétrico clássico</option>
+     <option value="organ">Órgão drawbar</option>
+     <option value="strings">Cordas</option>
+     <option value="pad">Synth Pad</option>
+     <option value="lead">Synth Lead</option>
+     <option value="pluck">Pluck</option>
     </select>
    </label>
    <div class="ntvi-octave"><button type="button" id="ntvi-oct-down">− OITAVA</button><strong id="ntvi-oct-label">C3–B4</strong><button type="button" id="ntvi-oct-up">+ OITAVA</button></div>
@@ -134,21 +140,44 @@ js = r"""
  function makeVoice(note){
   const freq=440*Math.pow(2,(note-69)/12),now=audio.currentTime;
   const gain=audio.createGain(),filter=audio.createBiquadFilter();
-  filter.type='lowpass';filter.frequency.value=preset==='piano'?5200:preset==='electric'?3800:9000;
+  const cutoffs={piano:5200,grand:6800,rhodes:6200,wurlitzer:4800,electric:3800,organ:10500,strings:7200,pad:5200,lead:7600,pluck:6500};
+  filter.type='lowpass';filter.frequency.value=cutoffs[preset]||6000;filter.Q.value=preset==='wurlitzer'?1.8:0.7;
   gain.gain.setValueAtTime(0.0001,now);
-  const attack=preset==='organ'?0.025:0.012;
-  gain.gain.exponentialRampToValueAtTime(preset==='organ'?0.24:0.2,now+attack);
-  if(preset==='piano'||preset==='electric')gain.gain.exponentialRampToValueAtTime(0.105,now+0.22);
+  const attack={piano:0.012,grand:0.008,rhodes:0.006,wurlitzer:0.004,electric:0.012,organ:0.018,strings:0.16,pad:0.34,lead:0.012,pluck:0.004}[preset]||0.012;
+  const peak=preset==='organ'?0.19:0.21;
+  gain.gain.exponentialRampToValueAtTime(peak,now+attack);
+  const decay={piano:0.16,grand:0.11,rhodes:0.09,wurlitzer:0.075,electric:0.13,pluck:0.045}[preset];
+  if(decay)gain.gain.exponentialRampToValueAtTime(preset==='grand'?0.075:0.085,now+decay);
   filter.connect(gain);gain.connect(master);
   const oscillators=[];
-  function osc(type,f,level){
-   const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=f;g.gain.value=level;o.connect(g);g.connect(filter);o.start();oscillators.push(o);
+  function osc(type,f,level,detune=0){
+   const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=f;o.detune.value=detune;g.gain.value=level;o.connect(g);g.connect(filter);o.start();oscillators.push(o);
   }
-  if(preset==='piano'){osc('triangle',freq,0.78);osc('sine',freq*2,0.16);osc('sine',freq*3,0.035)}
-  else if(preset==='electric'){osc('sine',freq,0.75);osc('triangle',freq*2,0.22)}
-  else if(preset==='organ'){osc('sine',freq,0.65);osc('sine',freq*2,0.24);osc('sine',freq*3,0.11)}
-  else{osc('sawtooth',freq,0.65);osc('triangle',freq*0.5,0.2)}
-  return {gain,filter,oscillators};
+  if(preset==='grand'){
+   // Modelo harmônico de piano acústico: ataque brilhante e decaimento por parciais.
+   osc('sine',freq,0.72);osc('sine',freq*2.01,0.22);osc('sine',freq*3.98,0.075);osc('sine',freq*6.04,0.026);osc('triangle',freq*0.5,0.035);
+  }else if(preset==='piano'){
+   osc('triangle',freq,0.78);osc('sine',freq*2,0.16);osc('sine',freq*3,0.035);
+  }else if(preset==='rhodes'){
+   osc('sine',freq,0.7);osc('sine',freq*2.01,0.2);osc('sine',freq*3.9,0.075);osc('triangle',freq*0.5,0.035);
+  }else if(preset==='wurlitzer'){
+   osc('triangle',freq,0.62);osc('sine',freq*2.4,0.2);osc('square',freq*3.1,0.045);osc('sine',freq*0.5,0.08);
+  }else if(preset==='electric'){
+   osc('sine',freq,0.75);osc('triangle',freq*2,0.22);
+  }else if(preset==='organ'){
+   // Harmônicos aditivos inspirados nos drawbars de órgão.
+   osc('sine',freq,0.62);osc('sine',freq*2,0.25);osc('sine',freq*3,0.16);osc('sine',freq*4,0.10);osc('sine',freq*5,0.07);osc('sine',freq*6,0.045);osc('sine',freq*8,0.025);
+  }else if(preset==='strings'){
+   osc('sawtooth',freq,0.42,-7);osc('sawtooth',freq,0.42,7);osc('triangle',freq*2,0.12);
+  }else if(preset==='pad'){
+   osc('sawtooth',freq,0.34,-11);osc('sawtooth',freq,0.34,11);osc('triangle',freq*0.5,0.18);osc('sine',freq*2,0.07);
+  }else if(preset==='lead'){
+   osc('sawtooth',freq,0.55,-4);osc('square',freq*2,0.16,4);
+  }else{
+   osc('triangle',freq,0.68);osc('sine',freq*2.5,0.20);osc('sine',freq*4,0.045);
+  }
+  const release={grand:0.34,piano:0.24,rhodes:0.22,wurlitzer:0.18,electric:0.2,organ:0.12,strings:0.48,pad:0.85,lead:0.16,pluck:0.13}[preset]||0.18;
+  return {gain,filter,oscillators,release};
  }
  function down(note,el,remote=false){
   if(active.has(note))return;
@@ -161,9 +190,9 @@ js = r"""
  function up(note,el,remote=false){
   const voice=active.get(note);if(!voice)return;
   active.delete(note);if(el)el.classList.remove('active');if(!remote)sendMidi([0x80,note,0]);
-  const now=audio.currentTime,g=voice.gain.gain;
-  g.cancelScheduledValues(now);g.setValueAtTime(Math.max(g.value,0.0001),now);g.exponentialRampToValueAtTime(0.0001,now+0.16);
-  voice.oscillators.forEach(o=>{try{o.stop(now+0.18)}catch(e){}});
+  const now=audio.currentTime,g=voice.gain.gain,release=voice.release||0.18;
+  g.cancelScheduledValues(now);g.setValueAtTime(Math.max(g.value,0.0001),now);g.exponentialRampToValueAtTime(0.0001,now+release);
+  voice.oscillators.forEach(o=>{try{o.stop(now+release+0.02)}catch(e){}});
  }
  function releaseAll(){for(const [note,voice] of active){up(note,keyboard.querySelector('[data-note="'+note+'"]'))}}
  function render(){
