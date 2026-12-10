@@ -127,7 +127,7 @@
    const artistInput=field("ARTISTA",s.artist);
    const keyInput=field("TOM ORIGINAL",s.key);
    const observationInput=field("OBSERVAÇÃO / DESCRIÇÃO",s.observation);
-   const youtubeInput=field("LINK DO YOUTUBE",s.youtubeUrl);
+   const youtubeInput=field("LINK DO YOUTUBE",s.youtubeUrl||s.youtube||s.videoUrl||"");
    const area=document.createElement("textarea");
    area.id="nt-stage-editor-text";
    area.style.cssText="flex:1;min-height:100px;width:100%;resize:none;background:#fff;color:#111;font:16px/1.5 monospace;padding:12px;border-radius:7px;white-space:pre;tab-size:4;";
@@ -168,14 +168,15 @@
      if(!current)return alert("Cifra não encontrada.");
      const newTitle=nameInput.value.trim();
      if(!newTitle)return alert("Informe o nome da música.");
+     const youtubeValue=youtubeInput.value.trim();
+     if(youtubeValue&&!/^https?:\\/\\/(?:www\\.|music\\.)?(?:youtube\\.com|youtu\\.be)\\//i.test(youtubeValue))return alert("Informe um link válido do YouTube.");
      const previous={title:current.title,artist:current.artist,key:current.key,observation:current.observation,youtubeUrl:current.youtubeUrl,text:current.text,html:current.html,pending:current.pending};
      current.title=newTitle;
      current.artist=artistInput.value.trim();
      current.key=keyInput.value.trim();
      current.observation=observationInput.value.trim();
-     const youtubeValue=youtubeInput.value.trim();
-     if(youtubeValue&&!/^https?:\/\/(?:www\.|music\.)?(?:youtube\.com|youtu\.be)\//i.test(youtubeValue))return alert("Informe um link válido do YouTube.");
-     current.youtubeUrl=youtubeValue;
+     // Campo vazio preserva o vídeo atual, inclusive dados legados.
+     current.youtubeUrl=youtubeValue||current.youtubeUrl||current.youtube||current.videoUrl||"";
      if(area.value!==(typeof textof==="function"?textof({text:previous.text,html:previous.html}):(previous.text||""))){
        current.text=area.value;
        current.html="";
