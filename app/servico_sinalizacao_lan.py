@@ -71,7 +71,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         if not self.path.startswith("/signal/"):
             body = ("NanotechSoft Cifras — sinalização WebRTC local\n"
-                    "Serviço ativo. Abra o Cifras e informe wss://%s:%d/signal/TOKEN no campo de conexão.\n"
+                    "Serviço ativo. No Cifras, informe somente wss://%s:%d no campo do serviço local.\n"
                     "Este serviço encaminha somente a negociação; áudio/MIDI segue direto entre os aparelhos.") % (lan_ip(), PORT)
             body = body.encode()
             self.send_response(200); self.send_header("Content-Type","text/plain; charset=utf-8")
