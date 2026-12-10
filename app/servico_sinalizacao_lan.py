@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Sinalização WebRTC local para NanotechSoft-Cifras. Somente LAN; sem relay de mídia."""
-import base64, hashlib, ipaddress, json, os, socket, ssl, struct, subprocess, threading
+import base64, hashlib, json, socket, ssl, struct, subprocess, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -70,8 +70,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Length",str(len(body))); self.end_headers(); self.wfile.write(body)
             return
         if not self.path.startswith("/signal/"):
-            body = ("NanotechSoft Cifras — sinalização WebRTC local\\n"
-                    "Serviço ativo. Abra o Cifras e informe wss://%s:%d/signal/TOKEN no campo de conexão.\\n"
+            body = ("NanotechSoft Cifras — sinalização WebRTC local\n"
+                    "Serviço ativo. Abra o Cifras e informe wss://%s:%d/signal/TOKEN no campo de conexão.\n"
                     "Este serviço encaminha somente a negociação; áudio/MIDI segue direto entre os aparelhos.") % (lan_ip(), PORT)
             body = body.encode()
             self.send_response(200); self.send_header("Content-Type","text/plain; charset=utf-8")
@@ -135,7 +135,7 @@ def main():
     ctx.minimum_version = ssl.TLSVersion.TLSv1_2
     ctx.load_cert_chain(str(CERT),str(KEY))
     server.socket = ctx.wrap_socket(server.socket,server_side=True)
-    print("\\n=== CIFRAS — SINALIZAÇÃO LAN ===")
+    print("\n=== CIFRAS — SINALIZAÇÃO LAN ===")
     print(f"Endereço local: https://{ip}:{PORT}/")
     print(f"URL de sinalização: wss://{ip}:{PORT}/signal/SEU_TOKEN")
     print("Primeiro acesso: abra o endereço HTTPS em cada aparelho e aceite/conclua a confiança do certificado local.")
