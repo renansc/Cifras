@@ -139,7 +139,6 @@ class Handler(BaseHTTPRequestHandler):
         except (ConnectionError, OSError, ssl.SSLError) as exc:
             log_event(f"WebSocket encerrado: {exc}")
         finally:
-            global waiting_socket
             with lock:
                 paired = peer_map.pop(sock, None)
                 if waiting_socket is sock:
