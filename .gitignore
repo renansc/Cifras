@@ -13,3 +13,8 @@ backup*.json
 **/backup*.json
 __pycache__/
 *.pyc
+
+# Certificados privados do serviço de sinalização local
+app/certs/*.key
+app/certs/*.crt
+app/certs/*.ip
