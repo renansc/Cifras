@@ -3,12 +3,12 @@
 import base64, hashlib, ipaddress, json, os, socket, ssl, struct, subprocess, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parent
 CERT_DIR = ROOT / "certs"
 CERT = CERT_DIR / "cifras-lan.crt"
 KEY = CERT_DIR / "cifras-lan.key"
+CERT_IP = CERT_DIR / "cifras-lan.ip"
 HOST, PORT = "0.0.0.0", 8765
 sessions = {}
 lock = threading.RLock()
@@ -25,7 +25,7 @@ def lan_ip():
 
 def ensure_certificate(ip):
     CERT_DIR.mkdir(exist_ok=True)
-    if CERT.exists() and KEY.exists():
+    if CERT.exists() and KEY.exists() and CERT_IP.exists() and CERT_IP.read_text().strip() == ip:
         return
     if not shutil_which("openssl"):
         raise RuntimeError("OpenSSL não encontrado. Instale o pacote openssl.")
@@ -35,6 +35,7 @@ def ensure_certificate(ip):
         "-nodes", "-keyout", str(KEY), "-out", str(CERT), "-days", "825",
         "-subj", "/CN=Cifras LAN local", "-addext", san
     ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    CERT_IP.write_text(ip + "\n", encoding="utf-8")
 
 def shutil_which(name):
     from shutil import which
@@ -125,6 +126,8 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     ip = lan_ip()
+    if ip == "127.0.0.1":
+        raise RuntimeError("Não foi possível identificar o IP da rede local. Conecte o computador ao Wi-Fi ou à LAN e tente novamente.")
     ensure_certificate(ip)
     server = ThreadingHTTPServer((HOST,PORT),Handler)
     server.daemon_threads = True
