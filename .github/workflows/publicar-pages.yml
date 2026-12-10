@@ -49,6 +49,9 @@ jobs:
           cp Dados_App_Cifras.json public/Dados_App_Cifras.json
           cp sw.js manifest.webmanifest public/
           cp -r assets public/assets
+          mkdir -p public/testes
+          cp testes/comunicacao-lan.html public/testes/comunicacao-lan.html
+          test -s public/testes/comunicacao-lan.html
           test -s public/sw.js
           test -s public/manifest.webmanifest
           grep -q 'serviceWorker.register' public/index.html
