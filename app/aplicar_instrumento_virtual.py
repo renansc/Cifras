@@ -209,6 +209,6 @@ js = r"""
 </script>
 """
 qr_library = Path("app/qrcode.js").read_text(encoding="utf-8")
-html = html.replace("</body>", "<script>\\n" + qr_library + "\\n</script>\\n" + js + "\\n</body>", 1)
+html = html.replace("</body>", "<script>\n" + qr_library + "\n</script>\n" + js + "\n</body>", 1)
 target.write_text(html, encoding="utf-8")
 print("Instrumento virtual integrado ao HTML gerado.")
