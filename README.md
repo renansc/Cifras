@@ -133,6 +133,26 @@ Os dois aparelhos precisam estar na mesma rede e o roteador não pode bloquear a
 
 A sinalização usa a porta TCP 8766. A mídia MIDI segue pelo WebRTC com candidatos locais (`iceServers: []`), sem TURN ou relay de internet. Feche o terminal para encerrar o serviço.
 
+O serviço grava eventos de conexão, RX, TX, confirmação relayed e desconexão em
+app/runtime/sinalizacao-lan.jsonl (um registro JSON por linha, sem gravar o SDP).
+O arquivo persiste entre reinicializações e não deve ser publicado. A variável
+CIFRAS_LAN_LOG pode apontar para outro arquivo local. No tablet, a tela só informa
+que a resposta foi recebida pelo servidor após receber a confirmação WebSocket;
+se ela não chegar em 8 segundos, confira no log os eventos rx answer, tx e ack
+para a sessão. TX confirma entrega ao socket do notebook, não a conclusão da
+negociação WebRTC.
+
+
+### Retomada da conexão e portas MIDI
+
+Depois que o canal MIDI fica conectado, cada aparelho salva localmente o papel e o identificador da sessão. Ao recarregar a página ou voltar de segundo plano, o WebSocket se reconecta e os aparelhos negociam um novo canal WebRTC usando a sessão salva. O botão DESCONECTAR em qualquer aparelho encerra a sessão nos dois. A conexão só pode ser retomada no mesmo perfil/origem do navegador que fez o pareamento inicial.
+
+O endereço padrão é wss://192.168.200.10:8766. Para usar outro serviço, edite o campo e clique SALVAR ENDEREÇO; o valor é guardado nesse aparelho e será usado no próximo pareamento.
+
+ATIVAR MIDI USB / BLE pede a permissão Web MIDI do navegador e lista as entradas e saídas que o sistema operacional disponibiliza. Escolha uma entrada para encaminhar um controlador físico ao outro aparelho. Escolha uma saída para enviar o teclado virtual e as notas recebidas ao dispositivo selecionado. Controladores Bluetooth aparecem apenas quando o sistema operacional e o navegador os expõem como portas MIDI; a API exige HTTPS e permissão explícita do usuário.
+
+Para usar o teclado no REAPER, escolha na lista de saída uma porta MIDI que o REAPER também consiga receber. No REAPER, habilite essa porta em Preferences > Audio > MIDI Devices e arme uma faixa para entrada MIDI com Monitor Input ligado e o VST na cadeia FX. Se não existir uma porta de saída compartilhada entre o navegador e o REAPER, será necessária uma porta MIDI virtual no sistema. O app não instala nem cria drivers.
+
 ## Publicar no GitHub
 
 Execute `bash publicar-no-github.sh` nesta pasta. O script publica os arquivos no repositório `renansc/Cifras` e exclui backups JSON locais, para não expor dados em um repositório público.

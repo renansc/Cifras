@@ -18,3 +18,6 @@ __pycache__/
 app/certs/*.key
 app/certs/*.crt
 app/certs/*.ip
+
+# Logs locais da sinalização
+app/runtime/
