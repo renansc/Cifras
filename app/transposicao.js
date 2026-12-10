@@ -169,7 +169,7 @@
      const newTitle=nameInput.value.trim();
      if(!newTitle)return alert("Informe o nome da música.");
      const youtubeValue=youtubeInput.value.trim();
-     if(youtubeValue&&!/^https?:\\/\\/(?:www\\.|music\\.)?(?:youtube\\.com|youtu\\.be)\\//i.test(youtubeValue))return alert("Informe um link válido do YouTube.");
+     if(youtubeValue&&!/^https?:\/\/(?:www\.|music\.)?(?:youtube\.com|youtu\.be)\//i.test(youtubeValue))return alert("Informe um link válido do YouTube.");
      const previous={title:current.title,artist:current.artist,key:current.key,observation:current.observation,youtubeUrl:current.youtubeUrl,text:current.text,html:current.html,pending:current.pending};
      current.title=newTitle;
      current.artist=artistInput.value.trim();
