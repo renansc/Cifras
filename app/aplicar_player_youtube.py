@@ -204,7 +204,10 @@ if "NANOTECH_YOUTUBE_STUDY_PLAYER_V3" not in html:
     once_replace("</style>", CSS + "\n</style>", "CSS")
     once_replace('<div id="float">', '<div id="float">' + PLAYER, "player na barra de controles")
     once_replace('onclick="exportpdf()">PDF</button></div>', 'onclick="exportpdf()">PDF</button></div></div>', "fechamento do grupo de controles")
-    once_replace('<label>Cifra / letra</label>', '<label>Link do YouTube ou YouTube Music (vídeo)</label><input id="syoutube" class="field" type="url" placeholder="https://music.youtube.com/watch?v=..."><label>Cifra / letra</label>', "campo do YouTube")
+    if 'id="syoutube"' not in html:
+        once_replace('<label>Cifra / letra</label>', '<label>Link do YouTube ou YouTube Music (vídeo)</label><input id="syoutube" class="field" type="url" placeholder="https://music.youtube.com/watch?v=..."><label>Cifra / letra</label>', "campo do YouTube")
+    # O formulário-base já pode trazer esse campo. Nunca criar IDs duplicados, pois
+    # getElementById("syoutube") precisa apontar para um único input.
     marker = "/* NANOTECH_TRANSPOSICAO_EMBUTIDA */"
     pos = html.find(marker)
     if pos < 0:
