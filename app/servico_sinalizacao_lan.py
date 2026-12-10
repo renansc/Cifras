@@ -10,7 +10,8 @@ CERT = CERT_DIR / "cifras-lan.crt"
 KEY = CERT_DIR / "cifras-lan.key"
 CERT_IP = CERT_DIR / "cifras-lan.ip"
 HOST, PORT = "0.0.0.0", int(os.environ.get("CIFRAS_LAN_PORT", "8766"))
-sessions = {}
+peer_map = {}
+waiting_socket = None
 lock = threading.RLock()
 ADVERTISE_IP = ""
 
@@ -92,15 +93,19 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Upgrade","websocket"); self.send_header("Connection","Upgrade")
         self.send_header("Sec-WebSocket-Accept",accept); self.end_headers()
         sock = self.connection
+        global waiting_socket
         with lock:
-            peers = sessions.setdefault(token, set())
-            if len(peers) >= 2:
-                ws_send(sock, json.dumps({"type":"error","message":"Esta sessão já possui dois aparelhos."}))
-                log_event("Conexão recusada: sessão já possui dois aparelhos.")
-                return
-            peers.add(sock)
-            current = list(peers)
-        log_event(f"WebSocket conectado; aparelhos nesta sessão: {len(current)}/2.")
+            if waiting_socket is None:
+                waiting_socket = sock
+                peer_map[sock] = None
+                current = [sock]
+            else:
+                first = waiting_socket
+                waiting_socket = None
+                peer_map[first] = sock
+                peer_map[sock] = first
+                current = [first, sock]
+        log_event(f"WebSocket conectado; par sequencial: {len(current)}/2.")
         for peer in current:
             try: ws_send(peer, json.dumps({"type":"ready","count":len(current)}))
             except OSError as exc: log_event(f"Falha ao notificar aparelho conectado: {exc}")
@@ -117,7 +122,9 @@ class Handler(BaseHTTPRequestHandler):
                 if opcode == 9:
                     ws_send(sock,payload,10); continue
                 if opcode not in (1,2): continue
-                with lock: recipients = list(sessions.get(token,set()) - {sock})
+                with lock:
+                    paired = peer_map.get(sock)
+                    recipients = [paired] if paired is not None else []
                 for peer in recipients:
                     try: ws_send(peer,payload,opcode)
                     except OSError as exc: log_event(f"Falha ao encaminhar mensagem: {exc}")
@@ -132,11 +139,22 @@ class Handler(BaseHTTPRequestHandler):
         except (ConnectionError, OSError, ssl.SSLError) as exc:
             log_event(f"WebSocket encerrado: {exc}")
         finally:
+            global waiting_socket
             with lock:
-                peers = sessions.get(token,set()); peers.discard(sock)
-                if not peers: sessions.pop(token,None)
-                remaining = len(peers)
-            log_event(f"WebSocket desconectado; aparelhos restantes na sessão: {remaining}.")
+                paired = peer_map.pop(sock, None)
+                if waiting_socket is sock:
+                    waiting_socket = None
+                if paired is not None:
+                    peer_map.pop(paired, None)
+                    if paired.fileno() >= 0:
+                        peer_map[paired] = None
+                        waiting_socket = paired
+                        remaining = 1
+                    else:
+                        remaining = 0
+                else:
+                    remaining = 0
+            log_event(f"WebSocket desconectado; aparelhos restantes no par: {remaining}.")
             try: sock.close()
             except OSError: pass
 
