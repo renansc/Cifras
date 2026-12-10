@@ -106,6 +106,33 @@ São criados:
 Para Google Drive/tablet, prefira `NanotechSoft-Cifras.html` ou o ZIP `NanotechSoft-Cifras_unico.zip`.
 
 
+## Conexão MIDI entre aparelhos pela rede local
+
+A conexão Wi-Fi do instrumento virtual usa WebRTC direto entre os aparelhos. O pequeno serviço auxiliar abaixo serve apenas para trocar a oferta/resposta de conexão; ele **não transmite áudio nem MIDI** e não usa servidor público.
+
+### Iniciar no computador que produzirá o som
+
+1. No computador, abra um terminal na pasta do projeto.
+2. Execute:
+   ```bash
+   bash iniciar_conexao_lan.sh
+   ```
+3. O terminal mostrará o endereço HTTPS local e o endereço WSS. Mantenha o serviço aberto durante o uso.
+4. Se o firewall bloquear a porta 8765, permita essa porta somente na rede privada/local.
+
+### Parear com um único QR
+
+1. Abra o Cifras no computador e no tablet/celular, ambos conectados à mesma rede Wi-Fi/LAN.
+2. No computador, abra **INSTRUMENTO > CONEXÃO WI-FI**.
+3. Informe no campo **ENDEREÇO DO SERVIÇO LOCAL** o endereço WSS mostrado no terminal, sem acrescentar `/signal`.
+4. No primeiro acesso de cada aparelho, abra `https://IP-DO-COMPUTADOR:8765/` no navegador e confirme o certificado local. Depois volte ao Cifras.
+5. No computador, clique **GERAR QR DE CONEXÃO**.
+6. No outro aparelho, abra **CONEXÃO WI-FI**, toque em **LER QR CODE** e permita o uso da câmera. A resposta é enviada automaticamente; não há segundo QR nem botão FINALIZAR.
+
+Os dois aparelhos precisam estar na mesma rede e o roteador não pode bloquear a comunicação entre clientes Wi-Fi. O serviço usa TLS local com certificado autoassinado; a confirmação do certificado é uma etapa inicial de segurança do navegador. O certificado fica em `app/certs/` e não deve ser publicado no GitHub.
+
+A sinalização usa a porta TCP 8765. A mídia MIDI segue pelo WebRTC com candidatos locais (`iceServers: []`), sem TURN ou relay de internet. Feche o terminal para encerrar o serviço.
+
 ## Publicar no GitHub
 
 Execute `bash publicar-no-github.sh` nesta pasta. O script publica os arquivos no repositório `renansc/Cifras` e exclui backups JSON locais, para não expor dados em um repositório público.
