@@ -12,6 +12,10 @@ CERT_IP = CERT_DIR / "cifras-lan.ip"
 HOST, PORT = "0.0.0.0", int(os.environ.get("CIFRAS_LAN_PORT", "8766"))
 sessions = {}
 lock = threading.RLock()
+ADVERTISE_IP = ""
+
+def log_event(message):
+    print(f"[CIFRAS LAN] {message}", flush=True)
 
 def lan_ip():
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -41,10 +45,10 @@ def shutil_which(name):
     from shutil import which
     return which(name)
 
-def recv_exact(sock, count):
+def recv_exact(reader, count):
     data = b""
     while len(data) < count:
-        part = sock.recv(count - len(data))
+        part = reader.read(count - len(data))
         if not part:
             raise ConnectionError("WebSocket encerrado")
         data += part
@@ -65,14 +69,14 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == "/health":
-            body = json.dumps({"service":"cifras-lan","status":"ok","ip":lan_ip(),"port":PORT}).encode()
+            body = json.dumps({"service":"cifras-lan","status":"ok","ip":ADVERTISE_IP,"port":PORT}).encode()
             self.send_response(200); self.send_header("Content-Type","application/json")
             self.send_header("Content-Length",str(len(body))); self.end_headers(); self.wfile.write(body)
             return
         if not self.path.startswith("/signal/"):
             body = ("NanotechSoft Cifras — sinalização WebRTC local\n"
                     "Serviço ativo. No Cifras, informe somente wss://%s:%d no campo do serviço local.\n"
-                    "Este serviço encaminha somente a negociação; áudio/MIDI segue direto entre os aparelhos.") % (lan_ip(), PORT)
+                    "Este serviço encaminha somente a negociação; áudio/MIDI segue direto entre os aparelhos.") % (ADVERTISE_IP, PORT)
             body = body.encode()
             self.send_response(200); self.send_header("Content-Type","text/plain; charset=utf-8")
             self.send_header("Content-Length",str(len(body))); self.end_headers(); self.wfile.write(body)
@@ -92,20 +96,22 @@ class Handler(BaseHTTPRequestHandler):
             peers = sessions.setdefault(token, set())
             if len(peers) >= 2:
                 ws_send(sock, json.dumps({"type":"error","message":"Esta sessão já possui dois aparelhos."}))
+                log_event("Conexão recusada: sessão já possui dois aparelhos.")
                 return
             peers.add(sock)
             current = list(peers)
+        log_event(f"WebSocket conectado; aparelhos nesta sessão: {len(current)}/2.")
         for peer in current:
             try: ws_send(peer, json.dumps({"type":"ready","count":len(current)}))
-            except OSError: pass
+            except OSError as exc: log_event(f"Falha ao notificar aparelho conectado: {exc}")
         try:
             while True:
-                first, second = recv_exact(sock,2)
+                first, second = recv_exact(self.rfile,2)
                 opcode, masked, length = second & 0x0f, second & 0x80, second & 0x7f
-                if length == 126: length = struct.unpack("!H",recv_exact(sock,2))[0]
-                elif length == 127: length = struct.unpack("!Q",recv_exact(sock,8))[0]
-                mask = recv_exact(sock,4) if masked else b""
-                payload = recv_exact(sock,length)
+                if length == 126: length = struct.unpack("!H",recv_exact(self.rfile,2))[0]
+                elif length == 127: length = struct.unpack("!Q",recv_exact(self.rfile,8))[0]
+                mask = recv_exact(self.rfile,4) if masked else b""
+                payload = recv_exact(self.rfile,length)
                 if masked: payload = bytes(b ^ mask[i%4] for i,b in enumerate(payload))
                 if opcode == 8: break
                 if opcode == 9:
@@ -114,18 +120,30 @@ class Handler(BaseHTTPRequestHandler):
                 with lock: recipients = list(sessions.get(token,set()) - {sock})
                 for peer in recipients:
                     try: ws_send(peer,payload,opcode)
-                    except OSError: pass
-        except (ConnectionError, OSError, ssl.SSLError):
-            pass
+                    except OSError as exc: log_event(f"Falha ao encaminhar mensagem: {exc}")
+                if opcode == 1:
+                    try:
+                        message = json.loads(payload.decode("utf-8"))
+                        message_type = message.get("type", "mensagem")
+                    except Exception:
+                        message_type = "mensagem não JSON"
+                    log_event(f"Mensagem recebida ({message_type}); encaminhada para {len(recipients)} outro(s) aparelho(s).")
+                    ws_send(sock, json.dumps({"type":"relayed","message_type":message_type,"recipients":len(recipients)}))
+        except (ConnectionError, OSError, ssl.SSLError) as exc:
+            log_event(f"WebSocket encerrado: {exc}")
         finally:
             with lock:
                 peers = sessions.get(token,set()); peers.discard(sock)
                 if not peers: sessions.pop(token,None)
+                remaining = len(peers)
+            log_event(f"WebSocket desconectado; aparelhos restantes na sessão: {remaining}.")
             try: sock.close()
             except OSError: pass
 
 def main():
+    global ADVERTISE_IP
     ip = os.environ.get("CIFRAS_LAN_ADVERTISE_IP", "").strip() or lan_ip()
+    ADVERTISE_IP = ip
     if ip == "127.0.0.1":
         raise RuntimeError("Não foi possível identificar o IP da rede local. Conecte o computador ao Wi-Fi ou à LAN e tente novamente.")
     ensure_certificate(ip)
