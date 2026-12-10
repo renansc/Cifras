@@ -47,7 +47,7 @@ function ntRender(){
   b.innerHTML='<span class="nt-no"></span><span class="nt-symbol"></span><span class="nt-name"></span><span class="nt-sub"></span>';
   b.querySelector('.nt-no').textContent=String(i+1).padStart(2,'0')+' / '+String(n).padStart(2,'0');
   b.querySelector('.nt-symbol').textContent=it.icon;b.querySelector('.nt-name').textContent=it.name;b.querySelector('.nt-sub').textContent=it.desc||'';
-  b.onclick=()=>{if(i===ntIndex)ntActivate();else{ntIndex=i;ntRender()}};
+  b.onclick=()=>{ntIndex=i;ntRender();ntActivate()};
   area.appendChild(b);
  });
  const it=ntItems[ntIndex];
@@ -68,7 +68,7 @@ function ntRenderList(){
   const meta=document.createElement('span');meta.className='nt-item-meta';meta.textContent=it.desc||'';
   const arrow=document.createElement('span');arrow.className='nt-item-arrow';arrow.textContent=i===ntIndex?'●':'›';
   body.append(name,meta);btn.append(icon,body,arrow);
-  btn.onclick=()=>{if(i===ntIndex)ntActivate();else{ntIndex=i;ntRender()}};
+  btn.onclick=()=>{ntIndex=i;ntRender();ntActivate()};
   list.appendChild(btn);
  });
  const active=list.children[ntIndex];if(active&&window.innerWidth>760)active.scrollIntoView({block:'nearest'});
