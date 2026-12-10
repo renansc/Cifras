@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Sinalização WebRTC local para NanotechSoft-Cifras. Somente LAN; sem relay de mídia."""
-import base64, hashlib, json, socket, ssl, struct, subprocess, threading
+import base64, hashlib, json, os, socket, ssl, struct, subprocess, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -9,7 +9,7 @@ CERT_DIR = ROOT / "certs"
 CERT = CERT_DIR / "cifras-lan.crt"
 KEY = CERT_DIR / "cifras-lan.key"
 CERT_IP = CERT_DIR / "cifras-lan.ip"
-HOST, PORT = "0.0.0.0", 8765
+HOST, PORT = "0.0.0.0", int(os.environ.get("CIFRAS_LAN_PORT", "8766"))
 sessions = {}
 lock = threading.RLock()
 
@@ -125,7 +125,7 @@ class Handler(BaseHTTPRequestHandler):
             except OSError: pass
 
 def main():
-    ip = lan_ip()
+    ip = os.environ.get("CIFRAS_LAN_ADVERTISE_IP", "").strip() or lan_ip()
     if ip == "127.0.0.1":
         raise RuntimeError("Não foi possível identificar o IP da rede local. Conecte o computador ao Wi-Fi ou à LAN e tente novamente.")
     ensure_certificate(ip)
