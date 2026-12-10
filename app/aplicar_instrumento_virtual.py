@@ -29,8 +29,12 @@ css = r"""
 #nt-vi-panel .ntvi-controls{display:flex;align-items:center;gap:7px;flex-wrap:nowrap;margin:0;min-height:30px}
 #nt-vi-panel label{display:flex;align-items:center;gap:5px;color:#d7e6d8;font-size:10px;white-space:nowrap}
 #nt-vi-panel input[type=range]{accent-color:#b8ff56;width:75px}
+#nt-vi-panel .ntvi-effects input{width:58px}
 #nt-vi-panel .ntvi-octave{display:flex;align-items:center;gap:4px}
 #nt-vi-panel .ntvi-octave strong{min-width:36px;text-align:center;color:#c4ef9a;font-size:10px}
+#nt-vi-panel .ntvi-effects{display:flex;align-items:center;gap:12px;min-height:22px}
+#nt-vi-panel .ntvi-effects label{display:flex;align-items:center;gap:4px;color:#d7e6d8;font-size:9px;white-space:nowrap}
+#nt-vi-panel .ntvi-effects input{accent-color:#b8ff56;width:65px}
 #nt-vi-panel .ntvi-status{display:none}
 #nt-vi-panel .ntvi-network{display:none;flex-direction:column;gap:5px;padding:6px;background:#0b1710;border:1px solid #55715b;border-radius:8px;max-height:34%;overflow:auto}
 #nt-vi-panel .ntvi-network.open{display:flex;position:absolute;inset:42px 8px 34px;z-index:30;max-height:none;overflow:auto;background:#0b1710f7;box-shadow:0 8px 28px #000b;padding:10px}
@@ -57,7 +61,7 @@ css = r"""
 #nt-vi-panel .ntvi-black.active{background:linear-gradient(110deg,#b8e88c,#527b38)}
 #nt-vi-panel .ntvi-black:after{content:"";position:absolute;bottom:5px;left:20%;right:20%;height:3px;border-radius:3px;background:#ffffff35}
 #nt-vi-panel .ntvi-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:nowrap;color:#aebfb1;font-size:9px;min-height:14px}
-@media(max-width:600px){#nt-vi-panel .ntvi-shell{padding:5px 5px 3px;gap:2px}#nt-vi-panel .ntvi-title{font-size:11px}#nt-vi-panel .ntvi-head{min-height:25px}#nt-vi-panel .ntvi-controls{gap:4px;min-height:28px}#nt-vi-panel button,#nt-vi-panel select{padding:5px 6px;font-size:9px}#nt-vi-panel label{font-size:9px;gap:3px}#nt-vi-panel input[type=range]{width:48px}#nt-vi-panel .ntvi-foot{font-size:8px}}
+@media(max-width:600px){#nt-vi-panel .ntvi-shell{padding:5px 5px 3px;gap:2px}#nt-vi-panel .ntvi-title{font-size:11px}#nt-vi-panel .ntvi-head{min-height:25px}#nt-vi-panel .ntvi-controls{gap:4px;min-height:28px}#nt-vi-panel .ntvi-effects{gap:7px;min-height:19px}#nt-vi-panel .ntvi-effects label{font-size:8px}#nt-vi-panel .ntvi-effects input{width:48px}#nt-vi-panel button,#nt-vi-panel select{padding:5px 6px;font-size:9px}#nt-vi-panel label{font-size:9px;gap:3px}#nt-vi-panel input[type=range]{width:48px}#nt-vi-panel .ntvi-foot{font-size:8px}}
 @media(max-height:420px){#nt-vi-panel .ntvi-foot{display:none}#nt-vi-panel .ntvi-head{min-height:22px}#nt-vi-panel .ntvi-controls{min-height:24px}}
 body.ntvi-open #float{bottom:calc(50vh + 4px);bottom:calc(50dvh + 4px)}
 @media print{#nt-vi-panel{display:none!important}}
@@ -82,6 +86,11 @@ panel = r"""
    <div class="ntvi-octave"><button type="button" id="ntvi-oct-down">− OITAVA</button><strong id="ntvi-oct-label">C3–B4</strong><button type="button" id="ntvi-oct-up">+ OITAVA</button></div>
    <label>VOLUME <input type="range" id="ntvi-volume" min="0" max="100" value="70"></label>
   </div>
+  <div class="ntvi-effects">
+   <label>REVERB <input type="range" id="ntvi-reverb" min="0" max="100" value="22"></label>
+   <label>CHORUS <input type="range" id="ntvi-chorus" min="0" max="100" value="12"></label>
+   <label>DELAY <input type="range" id="ntvi-delay" min="0" max="100" value="8"></label>
+  </div>
   <div class="ntvi-network" id="ntvi-network"><div class="ntvi-net-state" id="ntvi-net-state">Sem conexão • Wi-Fi local ponto a ponto</div><div class="ntvi-network-row"><button type="button" id="ntvi-offer">GERAR CONVITE</button><button type="button" id="ntvi-answer">RESPONDER</button><button type="button" id="ntvi-finish">FINALIZAR</button></div><div class="ntvi-codebox"><span> CÓDIGO DA SESSÃO </span><strong id="ntvi-session-code">------</strong><small>Use este número para confirmar que os dois aparelhos estão na mesma sessão. Para transferir a conexão, leia o QR Code.</small></div><div class="ntvi-qr-area"><div id="ntvi-qr" aria-label="QR Code de pareamento"></div><video id="ntvi-qr-video" playsinline muted></video></div><div class="ntvi-network-row"><button type="button" id="ntvi-scan">LER QR CODE</button><button type="button" id="ntvi-stop-scan">PARAR CÂMERA</button><button type="button" id="ntvi-manual-toggle">MOSTRAR CAMPO MANUAL</button><button type="button" id="ntvi-copy">COPIAR CÓDIGO COMPLETO</button></div><textarea id="ntvi-sdp" spellcheck="false" placeholder="Alternativa: cole aqui o código completo recebido..."></textarea><div class="ntvi-network-row"><button type="button" id="ntvi-midi-input">ATIVAR MIDI USB / BLE</button><small id="ntvi-midi-state">Entrada MIDI não ativada</small></div></div>
   <div class="ntvi-status" id="ntvi-status">Toque nas teclas para ouvir. Se usar fone Bluetooth, selecione-o como saída de mídia no Android.</div>
   <div class="ntvi-keyboard-wrap"><div class="ntvi-keyboard" id="ntvi-keyboard" role="group" aria-label="Teclado de duas oitavas"></div></div>
@@ -99,7 +108,7 @@ js = r"""
  const $=id=>document.getElementById(id);
  const panel=$('nt-vi-panel'),open=$('ntp-instrument-open'),keyboard=$('ntvi-keyboard');
  if(!panel||!open||!keyboard)return;
- let audio=null,master=null,base=48,active=new Map(),preset='piano';
+ let audio=null,master=null,reverbWet=null,chorusWet=null,delayWet=null,base=48,active=new Map(),preset='piano';
  let peer=null,dataChannel=null,midiAccess=null,sessionCode="",qrStream=null,qrScanTimer=null;
  const white=[0,2,4,5,7,9,11,12,14,16,17,19,21,23];
  const black=[1,3,6,8,10,13,15,18,20,22];
@@ -110,7 +119,14 @@ js = r"""
   if(!audio){
    const AC=window.AudioContext||window.webkitAudioContext;
    if(!AC){status('Este navegador não oferece suporte ao áudio Web Audio.');return false}
-   audio=new AC();master=audio.createGain();master.gain.value=Number($('ntvi-volume').value)/100;master.connect(audio.destination);
+   audio=new AC();master=audio.createGain();master.gain.value=Number($('ntvi-volume').value)/100;
+   const dry=audio.createGain();dry.gain.value=1;master.connect(dry);dry.connect(audio.destination);
+   const convolver=audio.createConvolver(),irLength=Math.floor(audio.sampleRate*2.1),ir=audio.createBuffer(2,irLength,audio.sampleRate);
+   for(let ch=0;ch<2;ch++){const data=ir.getChannelData(ch);for(let i=0;i<irLength;i++){const fade=Math.pow(1-i/irLength,2.7);data[i]=(Math.random()*2-1)*fade;}}
+   convolver.buffer=ir;reverbWet=audio.createGain();reverbWet.gain.value=0.22;master.connect(convolver);convolver.connect(reverbWet);reverbWet.connect(audio.destination);
+   const chorusDelay=audio.createDelay(0.06);chorusDelay.delayTime.value=0.018;chorusWet=audio.createGain();chorusWet.gain.value=0.12;
+   const lfo=audio.createOscillator(),depth=audio.createGain();lfo.frequency.value=0.75;depth.gain.value=0.006;lfo.connect(depth);depth.connect(chorusDelay.delayTime);lfo.start();master.connect(chorusDelay);chorusDelay.connect(chorusWet);chorusWet.connect(audio.destination);
+   const echo=audio.createDelay(1);echo.delayTime.value=0.28;const feedback=audio.createGain();feedback.gain.value=0.22;delayWet=audio.createGain();delayWet.gain.value=0.08;master.connect(echo);echo.connect(feedback);feedback.connect(echo);echo.connect(delayWet);delayWet.connect(audio.destination);
   }
   if(audio.state==='suspended')audio.resume();
   return true;
@@ -195,12 +211,15 @@ js = r"""
  $('ntvi-manual-toggle').addEventListener('click',()=>{const box=$('ntvi-network');const on=box.classList.toggle('manual-mode');$('ntvi-manual-toggle').textContent=on?'OCULTAR CAMPO MANUAL':'MOSTRAR CAMPO MANUAL'});
  $('ntvi-midi-input').addEventListener('click',enableMidi);
  $('ntvi-fullscreen').addEventListener('click',()=>openController(!panel.classList.contains('controller-full')));
- $('ntvi-audio-reset').addEventListener('click',()=>{releaseAll();if(audio){const old=audio;audio=null;master=null;old.close().catch(()=>{});}status('Saída de áudio atualizada. Confira no Android se o fone está selecionado como saída de mídia e toque numa tecla para reiniciar o áudio.');});
+ $('ntvi-audio-reset').addEventListener('click',()=>{releaseAll();if(audio){const old=audio;audio=null;master=null;reverbWet=null;chorusWet=null;delayWet=null;old.close().catch(()=>{});}status('Saída de áudio atualizada. Confira no Android se o fone está selecionado como saída de mídia e toque numa tecla para reiniciar o áudio.');});
  $('ntvi-close').addEventListener('click',()=>{releaseAll();stopQrScan();panel.classList.remove('open','controller-full');document.body.classList.remove('ntvi-open')});
  $('ntvi-oct-down').addEventListener('click',()=>{base=Math.max(24,base-12);render()});
  $('ntvi-oct-up').addEventListener('click',()=>{base=Math.min(84,base+12);render()});
  $('ntvi-preset').addEventListener('change',e=>{preset=e.target.value;status('Timbre selecionado: '+e.target.options[e.target.selectedIndex].text)});
  $('ntvi-volume').addEventListener('input',e=>{if(master)master.gain.setTargetAtTime(Number(e.target.value)/100,audio.currentTime,0.015)});
+ $('ntvi-reverb').addEventListener('input',e=>{if(reverbWet)reverbWet.gain.setTargetAtTime(Number(e.target.value)/100*0.65,audio.currentTime,0.02)});
+ $('ntvi-chorus').addEventListener('input',e=>{if(chorusWet)chorusWet.gain.setTargetAtTime(Number(e.target.value)/100*0.45,audio.currentTime,0.02)});
+ $('ntvi-delay').addEventListener('input',e=>{if(delayWet)delayWet.gain.setTargetAtTime(Number(e.target.value)/100*0.4,audio.currentTime,0.02)});
  window.addEventListener('blur',releaseAll);
  if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)navigator.mediaDevices.addEventListener('devicechange',()=>{if(audio&&audio.state==='running')audio.suspend().then(()=>audio.resume()).catch(()=>{});});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAll()});
