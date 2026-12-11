@@ -591,6 +591,56 @@ async function checkAudioRouting(browser){
  await testSound.click();
  await waitText(audioPage,audioStatus,'Teste de som · Áudio direto');
  assert.equal(await audioPage.evaluate(()=>filePlayers[0].paused),true);
+ const liveStarts=await audioPage.evaluate(()=>audioCalls.starts);
+ await route.selectOption({value:'files'});
+ assert.equal(await audioPage.locator('#ntvi-reverb').isDisabled(),true);
+ assert.equal(await audioPage.locator('#ntvi-audio-files-help').isVisible(),true);
+ await testSound.click();
+ await waitText(audioPage,audioStatus,'Teste de som · Compatibilidade com fone');
+ await audioPage.waitForFunction(()=>filePlayers.length>=3);
+ assert.ok(await audioPage.evaluate(()=>filePlayers.slice(1).every(player=>player.srcObject===null)));
+ assert.equal(await audioPage.evaluate(()=>audioCalls.starts),liveStarts);
+
+ await audioPage.locator('#ntvi-audio-toggle').click();
+ const preset=audioPage.locator('#ntvi-preset');
+ await preset.selectOption('guitar');
+ const string=audioPage.locator('[data-string="6"][data-fret="1"]');
+ await audioPage.evaluate(()=>{filePlayers.length=0;});
+ await string.focus();
+ await audioPage.keyboard.down('Enter');
+ await audioPage.waitForFunction(()=>filePlayers[0]?.currentTime>0);
+ const pitch=await audioPage.evaluate(()=>filePlayers[0].playbackRate);
+ assert.ok(Math.abs(pitch-2**(-1/12))<0.001);
+ await audioPage.keyboard.up('Enter');
+ await audioPage.waitForFunction(()=>filePlayers[0].paused&&filePlayers[0].getAttribute('src')===null);
+
+ await preset.selectOption('drums');
+ await audioPage.locator('.ntvi-drum-pad[data-note="46"]').tap();
+ await audioPage.waitForFunction(()=>filePlayers[1]?.currentTime>0);
+ await audioPage.locator('.ntvi-drum-pad[data-note="42"]').tap();
+ await audioPage.waitForFunction(()=>filePlayers.length===3&&filePlayers[1].paused);
+ assert.equal(await audioPage.evaluate(()=>audioCalls.starts),liveStarts);
+ await preset.selectOption('bass');
+ await audioPage.locator('#ntvi-midi-toggle').click();
+ await audioPage.locator(midiId('refresh')).click();
+ await audioPage.locator(midiId('input-port')).selectOption({value:'input'});
+ await audioPage.locator('#ntvi-midi-toggle').click();
+ await audioPage.evaluate(()=>{
+  const input=midiFixture.inputs.get('input');
+  input.onmidimessage({data:new Uint8Array([0x90,28,64])});
+ });
+ await audioPage.waitForFunction(()=>filePlayers.length===4&&filePlayers[3].currentTime>0);
+ assert.ok(await audioPage.evaluate(()=>filePlayers[3].volume<0.51));
+ await audioPage.evaluate(()=>{
+  const input=midiFixture.inputs.get('input');
+  input.onmidimessage({data:new Uint8Array([0x80,28,0])});
+ });
+ await audioPage.waitForFunction(()=>filePlayers[3].paused);
+ await audioPage.locator('#ntvi-audio-toggle').click();
+ assert.equal(await route.inputValue(),'files');
+ await route.selectOption({value:'direct'});
+ assert.equal(await audioPage.locator('#ntvi-reverb').isDisabled(),false);
+ assert.equal(await audioPage.evaluate(()=>filePlayers.every(player=>player.paused)),true);
  assert.deepEqual(routing.errors,[]);
  await routing.context.close();
 }

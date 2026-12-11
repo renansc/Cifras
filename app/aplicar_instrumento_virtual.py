@@ -155,12 +155,13 @@ panel = r"""
   <section class="ntvi-network" id="ntvi-audio-panel" aria-label="Saída de áudio">
    <div class="ntvi-network-row">
     <label for="ntvi-audio-route">Rota do som</label>
-    <select id="ntvi-audio-route"><option value="direct">Áudio direto</option><option value="media">Saída de mídia</option></select>
+    <select id="ntvi-audio-route"><option value="direct">Áudio direto</option><option value="media">Saída de mídia</option><option value="files">Compatibilidade com fone</option></select>
     <button type="button" id="ntvi-audio-test">TESTAR SOM</button>
     <button type="button" id="ntvi-audio-file-test">TESTAR ARQUIVO</button>
     <button type="button" id="ntvi-audio-reset">REINICIAR ÁUDIO</button>
    </div>
    <small>Conecte o fone e compare os testes. Testar som usa a rota escolhida para o instrumento. Testar arquivo toca três notas no player comum do navegador. O aparelho escolhe por onde o áudio sai.</small>
+   <small id="ntvi-audio-files-help" hidden>Modo com até 12 notas simultâneas. Reverb, chorus e delay ficam disponíveis em Áudio direto e Saída de mídia.</small>
    <div class="ntvi-net-state" id="ntvi-audio-status" role="status"></div>
   </section>
   <!-- NT_CIFRAS_MIDI_PANEL -->
@@ -185,12 +186,23 @@ js = r"""
  const panel=$('nt-vi-panel'),open=$('ntp-instrument-open'),keyboard=$('ntvi-keyboard');
  if(!panel||!open||!keyboard)return;
  let audio=null,master=null,reverbWet=null,chorusWet=null,delayWet=null,base=48,active=new Map(),midiHeld=new Map(),preset='piano',pendingRelayAck=null;
- let bassWave=null,additionalVoices=null;
+ let voices=null;
  let audioOutput=null,mediaDestination=null,mediaPlayer=null,mediaPlayback=null,probe=null;
- let fileProbe=null,fileProbeUrl='',audioTestRun=0;
+ let fileProbe=null,fileProbeUrl='',instrumentProbe=null,audioTestRun=0;
  const audioRouteKey='cifras-saida-de-audio';
  const audioRoute=$('ntvi-audio-route');
- try{if(localStorage.getItem(audioRouteKey)==='media')audioRoute.value='media';}catch{}
+ const fileInstrument=ntCreateFileInstrument({
+  volume:()=>Number($('ntvi-volume').value)/100,
+  onError:error=>setAudioMessage(error.name==='NotAllowedError'
+   ?'Toque em Testar som para liberar a reprodução neste navegador.'
+   :'O navegador não conseguiu reproduzir o timbre por arquivos.')
+ });
+ audioRoute.querySelector('[value="files"]').disabled=!fileInstrument.supported;
+ try{
+  const saved=localStorage.getItem(audioRouteKey);
+  if(saved==='media'||(saved==='files'&&fileInstrument.supported))audioRoute.value=saved;
+ }catch{}
+ let lastAudioRoute=audioRoute.value;
  const octaveBases={keyboard:48,bass:24,guitar:36,drums:36};
  const fretboards={
   bass:{title:'Braço do contrabaixo, cinco cordas e 20 casas',lastFret:20,strings:[
@@ -281,6 +293,8 @@ js = r"""
  }
  function stopAudioProbe(){
   audioTestRun++;
+  instrumentProbe?.stop();
+  instrumentProbe=null;
   if(fileProbe){
    fileProbe.pause();
    fileProbe=null;
@@ -338,38 +352,24 @@ js = r"""
   if(!audio)return;
   clearMediaOutput();
   audio.close().catch(()=>{});
-  audio=master=reverbWet=chorusWet=delayWet=audioOutput=additionalVoices=null;
+  audio=master=reverbWet=chorusWet=delayWet=audioOutput=voices=null;
  }
  function createAudioTestFile(){
   const sampleRate=24000;
   const baseTime=0.18,noteTime=0.25,step=0.31;
   const frequencies=[392,523.25,659.25];
   const sampleCount=Math.ceil((baseTime+step*frequencies.length)*sampleRate);
-  const bytes=new Uint8Array(44+sampleCount*2);
-  const wav=new DataView(bytes.buffer);
-  const encoder=new TextEncoder();
-  bytes.set(encoder.encode('RIFF'),0);
-  wav.setUint32(4,bytes.length-8,true);
-  bytes.set(encoder.encode('WAVEfmt '),8);
-  wav.setUint32(16,16,true);
-  wav.setUint16(20,1,true); // PCM mono de 16 bits
-  wav.setUint16(22,1,true);
-  wav.setUint32(24,sampleRate,true);
-  wav.setUint32(28,sampleRate*2,true);
-  wav.setUint16(32,2,true);
-  wav.setUint16(34,16,true);
-  bytes.set(encoder.encode('data'),36);
-  wav.setUint32(40,sampleCount*2,true);
+  const samples=new Float32Array(sampleCount);
   frequencies.forEach((frequency,note)=>{
    const start=Math.round((baseTime+note*step)*sampleRate);
    for(let i=0;i<noteTime*sampleRate;i++){
     const time=i/sampleRate;
     const envelope=Math.min(1,time/.02,(noteTime-time)/.045);
     const wave=Math.sin(2*Math.PI*frequency*time);
-    wav.setInt16(44+(start+i)*2,Math.round(wave*envelope*4600),true);
+    samples[start+i]=wave*envelope*0.14;
    }
   });
-  return URL.createObjectURL(new Blob([bytes],{type:'audio/wav'}));
+  return URL.createObjectURL(ntWavFile(samples,sampleRate));
  }
  function testAudioFile(){
   resetAudio();
@@ -390,6 +390,20 @@ js = r"""
   stopAudioProbe();
   const run=audioTestRun;
   setAudioMessage('');
+  if(audioRoute.value==='files'){
+   const notes=preset==='drums'?[36,38]:preset==='bass'?[28,33]:preset==='guitar'?[40,45]:[60,64];
+   for(const note of notes){
+    const voice=fileInstrument.play(preset,note,90);
+    instrumentProbe=voice;
+    if(!await voice.ready||run!==audioTestRun)return;
+    setAudioMessage('Teste de som · Compatibilidade com fone');
+    await new Promise(resolve=>setTimeout(resolve,245));
+    if(run!==audioTestRun)return;
+    voice.stop();
+   }
+   instrumentProbe=null;
+   return;
+  }
   if(!ensureAudio())return;
   if(mediaPlayback)await mediaPlayback;
   if(run!==audioTestRun)return;
@@ -418,12 +432,12 @@ js = r"""
   if(!$('ntvi-audio-status').textContent)setAudioMessage(volume>0?'Teste de som · '+route:'Aumente o volume do instrumento para ouvir o teste.');
  }
  function ensureAudio(){
-  if(fileProbe)return false;
+  if(fileProbe||audioRoute.value==='files')return false;
   if(!audio){
    const AC=window.AudioContext||window.webkitAudioContext;
    if(!AC){setAudioMessage('Este navegador não oferece suporte ao áudio Web Audio.');return false}
-   audio=new AC();bassWave=null;master=audio.createGain();master.gain.value=Number($('ntvi-volume').value)/100;
-   additionalVoices=ntCreateAdditionalVoices(audio,master);
+   audio=new AC();master=audio.createGain();master.gain.value=Number($('ntvi-volume').value)/100;
+   voices=ntCreateInstrumentVoices(audio,master);
    audioOutput=audio.createGain();
    audioOutput.connect(audio.destination);
    if(audioRoute.value==='media')useMediaAudio();
@@ -440,83 +454,6 @@ js = r"""
    context.resume().catch(()=>{if(audio===context)setAudioMessage('Toque em Testar som para ativar a reprodução neste navegador.');});
   }
   return true;
- }
- function makeBassVoice(frequency,velocity){
-  const now=audio.currentTime;
-  const touch=velocity/127;
-  const peak=Math.max(0.0002,0.29*Math.pow(touch,1.16));
-  const gain=audio.createGain();
-  const filter=audio.createBiquadFilter();
-  const string=audio.createOscillator();
-  if(!bassWave){
-   // Fundamental e parciais de uma corda dedilhada, lidos pelo captador.
-   const harmonics=Float32Array.of(0,1,0.43,0.22,0.13,0.084,0.045,0.025,0.013);
-   bassWave=audio.createPeriodicWave(new Float32Array(harmonics.length),harmonics);
-  }
-  string.setPeriodicWave(bassWave);
-  string.frequency.value=frequency;
-  filter.type='lowpass';
-  filter.Q.value=0.68;
-  const bodyCutoff=Math.min(2000,Math.max(130,frequency*3.2));
-  const attackCutoff=Math.min(5800,Math.max(bodyCutoff,frequency*(5+8*touch)));
-  filter.frequency.setValueAtTime(attackCutoff,now);
-  filter.frequency.exponentialRampToValueAtTime(bodyCutoff,now+0.16);
-  gain.gain.setValueAtTime(0.0001,now);
-  gain.gain.exponentialRampToValueAtTime(peak,now+0.008);
-  gain.gain.exponentialRampToValueAtTime(Math.max(0.00012,peak*0.57),now+0.14);
-  gain.gain.setTargetAtTime(0.0001,now+0.14,0.61);
-  string.connect(filter);
-  filter.connect(gain);
-  gain.connect(master);
-  string.start(now);
-  return {gain,filter,oscillators:[string],release:0.11};
- }
- function makeVoice(note,velocity){
-  const freq=440*Math.pow(2,(note-69)/12);
-  if(preset==='bass')return makeBassVoice(freq,velocity);
-  if(preset==='guitar')return additionalVoices.guitar(freq,velocity);
-  if(preset==='drums')return additionalVoices.drum(note,velocity);
-  const now=audio.currentTime;
-  const gain=audio.createGain(),filter=audio.createBiquadFilter();
-  const cutoffs={piano:5200,grand:6800,rhodes:6200,wurlitzer:4800,electric:3800,organ:10500,strings:7200,pad:5200,lead:7600,pluck:6500};
-  filter.type='lowpass';filter.frequency.value=cutoffs[preset]||6000;filter.Q.value=preset==='wurlitzer'?1.8:0.7;
-  gain.gain.setValueAtTime(0.0001,now);
-  const attack={piano:0.012,grand:0.008,rhodes:0.006,wurlitzer:0.004,electric:0.012,organ:0.018,strings:0.16,pad:0.34,lead:0.012,pluck:0.004}[preset]||0.012;
-  const strength=velocity/100;
-  const peak=(preset==='organ'?0.19:0.21)*strength;
-  gain.gain.exponentialRampToValueAtTime(peak,now+attack);
-  const decay={piano:0.16,grand:0.11,rhodes:0.09,wurlitzer:0.075,electric:0.13,pluck:0.045}[preset];
-  if(decay)gain.gain.exponentialRampToValueAtTime((preset==='grand'?0.075:0.085)*strength,now+decay);
-  filter.connect(gain);gain.connect(master);
-  const oscillators=[];
-  function osc(type,f,level,detune=0){
-   const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=f;o.detune.value=detune;g.gain.value=level;o.connect(g);g.connect(filter);o.start();oscillators.push(o);
-  }
-  if(preset==='grand'){
-   // Modelo harmônico de piano acústico: ataque brilhante e decaimento por parciais.
-   osc('sine',freq,0.72);osc('sine',freq*2.01,0.22);osc('sine',freq*3.98,0.075);osc('sine',freq*6.04,0.026);osc('triangle',freq*0.5,0.035);
-  }else if(preset==='piano'){
-   osc('triangle',freq,0.78);osc('sine',freq*2,0.16);osc('sine',freq*3,0.035);
-  }else if(preset==='rhodes'){
-   osc('sine',freq,0.7);osc('sine',freq*2.01,0.2);osc('sine',freq*3.9,0.075);osc('triangle',freq*0.5,0.035);
-  }else if(preset==='wurlitzer'){
-   osc('triangle',freq,0.62);osc('sine',freq*2.4,0.2);osc('square',freq*3.1,0.045);osc('sine',freq*0.5,0.08);
-  }else if(preset==='electric'){
-   osc('sine',freq,0.75);osc('triangle',freq*2,0.22);
-  }else if(preset==='organ'){
-   // Harmônicos aditivos inspirados nos drawbars de órgão.
-   osc('sine',freq,0.62);osc('sine',freq*2,0.25);osc('sine',freq*3,0.16);osc('sine',freq*4,0.10);osc('sine',freq*5,0.07);osc('sine',freq*6,0.045);osc('sine',freq*8,0.025);
-  }else if(preset==='strings'){
-   osc('sawtooth',freq,0.42,-7);osc('sawtooth',freq,0.42,7);osc('triangle',freq*2,0.12);
-  }else if(preset==='pad'){
-   osc('sawtooth',freq,0.34,-11);osc('sawtooth',freq,0.34,11);osc('triangle',freq*0.5,0.18);osc('sine',freq*2,0.07);
-  }else if(preset==='lead'){
-   osc('sawtooth',freq,0.55,-4);osc('square',freq*2,0.16,4);
-  }else{
-   osc('triangle',freq,0.68);osc('sine',freq*2.5,0.20);osc('sine',freq*4,0.045);
-  }
-  const release={grand:0.34,piano:0.24,rhodes:0.22,wurlitzer:0.18,electric:0.2,organ:0.12,strings:0.48,pad:0.85,lead:0.16,pluck:0.13}[preset]||0.18;
-  return {gain,filter,oscillators,release};
  }
  const midi=ntCreateMidiDestination({
   stopPlaying:releaseAll, forwardInput:forwardInputMidi, sendNetwork,
@@ -543,7 +480,11 @@ js = r"""
   }
   if(held.sources.has(source))return;
   if(sound&&!held.voice){
-   try{if(ensureAudio())held.voice=makeVoice(note,velocity)}
+   try{
+    if(audioRoute.value==='files'){
+     if(!fileProbe)held.voice=fileInstrument.play(preset,note,velocity);
+    }else if(ensureAudio())held.voice=voices.play(preset,note,velocity);
+   }
    catch(error){status('Áudio interno: '+error.message)}
   }
   if(isManual(source)&&![...held.sources].some(isManual)){
@@ -565,6 +506,7 @@ js = r"""
   active.delete(note);
   drawNote(note,false);
   if(!voice||voice.oneShot)return;
+  if(voice.releaseFile){voice.releaseFile();return}
   const now=audio.currentTime,g=voice.gain.gain,release=voice.release;
   g.cancelScheduledValues(now);
   g.setValueAtTime(Math.max(g.value,0.0001),now);
@@ -573,7 +515,8 @@ js = r"""
  }
  function releaseAll(panic=false){
   midi.stop(panic===true);
-  additionalVoices?.stopPercussion();
+  voices?.stopPercussion();
+  fileInstrument.stopAll();
   midiHeld.clear();
   for(const [note,held] of active)releaseVoice(note,held.voice);
   updateHarmony();
@@ -635,6 +578,17 @@ js = r"""
    wire(button,note);
   }
  }
+ function prepareFileInstrument(){
+  if(audioRoute.value!=='files')return;
+  const pads=preset==='drums';
+  const notes=pads?[...ntDrumPads.keys()]:[...keyboard.querySelectorAll('[data-note]')].map(key=>Number(key.dataset.note));
+  void fileInstrument.prepare(preset,notes);
+ }
+ function updateAudioControls(){
+  const files=audioRoute.value==='files';
+  $('ntvi-audio-files-help').hidden=!files;
+  for(const id of ['ntvi-reverb','ntvi-chorus','ntvi-delay'])$(id).disabled=files;
+ }
  function render(){
   releaseAll();
   const board=fretboards[preset];
@@ -658,8 +612,8 @@ js = r"""
   switcher.hidden=!board&&!isDrums;
   switcher.textContent=showSurface?'Mostrar teclas':isDrums?'Mostrar pads':'Mostrar braço';
   midi.instrumentChanged();
-  if(neck){renderFretboard(board);return}
-  if(pads){renderDrumPads();return}
+  if(neck){renderFretboard(board);prepareFileInstrument();return}
+  if(pads){renderDrumPads();prepareFileInstrument();return}
   white.forEach(semi=>{
    const note=base+semi,el=document.createElement('div');el.className='ntvi-white';el.dataset.note=note;
    if(semi%12===0||board?.strings.some(string=>string.note===note))el.textContent=noteName(note);
@@ -671,6 +625,7 @@ js = r"""
    keyboard.appendChild(el);wire(el,note);
   });
   $('ntvi-oct-label').textContent=noteName(base)+'–'+noteName(base+23);
+  prepareFileInstrument();
  }
  function wire(el,note){
   el.addEventListener('pointerdown',event=>{
@@ -853,24 +808,34 @@ js = r"""
  $('ntvi-copy').addEventListener('click',()=>{const t=$('ntvi-sdp');t.select();if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t.value).then(()=>netState('Código completo copiado')).catch(()=>netState('Selecione e copie o código manualmente'));else netState('Selecione e copie o código manualmente')});
  $('ntvi-scan').addEventListener('click',startQrScan);$('ntvi-stop-scan').addEventListener('click',stopQrScan);
  $('ntvi-manual-toggle').addEventListener('click',()=>{const box=$('ntvi-network');const on=box.classList.toggle('manual-mode');$('ntvi-manual-toggle').textContent=on?'OCULTAR CAMPO MANUAL':'MOSTRAR CAMPO MANUAL'});
- $('ntvi-audio-enable').addEventListener('click',()=>{if(ensureAudio())status('Áudio ativado neste aparelho. Agora ele pode receber notas MIDI do tablet.');});
+ $('ntvi-audio-enable').addEventListener('click',()=>{
+  if(audioRoute.value==='files'){
+   stopAudioProbe();
+   prepareFileInstrument();
+  }else if(ensureAudio())status('Áudio ativado neste aparelho. Agora ele pode receber notas MIDI do tablet.');
+ });
  $('ntvi-fullscreen').addEventListener('click',()=>openController(!panel.classList.contains('controller-full')));
  $('ntvi-audio-toggle').addEventListener('click',()=>showAudioPanel(!$('ntvi-audio-panel').classList.contains('open')));
  audioRoute.addEventListener('change',()=>{
   stopAudioProbe();
   setAudioMessage('');
-  saveAudioRoute();
-  if(audio){
+  if(audioRoute.value==='files'||lastAudioRoute==='files')resetAudio();
+  else if(audio){
    if(audioRoute.value==='media')useMediaAudio();
    else useDirectAudio();
   }
+  lastAudioRoute=audioRoute.value;
+  saveAudioRoute();
+  updateAudioControls();
+  prepareFileInstrument();
  });
  $('ntvi-audio-test').addEventListener('click',testAudio);
  $('ntvi-audio-file-test').addEventListener('click',testAudioFile);
  $('ntvi-audio-reset').addEventListener('click',()=>{
   resetAudio();
   setAudioMessage('Saída de áudio reiniciada.');
-  ensureAudio();
+  if(audioRoute.value==='files')prepareFileInstrument();
+  else ensureAudio();
  });
  $('ntvi-close').addEventListener('click',()=>{releaseAll();stopQrScan();showMidiPanel(false);showNetworkPanel(false);showAudioPanel(false);panel.classList.remove('open','controller-full');document.body.classList.remove('ntvi-open')});
  $('ntvi-instrument-view').addEventListener('click',()=>{
@@ -896,10 +861,13 @@ js = r"""
    octaveBases[previous]=base;
    base=octaveBases[next];
    render();
+  }else if(audioRoute.value==='files'){
+   releaseAll();
+   prepareFileInstrument();
   }
   status('Timbre selecionado: '+event.target.selectedOptions[0].textContent);
  });
- $('ntvi-volume').addEventListener('input',e=>{if(master)master.gain.setTargetAtTime(Number(e.target.value)/100,audio.currentTime,0.015)});
+ $('ntvi-volume').addEventListener('input',e=>{fileInstrument.updateVolume();if(master)master.gain.setTargetAtTime(Number(e.target.value)/100,audio.currentTime,0.015)});
  $('ntvi-reverb').addEventListener('input',e=>{if(reverbWet)reverbWet.gain.setTargetAtTime(Number(e.target.value)/100*0.65,audio.currentTime,0.02)});
  $('ntvi-chorus').addEventListener('input',e=>{if(chorusWet)chorusWet.gain.setTargetAtTime(Number(e.target.value)/100*0.45,audio.currentTime,0.02)});
  $('ntvi-delay').addEventListener('input',e=>{if(delayWet)delayWet.gain.setTargetAtTime(Number(e.target.value)/100*0.4,audio.currentTime,0.02)});
@@ -912,7 +880,7 @@ js = r"""
   }
  });
  document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAll();else if(savedSession()){if(!signalSocket||signalSocket.readyState!==WebSocket.OPEN)resumeSavedSession();else if(sessionRole==='offer'&&peer&&peer.connectionState!=='connected')createReconnectOffer();else if(sessionRole==='answer'&&peer&&peer.connectionState!=='connected')signalSocket.send(JSON.stringify({type:'reconnect-request',code:sessionCode}))}});
- initSignalSetting();render();updateHarmony();setTimeout(resumeSavedSession,500);
+ updateAudioControls();initSignalSetting();render();updateHarmony();setTimeout(resumeSavedSession,500);
 })();
 </script>
 """
@@ -920,6 +888,7 @@ qr_library = Path("app/qrcode.js").read_text(encoding="utf-8")
 midi_bluetooth = Path("app/midi-bluetooth.js").read_text(encoding="utf-8")
 midi_destination = Path("app/midi-saida.js").read_text(encoding="utf-8")
 voices = Path("app/vozes-instrumento.js").read_text(encoding="utf-8")
-html = html.replace("</body>", "<script>\n" + qr_library + "\n</script>\n<script>\n" + midi_bluetooth + "\n" + midi_destination + "\n" + voices + "\n</script>\n" + js + "\n</body>", 1)
+audio_files = Path("app/saida-audio-arquivos.js").read_text(encoding="utf-8")
+html = html.replace("</body>", "<script>\n" + qr_library + "\n</script>\n<script>\n" + midi_bluetooth + "\n" + midi_destination + "\n" + voices + "\n" + audio_files + "\n</script>\n" + js + "\n</body>", 1)
 target.write_text(html, encoding="utf-8")
 print("Instrumento virtual integrado ao HTML gerado.")

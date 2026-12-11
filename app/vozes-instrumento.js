@@ -12,8 +12,8 @@ const ntDrumPads=new Map([
  [36,{name:'Bumbo',kind:'kick'}]
 ]);
 
-function ntCreateAdditionalVoices(audio,master){
- let guitarWave=null;
+function ntCreateInstrumentVoices(audio,master){
+ let bassWave=null,guitarWave=null;
  let noise=null;
  const hits=new Set();
 
@@ -136,5 +136,82 @@ function ntCreateAdditionalVoices(audio,master){
   }
   return {oneShot:true};
  }
- return {guitar,drum,stopPercussion:()=>{for(const hit of hits)mute(hit)}};
+ function makeBassVoice(frequency,velocity){
+  const now=audio.currentTime;
+  const touch=velocity/127;
+  const peak=Math.max(0.0002,0.29*Math.pow(touch,1.16));
+  const gain=audio.createGain();
+  const filter=audio.createBiquadFilter();
+  const string=audio.createOscillator();
+  if(!bassWave){
+   // Fundamental e parciais de uma corda dedilhada, lidos pelo captador.
+   const harmonics=Float32Array.of(0,1,0.43,0.22,0.13,0.084,0.045,0.025,0.013);
+   bassWave=audio.createPeriodicWave(new Float32Array(harmonics.length),harmonics);
+  }
+  string.setPeriodicWave(bassWave);
+  string.frequency.value=frequency;
+  filter.type='lowpass';
+  filter.Q.value=0.68;
+  const bodyCutoff=Math.min(2000,Math.max(130,frequency*3.2));
+  const attackCutoff=Math.min(5800,Math.max(bodyCutoff,frequency*(5+8*touch)));
+  filter.frequency.setValueAtTime(attackCutoff,now);
+  filter.frequency.exponentialRampToValueAtTime(bodyCutoff,now+0.16);
+  gain.gain.setValueAtTime(0.0001,now);
+  gain.gain.exponentialRampToValueAtTime(peak,now+0.008);
+  gain.gain.exponentialRampToValueAtTime(Math.max(0.00012,peak*0.57),now+0.14);
+  gain.gain.setTargetAtTime(0.0001,now+0.14,0.61);
+  string.connect(filter);
+  filter.connect(gain);
+  gain.connect(master);
+  string.start(now);
+  return {gain,filter,oscillators:[string],release:0.11};
+ }
+ function play(preset,note,velocity){
+  const freq=440*Math.pow(2,(note-69)/12);
+  if(preset==='bass')return makeBassVoice(freq,velocity);
+  if(preset==='guitar')return guitar(freq,velocity);
+  if(preset==='drums')return drum(note,velocity);
+  const now=audio.currentTime;
+  const gain=audio.createGain(),filter=audio.createBiquadFilter();
+  const cutoffs={piano:5200,grand:6800,rhodes:6200,wurlitzer:4800,electric:3800,organ:10500,strings:7200,pad:5200,lead:7600,pluck:6500};
+  filter.type='lowpass';filter.frequency.value=cutoffs[preset]||6000;filter.Q.value=preset==='wurlitzer'?1.8:0.7;
+  gain.gain.setValueAtTime(0.0001,now);
+  const attack={piano:0.012,grand:0.008,rhodes:0.006,wurlitzer:0.004,electric:0.012,organ:0.018,strings:0.16,pad:0.34,lead:0.012,pluck:0.004}[preset]||0.012;
+  const strength=velocity/100;
+  const peak=(preset==='organ'?0.19:0.21)*strength;
+  gain.gain.exponentialRampToValueAtTime(peak,now+attack);
+  const decay={piano:0.16,grand:0.11,rhodes:0.09,wurlitzer:0.075,electric:0.13,pluck:0.045}[preset];
+  if(decay)gain.gain.exponentialRampToValueAtTime((preset==='grand'?0.075:0.085)*strength,now+decay);
+  filter.connect(gain);gain.connect(master);
+  const oscillators=[];
+  function osc(type,f,level,detune=0){
+   const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=f;o.detune.value=detune;g.gain.value=level;o.connect(g);g.connect(filter);o.start();oscillators.push(o);
+  }
+  if(preset==='grand'){
+   // Modelo harmônico de piano acústico: ataque brilhante e decaimento por parciais.
+   osc('sine',freq,0.72);osc('sine',freq*2.01,0.22);osc('sine',freq*3.98,0.075);osc('sine',freq*6.04,0.026);osc('triangle',freq*0.5,0.035);
+  }else if(preset==='piano'){
+   osc('triangle',freq,0.78);osc('sine',freq*2,0.16);osc('sine',freq*3,0.035);
+  }else if(preset==='rhodes'){
+   osc('sine',freq,0.7);osc('sine',freq*2.01,0.2);osc('sine',freq*3.9,0.075);osc('triangle',freq*0.5,0.035);
+  }else if(preset==='wurlitzer'){
+   osc('triangle',freq,0.62);osc('sine',freq*2.4,0.2);osc('square',freq*3.1,0.045);osc('sine',freq*0.5,0.08);
+  }else if(preset==='electric'){
+   osc('sine',freq,0.75);osc('triangle',freq*2,0.22);
+  }else if(preset==='organ'){
+   // Harmônicos aditivos inspirados nos drawbars de órgão.
+   osc('sine',freq,0.62);osc('sine',freq*2,0.25);osc('sine',freq*3,0.16);osc('sine',freq*4,0.10);osc('sine',freq*5,0.07);osc('sine',freq*6,0.045);osc('sine',freq*8,0.025);
+  }else if(preset==='strings'){
+   osc('sawtooth',freq,0.42,-7);osc('sawtooth',freq,0.42,7);osc('triangle',freq*2,0.12);
+  }else if(preset==='pad'){
+   osc('sawtooth',freq,0.34,-11);osc('sawtooth',freq,0.34,11);osc('triangle',freq*0.5,0.18);osc('sine',freq*2,0.07);
+  }else if(preset==='lead'){
+   osc('sawtooth',freq,0.55,-4);osc('square',freq*2,0.16,4);
+  }else{
+   osc('triangle',freq,0.68);osc('sine',freq*2.5,0.20);osc('sine',freq*4,0.045);
+  }
+  const release={grand:0.34,piano:0.24,rhodes:0.22,wurlitzer:0.18,electric:0.2,organ:0.12,strings:0.48,pad:0.85,lead:0.16,pluck:0.13}[preset]||0.18;
+  return {gain,filter,oscillators,release};
+ }
+ return {play,stopPercussion:()=>{for(const hit of hits)mute(hit)}};
 }

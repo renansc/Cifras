@@ -337,6 +337,18 @@ do navegador. O arquivo é gerado no aparelho e funciona offline. Compare
 por onde saem as duas notas de **Testar som** e as três de **Testar arquivo**.
 O teste de arquivo usa o volume de mídia do aparelho.
 
+Se o teste de arquivo tocar no fone, escolha **Compatibilidade com fone**
+em **Rota do som** e toque em **Testar som**. Essa rota pré-renderiza os
+timbres do Cifras em arquivos WAV e toca cada nota pelo mesmo player usado
+no teste de arquivo. Funciona offline com as teclas, os braços, os pads
+e as entradas MIDI. A rota fica salva no navegador.
+
+A compatibilidade toca até 12 notas simultâneas. As amostras podem levar
+mais tempo para iniciar e têm duração finita, mesmo com uma tecla
+pressionada. O volume do instrumento continua disponível em navegadores
+que permitem ajustá-lo pelo player. Reverb, chorus e delay ficam disponíveis
+nas rotas **Áudio direto** e **Saída de mídia**.
+
 **Reiniciar áudio** recria a saída quando a rota
 fica presa após conectar ou remover o fone. A opção **Áudio direto** volta à
 rota Web Audio de menor latência. As configurações de saída de áudio se
