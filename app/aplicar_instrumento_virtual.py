@@ -5,7 +5,7 @@ target = Path("saida/NanotechSoft-Cifras.html")
 html = target.read_text(encoding="utf-8")
 
 MARK = "NT_CIFRAS_VIRTUAL_INSTRUMENT_V1"
-if MARK in html and "NT_CIFRAS_HARMONY_V1" in html:
+if MARK in html and "NT_CIFRAS_HARMONY_V2" in html:
     print("Instrumento virtual já aplicado.")
     raise SystemExit(0)
 if MARK in html:
@@ -62,10 +62,7 @@ css = r"""
 #nt-vi-panel .ntvi-effects input{width:58px}
 #nt-vi-panel .ntvi-octave{display:flex;align-items:center;gap:4px}
 #nt-vi-panel .ntvi-octave strong{min-width:36px;text-align:center;color:#c4ef9a;font-size:10px}
-#nt-vi-panel .ntvi-harmony{display:flex;align-items:center;gap:5px;min-width:105px;max-width:300px;flex:1;overflow:hidden;color:#d7e6d8;font-size:9px}
-#nt-vi-panel .ntvi-harmony span{color:#b9cdbb;font-size:8px;font-weight:700;white-space:nowrap}
-#nt-vi-panel .ntvi-harmony strong{color:#d4ff9d;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#nt-vi-panel .ntvi-harmony small{color:#b9cdbb;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nt-vi-panel .ntvi-harmony{flex:1;min-width:105px;color:#d4ff9d;font-size:11px;overflow-wrap:anywhere}
 #nt-vi-panel .ntvi-effects{display:flex;align-items:center;gap:12px;min-height:22px}
 #nt-vi-panel .ntvi-effects label{display:flex;align-items:center;gap:4px;color:#d7e6d8;font-size:9px;white-space:nowrap}
 #nt-vi-panel .ntvi-effects input{accent-color:#b8ff56;width:65px}
@@ -95,7 +92,7 @@ css = r"""
 #nt-vi-panel .ntvi-black.active{background:linear-gradient(110deg,#b8e88c,#527b38)}
 #nt-vi-panel .ntvi-black:after{content:"";position:absolute;bottom:5px;left:20%;right:20%;height:3px;border-radius:3px;background:#ffffff35}
 #nt-vi-panel .ntvi-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:nowrap;color:#aebfb1;font-size:9px;min-height:14px}
-@media(max-width:600px){#nt-vi-panel .ntvi-shell{padding:5px 5px 3px;gap:2px}#nt-vi-panel .ntvi-title{font-size:11px}#nt-vi-panel .ntvi-head{min-height:25px}#nt-vi-panel .ntvi-controls{gap:4px;min-height:28px;flex-wrap:wrap}#nt-vi-panel .ntvi-harmony{flex:1 1 125px;max-width:none}#nt-vi-panel .ntvi-effects{gap:7px;min-height:19px}#nt-vi-panel .ntvi-effects label{font-size:8px}#nt-vi-panel .ntvi-effects input{width:48px}#nt-vi-panel button,#nt-vi-panel select{padding:5px 6px;font-size:9px}#nt-vi-panel label{font-size:9px;gap:3px}#nt-vi-panel input[type=range]{width:48px}#nt-vi-panel .ntvi-foot{font-size:8px}}
+@media(max-width:600px){#nt-vi-panel .ntvi-shell{padding:5px 5px 3px;gap:2px}#nt-vi-panel .ntvi-title{font-size:11px}#nt-vi-panel .ntvi-head{min-height:25px}#nt-vi-panel .ntvi-controls{gap:4px;min-height:28px;flex-wrap:wrap}#nt-vi-panel .ntvi-harmony{flex:1 1 125px}#nt-vi-panel .ntvi-effects{gap:7px;min-height:19px}#nt-vi-panel .ntvi-effects label{font-size:8px}#nt-vi-panel .ntvi-effects input{width:48px}#nt-vi-panel button,#nt-vi-panel select{padding:5px 6px;font-size:9px}#nt-vi-panel label{font-size:9px;gap:3px}#nt-vi-panel input[type=range]{width:48px}#nt-vi-panel .ntvi-foot{font-size:8px}}
 @media(max-height:420px){#nt-vi-panel .ntvi-foot{display:none}#nt-vi-panel .ntvi-head{min-height:22px}#nt-vi-panel .ntvi-controls{min-height:24px}}
 body.ntvi-open #float{bottom:calc(50vh + 4px);bottom:calc(50dvh + 4px)}
 @media print{#nt-vi-panel{display:none!important}}
@@ -125,7 +122,7 @@ panel = r"""
    </label>
    <div class="ntvi-octave"><button type="button" id="ntvi-oct-down">− OITAVA</button><strong id="ntvi-oct-label">C3–B4</strong><button type="button" id="ntvi-oct-up">+ OITAVA</button></div>
    <label>VOLUME <input type="range" id="ntvi-volume" min="0" max="100" value="70"></label>
-   <div class="ntvi-harmony" aria-live="polite" aria-atomic="true"><span>ACORDE / INTERVALO</span><strong id="ntvi-harmony-name">—</strong><small id="ntvi-harmony-detail">Toque uma ou mais notas</small></div>
+   <strong class="ntvi-harmony" id="ntvi-harmony-name" role="status" aria-atomic="true"></strong>
   </div>
   <div class="ntvi-effects">
    <label>REVERB <input type="range" id="ntvi-reverb" min="0" max="100" value="22"></label>
@@ -145,7 +142,7 @@ if 'id="nt-vi-panel"' not in html:
 js = r"""
 <script>
 /* NT_CIFRAS_VIRTUAL_INSTRUMENT_V1 */
-/* NT_CIFRAS_HARMONY_V1 — intervalos e acordes ativos */
+/* NT_CIFRAS_HARMONY_V2 — acordes ativos */
 (function(){
  const $=id=>document.getElementById(id);
  const panel=$('nt-vi-panel'),open=$('ntp-instrument-open'),keyboard=$('ntvi-keyboard');
@@ -160,25 +157,21 @@ js = r"""
  function status(t){$('ntvi-status').textContent=t}
  function noteName(n){return names[n%12]+(Math.floor(n/12)-1)}
  const harmonyPitchNames=['Dó','Dó♯','Ré','Ré♯','Mi','Fá','Fá♯','Sol','Sol♯','Lá','Lá♯','Si'];
- const intervalQualities=['justa','menor','maior','menor','maior','justa','aumentada / diminuta','justa','menor','maior','menor','maior'];
- const intervalDegrees=[1,2,2,3,3,4,4,5,6,6,7,7];
  const chordShapes=[
-  {tones:[0,4,7],symbol:'maior',label:'tríade maior'},{tones:[0,3,7],symbol:'menor',label:'tríade menor'},
-  {tones:[0,3,6],symbol:'dim',label:'acorde diminuto'},{tones:[0,4,8],symbol:'aum',label:'acorde aumentado'},
-  {tones:[0,2,7],symbol:'sus2',label:'acorde suspenso 2'},{tones:[0,5,7],symbol:'sus4',label:'acorde suspenso 4'},
-  {tones:[0,4,7,10],symbol:'7',label:'sétima dominante'},{tones:[0,4,7,11],symbol:'maj7',label:'sétima maior'},
-  {tones:[0,3,7,10],symbol:'m7',label:'menor com sétima'},{tones:[0,3,6,10],symbol:'m7♭5',label:'meio-diminuto'},
-  {tones:[0,3,6,9],symbol:'dim7',label:'diminuto com sétima'},{tones:[0,3,7,11],symbol:'m(maj7)',label:'menor com sétima maior'},
-  {tones:[0,4,7,9],symbol:'6',label:'maior com sexta'},{tones:[0,3,7,9],symbol:'m6',label:'menor com sexta'},
-  {tones:[0,2,4,7],symbol:'add9',label:'maior add9'},{tones:[0,2,4,7,10],symbol:'9',label:'nona dominante'},
-  {tones:[0,2,4,7,11],symbol:'maj9',label:'maior com nona'},{tones:[0,2,3,7,10],symbol:'m9',label:'menor com nona'},
-  {tones:[0,2,4,5,7,10],symbol:'11',label:'décima primeira dominante'},
-  {tones:[0,2,4,5,7,9,10],symbol:'13',label:'décima terceira dominante'},
-  {tones:[0,2,4,5,7,9,11],symbol:'maj13',label:'maior com décima terceira'}
+  {tones:[0,4,7],symbol:'maior'},{tones:[0,3,7],symbol:'menor'},
+  {tones:[0,3,6],symbol:'dim'},{tones:[0,4,8],symbol:'aum'},
+  {tones:[0,2,7],symbol:'sus2'},{tones:[0,5,7],symbol:'sus4'},
+  {tones:[0,4,7,10],symbol:'7'},{tones:[0,4,7,11],symbol:'maj7'},
+  {tones:[0,3,7,10],symbol:'m7'},{tones:[0,3,6,10],symbol:'m7♭5'},
+  {tones:[0,3,6,9],symbol:'dim7'},{tones:[0,3,7,11],symbol:'m(maj7)'},
+  {tones:[0,4,7,9],symbol:'6'},{tones:[0,3,7,9],symbol:'m6'},
+  {tones:[0,2,4,7],symbol:'add9'},{tones:[0,2,4,7,10],symbol:'9'},
+  {tones:[0,2,4,7,11],symbol:'maj9'},{tones:[0,2,3,7,10],symbol:'m9'},
+  {tones:[0,2,4,5,7,10],symbol:'11'},
+  {tones:[0,2,4,5,7,9,10],symbol:'13'},
+  {tones:[0,2,4,5,7,9,11],symbol:'maj13'}
  ];
  function harmonyPitch(pc){return harmonyPitchNames[(pc+12)%12]}
- function midiPitch(note){return harmonyPitch(note%12)+(Math.floor(note/12)-1)}
- function intervalName(semitones){const octaves=Math.floor(semitones/12),pc=semitones%12;if(semitones===0)return 'uníssono';return (intervalDegrees[pc]+octaves*7)+'ª '+intervalQualities[pc]}
  function chordMatches(pcs){
   const found=[];
   for(let root=0;root<12;root++){
@@ -186,35 +179,34 @@ js = r"""
    for(const shape of chordShapes){
     const exact=offsets.length===shape.tones.length&&offsets.every((n,i)=>n===shape.tones[i]);
     const partial=!exact&&pcs.length>=3&&(offsets.includes(3)||offsets.includes(4))&&offsets.every(n=>shape.tones.includes(n));
-    if(exact||partial)found.push({root,shape,exact,missing:shape.tones.filter(n=>!offsets.includes(n))});
+    if(exact||partial)found.push({root,shape,exact});
    }
   }
   found.sort((a,b)=>Number(b.exact)-Number(a.exact)||a.shape.tones.length-b.shape.tones.length);return found;
  }
  function updateHarmony(){
-  const title=$('ntvi-harmony-name'),detail=$('ntvi-harmony-detail');if(!title||!detail)return;
-  const notes=[...new Set([...active.keys(),...midiHeld])].sort((a,b)=>a-b),names=notes.map(midiPitch),pcs=[...new Set(notes.map(n=>n%12))].sort((a,b)=>a-b);
-  if(!notes.length){title.textContent='—';detail.textContent='Toque uma ou mais notas';title.title=detail.title='';return}
-  if(notes.length===1){title.textContent=names[0];detail.textContent='Toque outra nota para ver o intervalo';title.title=detail.title=names[0];return}
-  if(pcs.length===1){title.textContent=intervalName(notes[notes.length-1]-notes[0]);detail.textContent=names.join('–');title.title=detail.title=names.join(' • ');return}
-  if(pcs.length===2){
-   const distance=notes[notes.length-1]-notes[0],root=notes[0]%12,quality=distance%12;
-   const guess=quality===4?harmonyPitch(root)+' maior provável':quality===3?harmonyPitch(root)+' menor provável':'';
-   title.textContent=guess||intervalName(distance);detail.textContent=(guess?'incompleto • ':'')+intervalName(distance)+' • '+names.join('–');
-   title.title=detail.title='Notas: '+names.join(', ')+(guess?' • acorde sugerido, sem a quinta':'');return;
+  const display=$('ntvi-harmony-name');
+  const notes=[...active.keys(),...midiHeld].sort((a,b)=>a-b);
+  const pitches=[...new Set(notes.map(note=>note%12))];
+  const [bass,second]=pitches;
+  let chord='';
+  if(pitches.length===2){
+   const third=(second-bass+12)%12;
+   if(third===3||third===4){
+    chord=harmonyPitch(bass)+(third===4?' maior':' menor')+' (provável)';
+   }
+  }else if(pitches.length>=3){
+   const matches=chordMatches(pitches);
+   if(matches.length){
+    const exact=matches[0].exact;
+    const names=matches.filter(match=>match.exact===exact).slice(0,2).map(({root,shape})=>{
+     const inversion=bass===root?'':'/'+harmonyPitch(bass);
+     return harmonyPitch(root)+' '+shape.symbol+inversion;
+    });
+    chord=names.join(' / ')+(exact?'':' (incompleto)');
+   }
   }
-  const found=chordMatches(pcs),exact=found.filter(m=>m.exact),chosen=exact.length?exact:found;
-  if(chosen.length){
-   const matches=chosen.filter((m,i,a)=>a.findIndex(x=>x.root===m.root&&x.shape.symbol===m.shape.symbol)===i).slice(0,2),first=matches[0];
-   const chord=matches.map(m=>harmonyPitch(m.root)+' '+m.shape.symbol).join(' / '),bass=notes[0]%12,inversion=bass!==first.root?' • baixo '+harmonyPitch(bass):'';
-   title.textContent=chord+(first.exact?'':' (incompleto)')+inversion;
-   const intervals=pcs.map(pc=>(pc-first.root+12)%12).filter(n=>n!==0).sort((a,b)=>a-b).map(intervalName);
-   detail.textContent=(intervals.length?'intervalos: '+intervals.join(' + '):first.shape.label)+(first.missing.length&&!first.exact?' • faltam '+first.missing.map(n=>harmonyPitch((first.root+n)%12)).join(', '):'');
-   title.title=detail.title=first.shape.label+' • notas: '+names.join(', ')+(inversion?' • inversão'+inversion.replace(' • baixo',''):'');return;
-  }
-  const intervals=pcs.map(pc=>(pc-pcs[0]+12)%12).filter(n=>n!==0).sort((a,b)=>a-b).map(intervalName);
-  title.textContent='Combinação de notas';detail.textContent=intervals.join(' + ')+' • '+names.join('–');
-  title.title=detail.title='Não foi identificado um acorde comum • notas: '+names.join(', ');
+  if(display.textContent!==chord)display.textContent=chord;
  }
  function ensureAudio(){
   if(!audio){

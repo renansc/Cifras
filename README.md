@@ -153,9 +153,14 @@ ATIVAR MIDI USB / BLE pede a permissão Web MIDI do navegador e lista as entrada
 
 Para usar o teclado no REAPER, escolha na lista de saída uma porta MIDI que o REAPER também consiga receber. No REAPER, habilite essa porta em Preferences > Audio > MIDI Devices e arme uma faixa para entrada MIDI com Monitor Input ligado e o VST na cadeia FX. Se não existir uma porta de saída compartilhada entre o navegador e o REAPER, será necessária uma porta MIDI virtual no sistema. O app não instala nem cria drivers.
 
-### Leitura de intervalos e acordes no teclado virtual
+### Acordes no teclado virtual
 
-Ao tocar notas juntas, o instrumento mostra ao lado do volume o intervalo ou o acorde identificado. Um par como Dó–Mi aparece como **3ª maior** e sugere **Dó maior provável (incompleto)**, pois duas notas não confirmam sozinhas todas as notas do acorde. Com três ou mais notas, o teclado reconhece tríades e acordes comuns com sétimas, nonas e décimas terceiras; inversões indicam a nota do baixo. Notas recebidas pelo controlador MIDI ou pelo outro aparelho também atualizam a leitura. A identificação acompanha as teclas pressionadas e se limpa ao soltá-las.
+O visor ao lado do volume mostra o nome do acorde enquanto as notas são
+pressionadas. Dó–Mi sugere **Dó maior (provável)** e Dó–Mi–Sol mostra
+**Dó maior**. O teclado reconhece também acordes com extensões e indica
+inversões com a nota do baixo depois da barra, como **Dó maior/Mi**.
+O visor acompanha as teclas virtuais, a entrada MIDI e as notas recebidas
+de outro aparelho. Quando não há um acorde ou uma sugestão, fica vazio.
 
 ## Publicar no GitHub
 
