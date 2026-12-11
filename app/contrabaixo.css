@@ -1,0 +1,107 @@
+#nt-vi-panel #ntvi-bass-view[hidden],
+#nt-vi-panel #ntvi-neck-scroll[hidden],
+#nt-vi-panel .ntvi-octave[hidden] {
+ display: none;
+}
+#nt-vi-panel .ntvi-neck-scroll {
+ display: inline-flex;
+ gap: 4px;
+ align-items: center;
+}
+#nt-vi-panel .ntvi-neck-scroll button {
+ min-width: 30px;
+}
+#nt-vi-panel.ntvi-bass-neck {
+ touch-action: auto;
+}
+#nt-vi-panel .ntvi-fretboard-viewport {
+ overflow: auto;
+ overscroll-behavior: contain;
+ scrollbar-color: #78927e #102117;
+ scrollbar-width: thin;
+ touch-action: auto;
+}
+#nt-vi-panel .ntvi-fretboard {
+ --fret-width: 42px;
+ --string-label-width: 46px;
+ display: grid;
+ grid-template-columns: var(--string-label-width) repeat(var(--fret-count), minmax(var(--fret-width), 1fr));
+ grid-template-rows: 22px repeat(var(--string-count), minmax(22px, 1fr));
+ min-width: calc(var(--string-label-width) + var(--fret-count) * var(--fret-width));
+ min-height: calc(22px + var(--string-count) * 22px);
+ overflow: clip;
+ overflow-clip-margin: 1px;
+ border: 1px solid #725743;
+ border-radius: 8px;
+ background: repeating-linear-gradient(0deg,#573b2c,#53382a 8px,#604232 16px);
+}
+#nt-vi-panel .ntvi-fret-label,
+#nt-vi-panel .ntvi-string-label {
+ display: grid;
+ place-content: center;
+ min-width: 0;
+ font-size: 10px;
+ font-weight: 800;
+ color: #f2eadf;
+ background: #24251d;
+}
+#nt-vi-panel .ntvi-fret-label {
+ position: sticky;
+ top: 0;
+ z-index: 3;
+ border-bottom: 1px solid #8c765f;
+}
+#nt-vi-panel .ntvi-fret-label[data-marker] {
+ color: #e9d4a8;
+ background: #554332;
+}
+#nt-vi-panel .ntvi-string-label {
+ position: sticky;
+ left: 0;
+ z-index: 2;
+ border-right: 2px solid #aa987c;
+}
+#nt-vi-panel .ntvi-fret-label.ntvi-string-label { z-index: 4; }
+#nt-vi-panel .ntvi-fretboard .ntvi-fret {
+ position: relative;
+ min-width: 0;
+ min-height: 0;
+ padding: 0;
+ border: 0;
+ border-right: 2px solid #b09d83;
+ border-radius: 0;
+ background: transparent;
+ touch-action: auto;
+}
+#nt-vi-panel .ntvi-fretboard .ntvi-fret[data-fret="0"] {
+ background: #292c24;
+ border-right-color: #e2d6b8;
+ border-right-width: 4px;
+}
+#nt-vi-panel .ntvi-fretboard .ntvi-fret::before {
+ content: "";
+ position: absolute;
+ inset: 50% 0 auto;
+ height: var(--string-width);
+ transform: translateY(-50%);
+ background: linear-gradient(#f1dfba,#99886e);
+ box-shadow: 0 1px 2px #1b140a;
+ pointer-events: none;
+}
+#nt-vi-panel .ntvi-fretboard .ntvi-fret.active {
+ background: #5e7a42;
+}
+#nt-vi-panel .ntvi-fretboard .ntvi-fret:active {
+ background: #91b658;
+}
+#nt-vi-panel .ntvi-fretboard .ntvi-fret:focus-visible {
+ outline: 2px solid #d0f99b;
+ outline-offset: -3px;
+}
+
+@media (max-height: 460px) {
+ #nt-vi-panel .ntvi-fretboard {
+  grid-template-rows: 18px repeat(var(--string-count), minmax(18px, 1fr));
+  min-height: calc(18px + var(--string-count) * 18px);
+ }
+}

@@ -283,11 +283,18 @@ exposta pelo sistema, encaminhamento Wi-Fi e pacotes BLE MIDI.
 
 ### Contrabaixo elétrico
 
-Abra **Instrumento MIDI > Timbre > Contrabaixo elétrico**. O teclado virtual
-começa em C1–B2 e marca as notas das cordas soltas de um baixo de quatro
-cordas, E1, A1, D2 e G2. Os botões de oitava mudam o alcance do teclado
-virtual. No controlador físico, use as oitavas do próprio aparelho para
-enviar notas nessa região.
+Abra **Instrumento MIDI > Timbre > Contrabaixo elétrico**. O instrumento
+abre um braço de cinco cordas com 20 casas. Toque no cruzamento da corda
+com a casa para tocar a nota, ou na coluna **Solta** para tocar as cordas
+Si grave (B0), Mi (E1), Lá (A1), Ré (D2) e Sol (G2). Cada casa sobe um semitom. No celular, deslize o braço ou use as
+setas para alcançar as casas mais altas. Em um computador, Tab alcança o
+braço, as setas mudam de posição e Enter ou Espaço toca a nota.
+
+O braço usa o sintetizador interno e o mesmo destino MIDI dos outros
+controles. Para controlar um instrumento no REAPER, escolha a porta MIDI
+de saída que o REAPER recebe. **Mostrar teclas** volta ao teclado virtual
+com as oitavas ajustáveis. No controlador físico, use as oitavas do próprio
+aparelho para enviar notas na região do contrabaixo.
 
 Para usar um teclado MIDI, ative o áudio no Cifras, abra **MIDI**, atualize
 os dispositivos e escolha o teclado em **Entrada MIDI**. Em **Tocar entrada

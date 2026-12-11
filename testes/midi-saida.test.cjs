@@ -349,22 +349,60 @@ async function run(browser){
  await bass.page.locator('#ntvi-oct-up').click();
  assert.equal(await range.textContent(),'C4–B5');
  await timbre.selectOption('bass');
- assert.equal(await range.textContent(),'C1–B2');
- for(const [note,label] of [[28,'E1'],[33,'A1'],[38,'D2'],[43,'G2']]){
-  assert.equal(await bass.page.locator('[data-note="'+note+'"]').textContent(),label);
+ const neck=bass.page.getByRole('group',{name:'Braço do contrabaixo, cinco cordas e 20 casas'});
+ const fret=(string,position)=>neck.locator('[data-string="'+string+'"][data-fret="'+position+'"]');
+ assert.equal(await neck.getByRole('button').count(),105);
+ assert.equal(await bass.page.locator('#ntvi-octave').isVisible(),false);
+ for(const [string,note] of [[5,'23'],[4,'28'],[3,'33'],[2,'38'],[1,'43']]){
+  assert.equal(await fret(string,0).getAttribute('data-note'),note);
  }
- await bass.page.locator('[data-note="28"]').tap();
+ assert.equal(await fret(5,5).getAttribute('data-note'),'28');
+ assert.equal(await fret(4,5).getAttribute('data-note'),'33');
+ assert.equal(await fret(4,12).getAttribute('data-note'),'40');
+ assert.equal(await fret(1,20).getAttribute('data-note'),'63');
+ await fret(5,0).tap();
+ await fret(4,0).tap();
  const touch=await bass.page.evaluate(()=>window.bassCalls);
  assert.equal(touch.waves,1);
- assert.ok(Math.abs(touch.frequencies[0]-41.2034)<0.01);
- assert.equal(touch.releases,1);
+ assert.ok(Math.abs(touch.frequencies[0]-30.8677)<0.01);
+ assert.ok(Math.abs(touch.frequencies[1]-41.2034)<0.01);
+ assert.equal(touch.releases,2);
+ await bass.page.getByRole('button',{name:'Próximas casas',exact:true}).click();
+ await bass.page.waitForFunction(()=>document.querySelector('.ntvi-fretboard-viewport').scrollLeft>0);
+ assert.ok(await neck.evaluate(board=>{
+  const viewport=board.parentElement.getBoundingClientRect();
+  const label=board.querySelector('.ntvi-string-label').getBoundingClientRect();
+  return label.left>=viewport.left-1&&label.right<viewport.right;
+ }));
+ await bass.page.locator('#ntvi-midi-toggle').click();
+ await bass.page.locator(midiId('destination')).selectOption('app');
+ await bass.page.locator(midiId('output-port')).selectOption('virtual');
+ await waitText(bass.page,midiId('state'),'Porta aberta');
+ await bass.page.locator(midiId('monitor')).uncheck();
+ await bass.page.locator('#ntvi-midi-toggle').click();
+
+ // Duas posições diferentes podem produzir a mesma nota. O envio só
+ // encerra quando os dois dedos soltam.
+ await fret(5,5).dispatchEvent('pointerdown',{pointerId:40,pointerType:'touch',bubbles:true,cancelable:true});
+ await fret(4,0).dispatchEvent('pointerdown',{pointerId:41,pointerType:'touch',bubbles:true,cancelable:true});
+ await fret(5,5).dispatchEvent('pointerup',{pointerId:40,pointerType:'touch',bubbles:true,cancelable:true});
+ assert.deepEqual(await messages(bass.page),[['virtual',0x90,28,100]]);
+ await fret(4,0).dispatchEvent('pointercancel',{pointerId:41,pointerType:'touch',bubbles:true,cancelable:true});
+ assert.deepEqual(await messages(bass.page),[['virtual',0x90,28,100],['virtual',0x80,28,0]]);
+ await fret(4,0).focus();
+ await bass.page.keyboard.press('ArrowRight');
+ assert.equal(await bass.page.evaluate(()=>document.activeElement.dataset.fret),'1');
+ await bass.page.keyboard.press('Enter');
+ assert.deepEqual((await messages(bass.page)).slice(-2),[['virtual',0x90,29,100],['virtual',0x80,29,0]]);
+ await bass.page.getByRole('button',{name:'Mostrar teclas',exact:true}).click();
+ assert.equal(await range.textContent(),'C1–B2');
  await bass.page.locator('#ntvi-oct-up').click();
  await timbre.selectOption('piano');
  assert.equal(await range.textContent(),'C4–B5');
  await timbre.selectOption('bass');
  assert.equal(await range.textContent(),'C2–B3');
  await bass.page.locator('#ntvi-midi-toggle').click();
- await bass.page.locator(midiId('refresh')).click();
+ await bass.page.locator(midiId('destination')).selectOption('internal');
  await bass.page.locator(midiId('input-port')).selectOption('input');
  async function playBassFromMidi(velocity){
   return bass.page.evaluate(velocity=>{
@@ -381,12 +419,12 @@ async function run(browser){
  assert.ok(soft>0&&strong>soft*3);
  const fromMidi=await bass.page.evaluate(()=>window.bassCalls);
  assert.equal(fromMidi.waves,1,'a mesma forma de onda é reutilizada no contexto');
- assert.equal(fromMidi.frequencies.length,3);
- assert.ok(fromMidi.frequencies.every(frequency=>Math.abs(frequency-41.2034)<0.01));
- assert.equal(fromMidi.releases,3);
+ assert.equal(fromMidi.frequencies.length,4);
+ assert.ok(fromMidi.frequencies.slice(1).every(frequency=>Math.abs(frequency-41.2034)<0.01));
+ assert.equal(fromMidi.releases,4);
  assert.deepEqual(bass.errors,[]);
  await bass.context.close();
- console.log('MIDI: entrada, BLE e LAN simulados. Contrabaixo: E1, velocity e soltura verificadas pelo toque e por MIDI.');
+ console.log('MIDI: entrada, BLE e LAN simulados. Contrabaixo: 20 casas, notas repetidas, toque, teclado e saída MIDI verificados.');
 }
 
 (async()=>{

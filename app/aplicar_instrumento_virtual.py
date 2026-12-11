@@ -5,7 +5,7 @@ target = Path("saida/NanotechSoft-Cifras.html")
 html = target.read_text(encoding="utf-8")
 
 MARK = "NT_CIFRAS_VIRTUAL_INSTRUMENT_V1"
-if MARK in html and "NT_CIFRAS_ELECTRIC_BASS_V1" in html:
+if MARK in html and "NT_CIFRAS_BASS_FRETBOARD_V1" in html:
     print("Instrumento virtual já aplicado.")
     raise SystemExit(0)
 if MARK in html:
@@ -109,7 +109,8 @@ css = r"""
 """
 if "</head>" not in html:
     raise SystemExit("ERRO: não encontrei </head>.")
-html = html.replace("</head>", "<style>\n" + css + "\n</style>\n</head>", 1)
+fretboard_css = Path("app/contrabaixo.css").read_text(encoding="utf-8")
+html = html.replace("</head>", "<style>\n" + css + "\n" + fretboard_css + "\n</style>\n</head>", 1)
 
 panel = r"""
 <div id="nt-vi-panel" aria-label="Instrumento virtual">
@@ -131,7 +132,12 @@ panel = r"""
      <option value="pluck">Pluck</option>
     </select>
    </label>
-   <div class="ntvi-octave"><button type="button" id="ntvi-oct-down">− OITAVA</button><strong id="ntvi-oct-label">C3–B4</strong><button type="button" id="ntvi-oct-up">+ OITAVA</button></div>
+   <button type="button" id="ntvi-bass-view" hidden>Mostrar teclas</button>
+   <div class="ntvi-neck-scroll" id="ntvi-neck-scroll" aria-label="Navegar pelo braço" hidden>
+    <button type="button" id="ntvi-neck-back" aria-label="Casas anteriores">‹</button>
+    <button type="button" id="ntvi-neck-next" aria-label="Próximas casas">›</button>
+   </div>
+   <div class="ntvi-octave" id="ntvi-octave"><button type="button" id="ntvi-oct-down">− OITAVA</button><strong id="ntvi-oct-label">C3–B4</strong><button type="button" id="ntvi-oct-up">+ OITAVA</button></div>
    <label>VOLUME <input type="range" id="ntvi-volume" min="0" max="100" value="70"></label>
    <strong class="ntvi-harmony" id="ntvi-harmony-name" role="status" aria-atomic="true"></strong>
   </div>
@@ -157,6 +163,7 @@ js = r"""
 /* NT_CIFRAS_VIRTUAL_INSTRUMENT_V1 */
 /* NT_CIFRAS_HARMONY_V2 — acordes ativos */
 /* NT_CIFRAS_ELECTRIC_BASS_V1 */
+/* NT_CIFRAS_BASS_FRETBOARD_V1 */
 (function(){
  const $=id=>document.getElementById(id);
  const panel=$('nt-vi-panel'),open=$('ntp-instrument-open'),keyboard=$('ntvi-keyboard');
@@ -164,7 +171,17 @@ js = r"""
  let audio=null,master=null,reverbWet=null,chorusWet=null,delayWet=null,base=48,active=new Map(),midiHeld=new Map(),preset='piano',pendingRelayAck=null;
  let bassWave=null;
  const octaveBases={keyboard:48,bass:24};
- const bassOpenStrings=new Set([28,33,38,43]);
+ const bassStrings=[
+  {name:'Sol',note:43,width:1.5},
+  {name:'Ré',note:38,width:2},
+  {name:'Lá',note:33,width:2.6},
+  {name:'Mi',note:28,width:3.2},
+  {name:'Si',note:23,width:3.8}
+ ];
+ const lastFret=20;
+ const fretMarkers=new Set([3,5,7,9,12,15,17,19]);
+ const keyboardWrap=keyboard.parentElement;
+ let bassView='neck';
  let peer=null,dataChannel=null,sessionCode="",qrStream=null,qrScanTimer=null,signalSocket=null,signalUrl="",sessionRole="",reconnectTimer=null,reconnectDelay=1000,renegotiating=false,intentionalDisconnect=false;
  const DEFAULT_SIGNAL_URL='wss://192.168.200.10:8766',SESSION_KEY='cifras-midi-session-v1',CLIENT_KEY='cifras-midi-client-v1',SIGNAL_KEY='cifras-midi-signal-url-v1';
  let clientId=localStorage.getItem(CLIENT_KEY);if(!clientId){clientId=crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2);localStorage.setItem(CLIENT_KEY,clientId)}
@@ -325,9 +342,10 @@ js = r"""
   })
  });
  function drawNote(note,on){
-  keyboard.querySelector('[data-note="'+note+'"]')?.classList.toggle('active',on);
+  for(const key of keyboard.querySelectorAll('[data-note="'+note+'"]'))key.classList.toggle('active',on);
   updateHarmony();
  }
+ function isManual(source){return typeof source==='number'||typeof source==='symbol'}
  function down(note,source,velocity,sound=midi.monitor()){
   if(!Number.isInteger(note)||note<0||note>127)return;
   let held=active.get(note);
@@ -340,7 +358,7 @@ js = r"""
    try{if(ensureAudio())held.voice=makeVoice(note,velocity)}
    catch(error){status('Áudio interno: '+error.message)}
   }
-  if(typeof source==='number'&&![...held.sources].some(value=>typeof value==='number')){
+  if(isManual(source)&&![...held.sources].some(isManual)){
    midi.send(0x90,note,velocity);
   }
   held.sources.add(source);
@@ -350,7 +368,7 @@ js = r"""
  function up(note,source){
   const held=active.get(note);
   if(!held||!held.sources.delete(source))return;
-  if(typeof source==='number'&&![...held.sources].some(value=>typeof value==='number')){
+  if(isManual(source)&&![...held.sources].some(isManual)){
    midi.send(0x80,note,0);
   }
   if(!held.sources.size)releaseVoice(note,held.voice);
@@ -371,11 +389,62 @@ js = r"""
   for(const [note,held] of active)releaseVoice(note,held.voice);
   updateHarmony();
  }
+ function renderFretboard(){
+  keyboard.style.setProperty('--fret-count',lastFret+1);
+  keyboard.style.setProperty('--string-count',bassStrings.length);
+  const heading=document.createElement('span');
+  heading.className='ntvi-fret-label ntvi-string-label';
+  heading.textContent='Corda';
+  keyboard.appendChild(heading);
+  for(let fret=0;fret<=lastFret;fret++){
+   const label=document.createElement('span');
+   label.className='ntvi-fret-label';
+   label.textContent=fret===0?'Solta':String(fret);
+   if(fretMarkers.has(fret))label.dataset.marker='';
+   keyboard.appendChild(label);
+  }
+  bassStrings.forEach((string,index)=>{
+   const label=document.createElement('span');
+   label.className='ntvi-string-label';
+   label.textContent=noteName(string.note);
+   keyboard.appendChild(label);
+   for(let fret=0;fret<=lastFret;fret++){
+    const note=string.note+fret;
+    const button=document.createElement('button');
+    const description='Corda '+string.name+', '+(fret===0?'solta':'casa '+fret)+', '+noteName(note);
+    button.type='button';
+    button.className='ntvi-fret';
+    button.dataset.string=index+1;
+    button.dataset.fret=fret;
+    button.dataset.note=note;
+    button.tabIndex=index===bassStrings.length-1&&fret===0?0:-1;
+    button.style.setProperty('--string-width',string.width+'px');
+    button.setAttribute('aria-label',description);
+    button.title=description;
+    keyboard.appendChild(button);
+    wire(button,note);
+   }
+  });
+ }
  function render(){
-  releaseAll();keyboard.innerHTML='';
-  white.forEach((semi,i)=>{
+  releaseAll();
+  const isBass=preset==='bass';
+  const neck=isBass&&bassView==='neck';
+  keyboard.replaceChildren();
+  keyboard.classList.toggle('ntvi-fretboard',neck);
+  keyboardWrap.classList.toggle('ntvi-fretboard-viewport',neck);
+  keyboardWrap.scrollLeft=0;
+  panel.classList.toggle('ntvi-bass-neck',neck);
+  keyboard.setAttribute('aria-label',neck?'Braço do contrabaixo, cinco cordas e 20 casas':'Teclado de duas oitavas');
+  $('ntvi-octave').hidden=neck;
+  $('ntvi-neck-scroll').hidden=!neck;
+  const switcher=$('ntvi-bass-view');
+  switcher.hidden=!isBass;
+  switcher.textContent=neck?'Mostrar teclas':'Mostrar braço';
+  if(neck){renderFretboard();return}
+  white.forEach(semi=>{
    const note=base+semi,el=document.createElement('div');el.className='ntvi-white';el.dataset.note=note;
-   if(semi%12===0||(preset==='bass'&&bassOpenStrings.has(note)))el.textContent=noteName(note);
+   if(semi%12===0||(isBass&&bassStrings.some(string=>string.note===note)))el.textContent=noteName(note);
    keyboard.appendChild(el);wire(el,note);
   });
   black.forEach(semi=>{
@@ -387,7 +456,9 @@ js = r"""
  }
  function wire(el,note){
   el.addEventListener('pointerdown',event=>{
+   if(event.button!==0)return;
    event.preventDefault();
+   if(el.tagName==='BUTTON')el.focus({preventScroll:true});
    try{el.setPointerCapture(event.pointerId)}catch(_){}
    down(note,event.pointerId,midi.velocity());
   });
@@ -398,7 +469,41 @@ js = r"""
   el.addEventListener('pointerup',release);
   el.addEventListener('pointercancel',release);
   el.addEventListener('lostpointercapture',release);
+  if(el.tagName!=='BUTTON')return;
+  const keys=new Map([['Enter',Symbol()],[' ',Symbol()]]);
+  el.addEventListener('keydown',event=>{
+   if(!keys.has(event.key))return;
+   event.preventDefault();
+   if(!event.repeat)down(note,keys.get(event.key),midi.velocity());
+  });
+  el.addEventListener('keyup',event=>{
+   if(!keys.has(event.key))return;
+   event.preventDefault();
+   up(note,keys.get(event.key));
+  });
+  el.addEventListener('blur',()=>keys.forEach(source=>up(note,source)));
+  el.addEventListener('click',event=>{
+   if(event.detail!==0)return;
+   const source=Symbol();
+   down(note,source,midi.velocity());
+   setTimeout(()=>up(note,source),180);
+  });
  }
+ keyboard.addEventListener('focusin',event=>{
+  if(!event.target.matches('.ntvi-fret'))return;
+  const focused=keyboard.querySelector('.ntvi-fret[tabindex="0"]');
+  if(focused)focused.tabIndex=-1;
+  event.target.tabIndex=0;
+ });
+ keyboard.addEventListener('keydown',event=>{
+  if(!event.target.matches('.ntvi-fret'))return;
+  const step={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[event.key];
+  if(!step)return;
+  event.preventDefault();
+  const string=Number(event.target.dataset.string)+step[0];
+  const fret=Number(event.target.dataset.fret)+step[1];
+  keyboard.querySelector('[data-string="'+string+'"][data-fret="'+fret+'"]')?.focus();
+ });
  function netState(t){$('ntvi-net-state').textContent=t}
  function newSessionCode(){return String(Math.floor(100000+Math.random()*900000))}
  function sessionPayload(desc){return JSON.stringify({app:"cifras-midi",code:sessionCode,description:desc,signalUrl:signalUrl})}
@@ -523,7 +628,13 @@ js = r"""
  $('ntvi-fullscreen').addEventListener('click',()=>openController(!panel.classList.contains('controller-full')));
  $('ntvi-audio-reset').addEventListener('click',()=>{releaseAll();if(audio){const old=audio;audio=null;master=null;reverbWet=null;chorusWet=null;delayWet=null;old.close().catch(()=>{});}status('Saída de áudio atualizada. Confira no Android se o fone está selecionado como saída de mídia e toque numa tecla para reiniciar o áudio.');});
  $('ntvi-close').addEventListener('click',()=>{releaseAll();stopQrScan();showMidiPanel(false);showNetworkPanel(false);panel.classList.remove('open','controller-full');document.body.classList.remove('ntvi-open')});
- $('ntvi-oct-down').addEventListener('click',()=>{base=Math.max(24,base-12);render()});
+ $('ntvi-bass-view').addEventListener('click',()=>{
+  bassView=bassView==='neck'?'keys':'neck';
+  render();
+ });
+ $('ntvi-neck-back').addEventListener('click',()=>keyboardWrap.scrollBy({left:-keyboardWrap.clientWidth*.75}));
+ $('ntvi-neck-next').addEventListener('click',()=>keyboardWrap.scrollBy({left:keyboardWrap.clientWidth*.75}));
+ $('ntvi-oct-down').addEventListener('click',()=>{base=Math.max(preset==='bass'?12:24,base-12);render()});
  $('ntvi-oct-up').addEventListener('click',()=>{base=Math.min(84,base+12);render()});
  $('ntvi-preset').addEventListener('change',event=>{
   const previous=preset==='bass'?'bass':'keyboard';
