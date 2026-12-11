@@ -7,6 +7,7 @@ const ntSections=[
  {name:'NOVO REPERTÓRIO',desc:'Criar e organizar uma nova lista de músicas.',icon:'▤',kind:'new-rep'},
  {name:'GERENCIAR CIFRAS',desc:'Selecionar, editar ou excluir uma ou várias cifras.',icon:'☑',kind:'manage-library'},
  {name:'GERENCIAR REPERTÓRIOS',desc:'Selecionar, editar ou excluir um ou vários repertórios.',icon:'☑',kind:'manage-reps'},
+ {name:'ATUALIZAR',desc:'Atualizar cifras do JSON do GitHub.',icon:'⟳',kind:'update'},
  {name:'BACKUP',desc:'Exportar seus repertórios, cifras e anotações.',icon:'⇩',kind:'backup'},
  {name:'RESTAURAR',desc:'Recuperar um backup JSON salvo anteriormente.',icon:'↻',kind:'restore'},
  {name:'IMPORTAR TXT',desc:'Importar músicas a partir de arquivos de texto.',icon:'⇧',kind:'import'},
@@ -17,8 +18,30 @@ const ntEl=id=>document.getElementById(id);
 function ntIsOpen(){return ntEl('nt-app-menu').classList.contains('on')}
 function ntHasStage(){return !!(typeof sid!=='undefined'&&sid&&ntEl('stage')&&ntEl('stage').style.display==='block')}
 let ntMode=localStorage.getItem('nt_navigation_mode')||'3d';
-function ntSetMode(mode){ntMode=mode;localStorage.setItem('nt_navigation_mode',mode);ntApplyMode();if(mode==='normal'){ntClose();if(!ntHasStage())ntOriginalReps();}}
-function ntApplyMode(){document.body.classList.toggle('nt-normal-mode',ntMode==='normal');document.body.classList.toggle('nt-stage-menu',ntHasStage()&&ntMode==='3d');const switcher=ntEl('nt-mode-switch');if(switcher)switcher.textContent=ntMode==='3d'?'MODO NORMAL':'MODO 3D';}
+function ntSetMode(mode){
+ ntMode=mode;
+ localStorage.setItem('nt_navigation_mode',mode);
+ ntApplyMode();
+ if(mode==='normal'){
+  ntClose();
+  if(!ntHasStage())ntOriginalReps();
+ }else if(!ntHasStage()){
+  ntMenu('main');
+ }
+}
+function ntApplyMode(){
+ document.body.classList.toggle('nt-normal-mode',ntMode==='normal');
+ document.body.classList.toggle('nt-stage-menu',ntHasStage()&&ntMode==='3d');
+ ntEl('nt-mode-switch').textContent=ntMode==='3d'?'Modo 2D':'Modo 3D';
+ document.querySelectorAll('[data-nt-mode]').forEach(button=>{
+  button.setAttribute('aria-pressed',String(button.dataset.ntMode===ntMode));
+ });
+}
+function ntOpenController(){
+ ntClose();
+ if(typeof window.NTopenController==='function')window.NTopenController();
+ else alert('O controlador MIDI ainda não foi carregado. Atualize a página e tente novamente.');
+}
 function ntToggleMenu(){if(ntMode==='normal'){if(ntHasStage())ntOriginalBack();else ntOriginalReps();return;}if(ntIsOpen())ntClose();else ntMenu('main');}
 function ntMenu(level='main',id=null,selected=0){
  ntLevel=level;ntCurrentRep=id;ntIndex=selected;
@@ -85,10 +108,11 @@ function ntActivate(){
  case 'new-rep':ntClose();newrep();break;
  case 'manage-library':ntClose();ntOriginalLibrary();break;
  case 'manage-reps':ntClose();ntOriginalReps();break;
+ case 'update':atualizarDrive();break;
  case 'backup':backup();break;
  case 'restore':restore();break;
  case 'import':importtxt();break;
- case 'controller':ntClose();if(typeof window.NTopenController==='function')window.NTopenController();else alert('O controlador MIDI ainda não foi carregado. Atualize a página e tente novamente.');break;
+ case 'controller':ntOpenController();break;
  case 'empty':ntMenu('main');break;
  }
 }
@@ -131,6 +155,19 @@ next=function(){ntStageNavigate(1)};
 const ntOriginalReps=reps,ntOriginalLibrary=library;
 reps=function(){ntClose();ntOriginalReps()};
 library=function(){ntClose();ntOriginalLibrary()};
+
+const ntMenu2D=ntEl('nt-menu-2d');
+document.addEventListener('click',event=>{
+ const open=ntMenu2D.querySelector('details[open]');
+ if(open&&(!open.contains(event.target)||event.target.closest('button')))open.open=false;
+});
+ntMenu2D.addEventListener('keydown',event=>{
+ const open=event.target.closest('details[open]');
+ if(event.key==='Escape'&&open){
+  open.open=false;
+  open.querySelector('summary').focus();
+ }
+});
 
 // Mantém o modo selecionado e a navegação compacta durante a apresentação.
 window.addEventListener('load',()=>{ntApplyMode();if(ntMode==='normal')ntClose();});

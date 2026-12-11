@@ -6,12 +6,13 @@ def replace_one(a,b):
  global s
  if s.count(a)!=1: raise RuntimeError('marcador ausente ou duplicado: '+a[:60])
  s=s.replace(a,b,1)
-replace_one('<button onclick="backup()">BACKUP</button>','<button onclick="atualizarDrive()">ATUALIZAR</button><button onclick="backup()">BACKUP</button>')
-replace_one(" {name:'BACKUP',desc:"," {name:'ATUALIZAR',desc:'Atualizar cifras do JSON do GitHub.',icon:'⟳',kind:'update'},\n {name:'BACKUP',desc:")
-replace_one(" case 'backup':backup();break;"," case 'update':atualizarDrive();break;\n case 'backup':backup();break;")
-replace_one('function restore(){',"""const NT_DATA_URL=new URL('/Cifras/Dados_App_Cifras.json',window.location.origin).href;
+replace_one('function restore(){',"""const NT_DATA_URL='/Cifras/Dados_App_Cifras.json';
 const NT_SYNC_KEY='nt_github_backup_last_applied_v1';
 async function atualizarDrive(silent=false){
+ if(location.protocol==='file:'){
+  if(!silent)alert('Abra o Cifras pelo site para atualizar a biblioteca publicada.');
+  return;
+ }
  try{
   const response=await fetch(NT_DATA_URL+'?t='+Date.now(),{cache:'no-store'});
   if(!response.ok)throw new Error('HTTP '+response.status);
@@ -30,6 +31,8 @@ async function atualizarDrive(silent=false){
    if(localSong)Object.keys(localSong).forEach(key=>{
     if(!Object.prototype.hasOwnProperty.call(remote,key)||remote[key]===null||remote[key]===undefined||remote[key]==='')remote[key]=localSong[key];
    });
+   const localVideo=localSong&&songYoutubeLink(localSong);
+   if(localVideo?.id&&localSong.title===remote.title)remote.youtubeUrl=localVideo.url;
    return remote;
   });
   if(local&&Array.isArray(local.songs))local.songs.forEach(s=>{if(!remoteIds.has(String(s.id)))merged.songs.push(s)});

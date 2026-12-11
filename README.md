@@ -27,15 +27,28 @@ O arquivo `cifras.html` da raiz e uma copia pronta da mesma aplicacao. Depois de
 gerar novamente, use sempre `saida/NanotechSoft-Cifras.html` como resultado
 principal.
 
+## Menu 2D
+
+| Entrada | Ações |
+| --- | --- |
+| Modo | Alternar entre 2D e 3D. A preferência fica no navegador. |
+| Instrumento MIDI | Abrir o teclado virtual e acessar as conexões MIDI. |
+| Novos | Nova cifra e Novo repertório. |
+| Gerir | Repertórios e Todas as cifras. |
+| Manutenção | Atualizar, Backup, Restaurar e Importar TXT. |
+
+O menu pertence à aplicação estática Cifras. No site e no arquivo offline,
+as ações rodam no navegador com o armazenamento local e os seletores de arquivo.
+
 ## Excluir cifras e repertorios
 
-No menu 3D, abra **GERENCIAR CIFRAS**. Cada cifra possui a acao **EXCLUIR**. Para apagar
+Abra **Gerir > Todas as cifras** em 2D ou **Gerenciar cifras** em 3D. Cada cifra possui a acao **EXCLUIR**. Para apagar
 varias de uma vez, marque as caixas, use **SELECIONAR VISIVEIS** se necessario
 e clique em **EXCLUIR SELECIONADAS**. A busca limita quais cifras o botao de
 selecao marca. A exclusao tambem retira as cifras dos repertorios e remove suas
 anotacoes locais, sempre depois de confirmacao.
 
-Em **GERENCIAR REPERTORIOS**, cada repertorio possui **EXCLUIR**. Para exclusao em lote,
+Em **Gerir > Repertórios** no modo 2D ou **Gerenciar repertórios** no modo 3D, cada repertorio possui **EXCLUIR**. Para exclusao em lote,
 marque as caixas e clique em **EXCLUIR SELECIONADOS**. As cifras permanecem na
 biblioteca por padrao; uma segunda confirmacao permite remover somente as que
 ficarem sem nenhum repertorio.
@@ -59,7 +72,7 @@ As anotações ficam no armazenamento local do navegador. Use Exportar/Importar 
 
 ## Backup v2
 
-Na tela principal (`index.html`) existem três novos controles:
+O menu **Manutenção** oferece Backup e Restaurar. A descrição abaixo registra os controles da versão 2:
 
 - **💾 BACKUP**: gera `backup_app_cifra_YYYY-MM-DD.json`.
 - **♻ RESTAURAR**: importa um backup em outro navegador/dispositivo.
@@ -149,9 +162,69 @@ Depois que o canal MIDI fica conectado, cada aparelho salva localmente o papel e
 
 O endereço padrão é wss://192.168.200.10:8766. Para usar outro serviço, edite o campo e clique SALVAR ENDEREÇO; o valor é guardado nesse aparelho e será usado no próximo pareamento.
 
-ATIVAR MIDI USB / BLE pede a permissão Web MIDI do navegador e lista as entradas e saídas que o sistema operacional disponibiliza. Escolha uma entrada para encaminhar um controlador físico ao outro aparelho. Escolha uma saída para enviar o teclado virtual e as notas recebidas ao dispositivo selecionado. Controladores Bluetooth aparecem apenas quando o sistema operacional e o navegador os expõem como portas MIDI; a API exige HTTPS e permissão explícita do usuário.
+Em **Instrumento MIDI > MIDI**, opção **Entrada para rede**, selecione a porta do controlador físico que deve ser encaminhada ao outro aparelho. Para encaminhar as notas recebidas da rede a um sintetizador neste aparelho, selecione sua porta de saída e mantenha a sessão Wi-Fi aberta.
 
 Para usar o teclado no REAPER, escolha na lista de saída uma porta MIDI que o REAPER também consiga receber. No REAPER, habilite essa porta em Preferences > Audio > MIDI Devices e arme uma faixa para entrada MIDI com Monitor Input ligado e o VST na cadeia FX. Se não existir uma porta de saída compartilhada entre o navegador e o REAPER, será necessária uma porta MIDI virtual no sistema. O app não instala nem cria drivers.
+
+## Saída MIDI e diagnóstico
+
+Em **Instrumento MIDI > MIDI**, selecione o destino **Sintetizador interno**,
+**Aplicativo MIDI externo**, **MIDI USB**, **MIDI Bluetooth** ou **MIDI via rede
+local**. Aplicativo, USB e Bluetooth usam as mesmas portas que o navegador
+recebe do sistema. A lista mostra nome, fabricante, ID e estado quando
+informados. Escolha a saída e o canal de 1 a 16. Use **Ouvir também o
+sintetizador interno** para misturar os sons. Destino, portas, canal, monitor
+interno e velocity são salvos neste navegador.
+
+O teclado envia Note On e Note Off, velocity, sustain, modulação, volume,
+expression, pitch bend e troca de programa. **Parar todas as notas (Panic)**
+libera notas, sustentações e sons do canal selecionado. Fechar o teclado,
+perder o foco, mudar de oitava, trocar de canal ou trocar de porta encerra
+as notas ativas. Os ajustes de reverb, chorus e delay pertencem ao timbre
+interno. Use os controles do sintetizador externo para seus efeitos.
+
+### Testar o TAQSIM Synth Pro no mesmo tablet Android
+
+1. Abra o [TAQSIM Synth Pro](https://play.google.com/store/apps/details?id=com.taqsim.synthpro).
+   Escolha um timbre e confirme que o teclado do Synth Pro produz som.
+2. Com o Synth Pro aberto, use o Chrome no mesmo tablet. Se a versão do
+   Android oferecer tela dividida, mantenha os dois apps visíveis durante o teste.
+   Abra o [Cifras por HTTPS](https://renansc.github.io/Cifras/).
+3. Entre em **Instrumento MIDI > MIDI > Aplicativo MIDI externo**. Conceda a
+   permissão do navegador e toque em **Atualizar dispositivos**. Selecione
+   a porta do Synth Pro ou a porta virtual usada por ele. Comece no canal 1
+   ou no canal configurado para recepção. Desmarque o sintetizador interno
+   do Cifras para identificar de onde vem o áudio.
+4. Abra **Diagnóstico MIDI** e toque em **Enviar C4**. A nota usa velocity 100
+   e dura 500 ms. Confirme se o Synth Pro reproduz a nota. Em seguida, use
+   **Testar acorde** e experimente tocar o teclado com vários dedos.
+5. Use **Copiar log** para copiar o resumo e as mensagens com horário.
+   Se o navegador bloquear a área de transferência, o texto fica selecionado
+   para cópia manual. O log registra a entrega à API ou ao canal, sem
+   confirmação de recepção ou de áudio pelo sintetizador.
+
+O Chromium para Android consulta as portas expostas pelo Android MIDI. A
+documentação do Synth Pro anuncia MIDI, mas não confirma que o aplicativo
+publique uma porta virtual acessível ao Chrome. Se a porta não aparecer,
+copie o diagnóstico. A conexão direta depende de uma porta compatível já
+exposta ao navegador e dispensa servidor, QR e segundo aparelho. No site
+HTTPS previamente carregado em cache, o MIDI local funciona sem internet.
+[Web MIDI](https://developer.mozilla.org/en-US/docs/Web/API/Web_MIDI_API) ·
+[Implementação do Chromium](https://chromium.googlesource.com/chromium/src/+/main/media/midi/java/src/org/chromium/midi/MidiManagerAndroid.java) ·
+[Android MIDI](https://developer.android.com/reference/android/media/midi/package-summary)
+
+Se o Android listar a entrada em um aplicativo nativo, mas ela não aparecer
+no navegador, uma ponte local com WebView e `android.media.midi` é uma opção
+para contornar a limitação do navegador. Se o Synth Pro não expuser uma
+entrada virtual ao sistema, a ponte também precisa de uma rota que o
+sintetizador aceite. A versão web usa as portas existentes.
+
+### Verificação automatizada
+
+Depois de gerar `cifras.html`, execute `node testes/midi-saida.test.cjs` com
+Playwright e Chromium disponíveis. Use `CIFRAS_CHROMIUM` para apontar para
+um Chromium já instalado. O teste usa Web Audio do navegador e portas MIDI
+simuladas para verificar comandos, polifonia, troca de porta e encerramento.
 
 ### Acordes no teclado virtual
 
@@ -171,9 +244,19 @@ Execute `bash publicar-no-github.sh` nesta pasta. O script publica os arquivos n
 
 O arquivo `Dados_App_Cifras.json` na raiz é a fonte de dados publicada.
 O GitHub Actions copia esse JSON para o GitHub Pages. Ao abrir a aplicação,
-o navegador consulta o JSON mais recente e sincroniza os repertórios; o botão
-**ATUALIZAR** permite repetir a consulta sem fechar a página.
+o navegador consulta o JSON mais recente e sincroniza os repertórios; a opção
+**Manutenção > Atualizar** permite repetir a consulta sem fechar a página.
 A sincronização automática tenta preservar uma cópia local antes de substituir
 os dados existentes. Edite o JSON no GitHub, aguarde o deploy e recarregue o site.
+
+### Vídeos do YouTube
+
+Abra uma cifra e use **Abrir no YouTube** para acessar diretamente o vídeo.
+**Visualizar vídeo** mantém o player de estudo dentro do Cifras. Na biblioteca
+publicada, o campo `youtubeUrl` aponta para a gravação com mais visualizações
+entre as correspondências encontradas para a música e o artista, quando o
+artista é conhecido. As entradas sem uma correspondência segura oferecem
+**Buscar vídeo**. O link pode ser editado na própria cifra. Um vídeo direto
+já salvo localmente tem precedência ao atualizar a mesma cifra.
 
 Este é o único README mantido; os READMEs versionados antigos foram removidos.

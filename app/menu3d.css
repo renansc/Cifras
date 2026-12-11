@@ -106,3 +106,82 @@ body.nt-stage-menu #nt-app-menu .nt-primary{padding:8px}
 body.nt-normal-mode #nt-app-menu{display:none!important}
 #nt-mode-switch{background:#34634a!important;color:#fff!important}
 @media(max-width:760px){body.nt-stage-menu #nt-app-menu.on{top:95px;max-height:65dvh}}
+
+.nt-menu-2d {
+ position: relative;
+ gap: 6px;
+}
+.nt-menu-2d details {
+ position: relative;
+}
+.nt-menu-2d summary,
+.nt-menu-2d > button {
+ min-height: 40px;
+ padding: 9px 12px;
+ border: 1px solid #545454;
+ border-radius: 8px;
+ background: #272727;
+ color: #fff;
+ font-size: 14px;
+ font-weight: bold;
+ cursor: pointer;
+ white-space: nowrap;
+}
+.nt-menu-2d > button {
+ flex: 0 0 auto;
+}
+.nt-menu-2d summary {
+ list-style: none;
+}
+.nt-menu-2d summary::-webkit-details-marker {
+ display: none;
+}
+.nt-menu-2d summary::after {
+ display: inline-block;
+ margin-left: 8px;
+ content: "⌄";
+}
+.nt-menu-2d details[open] summary,
+.nt-menu-2d button[aria-pressed="true"] {
+ background: #244d3c;
+ border-color: #609e81;
+}
+.nt-2d-options {
+ position: absolute;
+ z-index: 1;
+ top: calc(100% + 4px);
+ left: 0;
+ min-width: max-content;
+ display: grid;
+ gap: 3px;
+ padding: 5px;
+ border: 1px solid #545454;
+ border-radius: 9px;
+ background: #1d1d1d;
+ box-shadow: 0 8px 20px #0008;
+}
+.nt-2d-options button {
+ min-height: 40px;
+ padding-inline: 10px;
+ text-align: left;
+ background: #2b2b2b;
+ border: 1px solid transparent;
+ cursor: pointer;
+}
+.nt-menu-2d button:hover,
+.nt-menu-2d summary:hover {
+ background: #3b3b3b;
+}
+.nt-menu-2d :focus-visible {
+ outline: 2px solid #7ec8ff;
+ outline-offset: 2px;
+}
+@media (max-width: 600px) {
+ .nt-menu-2d details {
+  position: static;
+ }
+ .nt-2d-options {
+  right: 0;
+  min-width: 0;
+ }
+}

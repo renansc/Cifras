@@ -5,7 +5,7 @@ target = Path("saida/NanotechSoft-Cifras.html")
 html = target.read_text(encoding="utf-8")
 
 MARK = "NT_CIFRAS_VIRTUAL_INSTRUMENT_V1"
-if MARK in html and "NT_CIFRAS_HARMONY_V2" in html:
+if MARK in html and "NT_CIFRAS_MIDI_DESTINATION_V1" in html:
     print("Instrumento virtual já aplicado.")
     raise SystemExit(0)
 if MARK in html:
@@ -29,6 +29,11 @@ if MARK in html:
                 panel_end=panel_at+token.end()
                 html=html[:panel_at]+html[panel_end:]
                 break
+    midi_at=html.find("/* NT_CIFRAS_MIDI_DESTINATION_V1 */")
+    if midi_at>=0:
+        midi_start=html.rfind("<script",0,midi_at)
+        midi_end=html.find("</script>",midi_at)+len("</script>")
+        html=html[:midi_start]+html[midi_end:]
     js_at=html.find("/* NT_CIFRAS_VIRTUAL_INSTRUMENT_V1 */")
     if js_at>=0:
         main_at=html.rfind("<script",0,js_at)
@@ -51,7 +56,13 @@ css = r"""
 #nt-vi-panel.controller-full .ntvi-shell{border-radius:0;padding:12px 14px 8px}
 #nt-vi-panel.controller-full .ntvi-keyboard-wrap{padding:8px 3px 10px}
 #nt-vi-panel .ntvi-shell{box-sizing:border-box;width:100%;height:100%;min-height:0;background:linear-gradient(145deg,#1a3023,#0c1711);border:1px solid #62836b;border-bottom:0;border-radius:14px 14px 0 0;padding:7px 10px 5px;box-shadow:0 -8px 30px #0008;display:flex;flex-direction:column;gap:3px}
-#nt-vi-panel .ntvi-head{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin:0;min-height:28px}
+#nt-vi-panel .ntvi-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0;min-height:28px}
+#ntvi-midi-panel input[type=number]{width:4.5em}
+#ntvi-midi-output-port,#ntvi-midi-input-port{max-width:min(60vw,420px)}
+#ntvi-midi-panel pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px}
+#ntvi-midi-panel #ntvi-midi-log{display:block;margin:5px 0;height:100px}
+#ntvi-midi-panel summary{cursor:pointer;padding:5px 0}
+#ntvi-midi-panel [aria-pressed=true]{background:#b8ff56;color:#102013}
 #nt-vi-panel .ntvi-title{font-weight:800;color:#c4ef9a;font-size:13px;flex:1;white-space:nowrap}
 #nt-vi-panel button,#nt-vi-panel select{background:#263b2c;border:1px solid #66836b;color:#f4fff4;border-radius:7px;padding:6px 9px;font-size:11px;font-weight:700}
 #nt-vi-panel button{cursor:pointer}
@@ -68,7 +79,7 @@ css = r"""
 #nt-vi-panel .ntvi-effects input{accent-color:#b8ff56;width:65px}
 #nt-vi-panel .ntvi-status{display:none}
 #nt-vi-panel .ntvi-network{display:none;flex-direction:column;gap:5px;padding:6px;background:#0b1710;border:1px solid #55715b;border-radius:8px;max-height:34%;overflow:auto}
-#nt-vi-panel .ntvi-network.open{display:flex;position:absolute;inset:42px 8px 34px;z-index:30;max-height:none;overflow:auto;background:#0b1710f7;box-shadow:0 8px 28px #000b;padding:10px}
+#nt-vi-panel .ntvi-network.open{display:flex;position:absolute;inset:var(--ntvi-menu-top,42px) 8px 14px;z-index:30;max-height:none;overflow:auto;background:#0b1710f7;box-shadow:0 8px 28px #000b;padding:10px}
 #nt-vi-panel .ntvi-network-row{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
 #nt-vi-panel .ntvi-network textarea{box-sizing:border-box;width:100%;height:62px;resize:vertical;background:#07100d;color:#dff5df;border:1px solid #66836b;border-radius:6px;padding:6px;font:10px monospace}
 #nt-vi-panel .ntvi-network textarea{display:none}
@@ -104,7 +115,7 @@ html = html.replace("</head>", "<style>\n" + css + "\n</style>\n</head>", 1)
 panel = r"""
 <div id="nt-vi-panel" aria-label="Instrumento virtual">
  <section class="ntvi-shell">
-  <div class="ntvi-head"><span class="ntvi-title">♫ CONTROLADOR MIDI — CIFRAS</span><button type="button" id="ntvi-audio-enable">ATIVAR ÁUDIO</button><button type="button" id="ntvi-fullscreen">TELA CHEIA</button><button type="button" id="ntvi-audio-reset">ATUALIZAR SAÍDA</button><button type="button" id="ntvi-network-toggle">CONEXÃO WI-FI</button><button type="button" id="ntvi-close">FECHAR ✕</button></div>
+  <div class="ntvi-head"><span class="ntvi-title">♫ CONTROLADOR MIDI — CIFRAS</span><button type="button" id="ntvi-audio-enable">ATIVAR ÁUDIO</button><button type="button" id="ntvi-fullscreen">TELA CHEIA</button><button type="button" id="ntvi-audio-reset">ATUALIZAR SAÍDA</button><button type="button" id="ntvi-midi-toggle" aria-controls="ntvi-midi-panel" aria-expanded="false">MIDI</button><button type="button" id="ntvi-network-toggle">CONEXÃO WI-FI</button><button type="button" id="ntvi-close">FECHAR ✕</button></div>
   <div class="ntvi-controls">
    <label>TIMBRE
     <select id="ntvi-preset">
@@ -129,13 +140,15 @@ panel = r"""
    <label>CHORUS <input type="range" id="ntvi-chorus" min="0" max="100" value="12"></label>
    <label>DELAY <input type="range" id="ntvi-delay" min="0" max="100" value="8"></label>
   </div>
-  <div class="ntvi-network" id="ntvi-network"><div class="ntvi-net-state" id="ntvi-net-state">Sem conexão • Wi-Fi local ponto a ponto</div><div class="ntvi-network-row"><label>ENDEREÇO DO SERVIÇO LOCAL <input id="ntvi-signal-url" type="url" value="wss://192.168.200.10:8766" style="min-width:210px;width:260px"></label><button type="button" id="ntvi-save-signal">SALVAR ENDEREÇO</button><button type="button" id="ntvi-offer">GERAR QR DE CONEXÃO</button><button type="button" id="ntvi-disconnect">DESCONECTAR</button></div><small>O endereço salvo fica neste aparelho. A conexão tenta se recuperar ao voltar à página; use DESCONECTAR em qualquer aparelho para encerrar nos dois.</small><div class="ntvi-codebox"><span> CÓDIGO DA SESSÃO </span><strong id="ntvi-session-code">------</strong><small>Leia o QR no pareamento inicial. Depois, a sessão salva pode ser retomada sem ler outro QR.</small></div><div class="ntvi-qr-area"><div id="ntvi-qr" aria-label="QR Code de pareamento"></div><video id="ntvi-qr-video" playsinline muted></video></div><div class="ntvi-network-row"><button type="button" id="ntvi-scan">LER QR CODE</button><button type="button" id="ntvi-stop-scan">PARAR CÂMERA</button><button type="button" id="ntvi-manual-toggle">MOSTRAR CAMPO MANUAL</button><button type="button" id="ntvi-copy">COPIAR CÓDIGO COMPLETO</button></div><textarea id="ntvi-sdp" spellcheck="false" placeholder="Alternativa: cole aqui o código completo recebido..."></textarea><div class="ntvi-network-row"><button type="button" id="ntvi-midi-input">ATIVAR MIDI USB / BLE</button><label>ENTRADA <select id="ntvi-midi-input-port"><option value="">Sem entrada MIDI</option></select></label><label>SAÍDA <select id="ntvi-midi-output-port"><option value="">Sem saída MIDI</option></select></label><small id="ntvi-midi-state">MIDI ainda não ativado</small></div></div>
+  <div class="ntvi-network" id="ntvi-network"><div class="ntvi-net-state" id="ntvi-net-state">Sem conexão • Wi-Fi local ponto a ponto</div><div class="ntvi-network-row"><label>ENDEREÇO DO SERVIÇO LOCAL <input id="ntvi-signal-url" type="url" value="wss://192.168.200.10:8766" style="min-width:210px;width:260px"></label><button type="button" id="ntvi-save-signal">SALVAR ENDEREÇO</button><button type="button" id="ntvi-offer">GERAR QR DE CONEXÃO</button><button type="button" id="ntvi-disconnect">DESCONECTAR</button></div><small>O endereço salvo fica neste aparelho. A conexão tenta se recuperar ao voltar à página; use DESCONECTAR em qualquer aparelho para encerrar nos dois.</small><div class="ntvi-codebox"><span> CÓDIGO DA SESSÃO </span><strong id="ntvi-session-code">------</strong><small>Leia o QR no pareamento inicial. Depois, a sessão salva pode ser retomada sem ler outro QR.</small></div><div class="ntvi-qr-area"><div id="ntvi-qr" aria-label="QR Code de pareamento"></div><video id="ntvi-qr-video" playsinline muted></video></div><div class="ntvi-network-row"><button type="button" id="ntvi-scan">LER QR CODE</button><button type="button" id="ntvi-stop-scan">PARAR CÂMERA</button><button type="button" id="ntvi-manual-toggle">MOSTRAR CAMPO MANUAL</button><button type="button" id="ntvi-copy">COPIAR CÓDIGO COMPLETO</button></div><textarea id="ntvi-sdp" spellcheck="false" placeholder="Alternativa: cole aqui o código completo recebido..."></textarea></div>
+  <!-- NT_CIFRAS_MIDI_PANEL -->
   <div class="ntvi-status" id="ntvi-status">Toque nas teclas para ouvir. Se usar fone Bluetooth, selecione-o como saída de mídia no Android.</div>
   <div class="ntvi-keyboard-wrap"><div class="ntvi-keyboard" id="ntvi-keyboard" role="group" aria-label="Teclado de duas oitavas"></div></div>
-  <div class="ntvi-foot"><span>Teclado sensível ao toque • Polifonia • Sem instalação de sintetizador externo</span><span id="ntvi-note">Nota: —</span></div>
+  <div class="ntvi-foot"><span>Teclado sensível ao toque • Polifonia</span><span id="ntvi-note">Nota: —</span></div>
  </section>
 </div>
 """
+panel = panel.replace("<!-- NT_CIFRAS_MIDI_PANEL -->",Path("app/midi-saida.html").read_text(encoding="utf-8"))
 if 'id="nt-vi-panel"' not in html:
     html = html.replace("</body>", panel + "\n</body>", 1)
 
@@ -147,8 +160,8 @@ js = r"""
  const $=id=>document.getElementById(id);
  const panel=$('nt-vi-panel'),open=$('ntp-instrument-open'),keyboard=$('ntvi-keyboard');
  if(!panel||!open||!keyboard)return;
- let audio=null,master=null,reverbWet=null,chorusWet=null,delayWet=null,base=48,active=new Map(),midiHeld=new Set(),preset='piano',pendingRelayAck=null;
- let peer=null,dataChannel=null,midiAccess=null,midiOutput=null,sessionCode="",qrStream=null,qrScanTimer=null,signalSocket=null,signalUrl="",sessionRole="",reconnectTimer=null,reconnectDelay=1000,renegotiating=false,intentionalDisconnect=false;
+ let audio=null,master=null,reverbWet=null,chorusWet=null,delayWet=null,base=48,active=new Map(),midiHeld=new Map(),preset='piano',pendingRelayAck=null;
+ let peer=null,dataChannel=null,sessionCode="",qrStream=null,qrScanTimer=null,signalSocket=null,signalUrl="",sessionRole="",reconnectTimer=null,reconnectDelay=1000,renegotiating=false,intentionalDisconnect=false;
  const DEFAULT_SIGNAL_URL='wss://192.168.200.10:8766',SESSION_KEY='cifras-midi-session-v1',CLIENT_KEY='cifras-midi-client-v1',SIGNAL_KEY='cifras-midi-signal-url-v1';
  let clientId=localStorage.getItem(CLIENT_KEY);if(!clientId){clientId=crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2);localStorage.setItem(CLIENT_KEY,clientId)}
  const white=[0,2,4,5,7,9,11,12,14,16,17,19,21,23];
@@ -186,7 +199,7 @@ js = r"""
  }
  function updateHarmony(){
   const display=$('ntvi-harmony-name');
-  const notes=[...active.keys(),...midiHeld].sort((a,b)=>a-b);
+  const notes=[...active.keys(),...midiHeld.values()].sort((a,b)=>a-b);
   const pitches=[...new Set(notes.map(note=>note%12))];
   const [bass,second]=pitches;
   let chord='';
@@ -221,20 +234,21 @@ js = r"""
    const lfo=audio.createOscillator(),depth=audio.createGain();lfo.frequency.value=0.75;depth.gain.value=0.006;lfo.connect(depth);depth.connect(chorusDelay.delayTime);lfo.start();master.connect(chorusDelay);chorusDelay.connect(chorusWet);chorusWet.connect(audio.destination);
    const echo=audio.createDelay(1);echo.delayTime.value=0.28;const feedback=audio.createGain();feedback.gain.value=0.22;delayWet=audio.createGain();delayWet.gain.value=0.08;master.connect(echo);echo.connect(feedback);feedback.connect(echo);echo.connect(delayWet);delayWet.connect(audio.destination);
   }
-  if(audio.state==='suspended')audio.resume();
+  if(audio.state==='suspended')audio.resume().catch(error=>status('Áudio interno: '+error.message));
   return true;
  }
- function makeVoice(note){
+ function makeVoice(note,velocity){
   const freq=440*Math.pow(2,(note-69)/12),now=audio.currentTime;
   const gain=audio.createGain(),filter=audio.createBiquadFilter();
   const cutoffs={piano:5200,grand:6800,rhodes:6200,wurlitzer:4800,electric:3800,organ:10500,strings:7200,pad:5200,lead:7600,pluck:6500};
   filter.type='lowpass';filter.frequency.value=cutoffs[preset]||6000;filter.Q.value=preset==='wurlitzer'?1.8:0.7;
   gain.gain.setValueAtTime(0.0001,now);
   const attack={piano:0.012,grand:0.008,rhodes:0.006,wurlitzer:0.004,electric:0.012,organ:0.018,strings:0.16,pad:0.34,lead:0.012,pluck:0.004}[preset]||0.012;
-  const peak=preset==='organ'?0.19:0.21;
+  const strength=velocity/100;
+  const peak=(preset==='organ'?0.19:0.21)*strength;
   gain.gain.exponentialRampToValueAtTime(peak,now+attack);
   const decay={piano:0.16,grand:0.11,rhodes:0.09,wurlitzer:0.075,electric:0.13,pluck:0.045}[preset];
-  if(decay)gain.gain.exponentialRampToValueAtTime(preset==='grand'?0.075:0.085,now+decay);
+  if(decay)gain.gain.exponentialRampToValueAtTime((preset==='grand'?0.075:0.085)*strength,now+decay);
   filter.connect(gain);gain.connect(master);
   const oscillators=[];
   function osc(type,f,level,detune=0){
@@ -266,23 +280,62 @@ js = r"""
   const release={grand:0.34,piano:0.24,rhodes:0.22,wurlitzer:0.18,electric:0.2,organ:0.12,strings:0.48,pad:0.85,lead:0.16,pluck:0.13}[preset]||0.18;
   return {gain,filter,oscillators,release};
  }
- function down(note,el,remote=false){
-  if(active.has(note))return;
-  if(!ensureAudio())return;
-  const voice=makeVoice(note);active.set(note,voice);
-  if(el)el.classList.add('active');
+ const midi=ntCreateMidiDestination({
+  stopPlaying:releaseAll, forwardInput:forwardInputMidi, sendNetwork,
+  networkReady:()=>dataChannel?.readyState==='open', showNetwork:()=>showNetworkPanel(true),
+  playTest:(notes,playing)=>notes.forEach(note=>{
+   if(playing)down(note,'test',100);
+   else up(note,'test');
+  })
+ });
+ function drawNote(note,on){
+  keyboard.querySelector('[data-note="'+note+'"]')?.classList.toggle('active',on);
   updateHarmony();
-  if(!remote)sendMidi([0x90,note,100]);
+ }
+ function down(note,source,velocity){
+  if(!Number.isInteger(note)||note<0||note>127)return;
+  let held=active.get(note);
+  if(!held){
+   let voice=null;
+   if(midi.monitor()){
+    try{if(ensureAudio())voice=makeVoice(note,velocity)}
+    catch(error){status('Áudio interno: '+error.message)}
+   }
+   held={voice,sources:new Set()};
+   active.set(note,held);
+  }
+  if(held.sources.has(source))return;
+  if(typeof source==='number'&&![...held.sources].some(value=>typeof value==='number')){
+   midi.send(0x90,note,velocity);
+  }
+  held.sources.add(source);
+  drawNote(note,true);
   $('ntvi-note').textContent='Nota: '+noteName(note);
  }
- function up(note,el,remote=false){
-  const voice=active.get(note);if(!voice)return;
-  active.delete(note);if(el)el.classList.remove('active');updateHarmony();if(!remote)sendMidi([0x80,note,0]);
-  const now=audio.currentTime,g=voice.gain.gain,release=voice.release||0.18;
-  g.cancelScheduledValues(now);g.setValueAtTime(Math.max(g.value,0.0001),now);g.exponentialRampToValueAtTime(0.0001,now+release);
+ function up(note,source){
+  const held=active.get(note);
+  if(!held||!held.sources.delete(source))return;
+  if(typeof source==='number'&&![...held.sources].some(value=>typeof value==='number')){
+   midi.send(0x80,note,0);
+  }
+  if(!held.sources.size)releaseVoice(note,held.voice);
+ }
+ function releaseVoice(note,voice){
+  active.delete(note);
+  drawNote(note,false);
+  if(!voice)return;
+  const now=audio.currentTime,g=voice.gain.gain,release=voice.release;
+  g.cancelScheduledValues(now);
+  g.setValueAtTime(Math.max(g.value,0.0001),now);
+  g.exponentialRampToValueAtTime(0.0001,now+release);
   voice.oscillators.forEach(o=>{try{o.stop(now+release+0.02)}catch(e){}});
  }
- function releaseAll(){for(const [note,voice] of active){up(note,keyboard.querySelector('[data-note="'+note+'"]'))}for(const note of midiHeld)sendMidi([0x80,note,0]);midiHeld.clear();updateHarmony()}
+ function releaseAll(panic=false){
+  midi.stop(panic===true);
+  midiHeld.clear();
+  for(const [note,held] of active)releaseVoice(note,held.voice);
+  updateHarmony();
+ }
  function render(){
   releaseAll();keyboard.innerHTML='';
   white.forEach((semi,i)=>{
@@ -298,9 +351,18 @@ js = r"""
   $('ntvi-oct-label').textContent=noteName(base)+'–'+noteName(base+23);
  }
  function wire(el,note){
-  el.addEventListener('pointerdown',e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(_){}down(note,el)});
-  const release=e=>{e.preventDefault();up(note,el)};
-  el.addEventListener('pointerup',release);el.addEventListener('pointercancel',release);el.addEventListener('lostpointercapture',()=>up(note,el));
+  el.addEventListener('pointerdown',event=>{
+   event.preventDefault();
+   try{el.setPointerCapture(event.pointerId)}catch(_){}
+   down(note,event.pointerId,midi.velocity());
+  });
+  const release=event=>{
+   event.preventDefault();
+   up(note,event.pointerId);
+  };
+  el.addEventListener('pointerup',release);
+  el.addEventListener('pointercancel',release);
+  el.addEventListener('lostpointercapture',release);
  }
  function netState(t){$('ntvi-net-state').textContent=t}
  function newSessionCode(){return String(Math.floor(100000+Math.random()*900000))}
@@ -310,7 +372,7 @@ js = r"""
  function savedSession(){try{return JSON.parse(localStorage.getItem(SESSION_KEY)||"null")}catch(_){return null}}
  function storeSession(connected){localStorage.setItem(SESSION_KEY,JSON.stringify({role:sessionRole,code:sessionCode,signalUrl,connected:!!connected}))}
  function signalWsUrl(url){const u=new URL(url);u.searchParams.set("client",clientId);return u.toString()}
- function clearPeer(){if(dataChannel){try{dataChannel.close()}catch(_){}dataChannel=null}if(peer){try{peer.close()}catch(_){}peer=null}}
+ function clearPeer(){if(dataChannel){releaseAll();try{dataChannel.close()}catch(_){}dataChannel=null;midi.networkChanged()}if(peer){try{peer.close()}catch(_){}peer=null}}
  function stopLocalSession(notify=false){intentionalDisconnect=true;if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null}if(notify&&signalSocket&&signalSocket.readyState===WebSocket.OPEN){try{signalSocket.send(JSON.stringify({type:"disconnect",code:sessionCode}))}catch(_){}}clearPeer();if(signalSocket){try{signalSocket.close()}catch(_){}signalSocket=null}localStorage.removeItem(SESSION_KEY);sessionRole="";sessionCode="";signalUrl="";showSessionCode("");netState("Desconectado por solicitação.")}
  function scheduleResume(){if(intentionalDisconnect||reconnectTimer||!savedSession())return;const wait=reconnectDelay;reconnectDelay=Math.min(10000,reconnectDelay*2);reconnectTimer=setTimeout(()=>{reconnectTimer=null;resumeSavedSession()},wait)}
  async function resumeSavedSession(){const saved=savedSession();if(!saved||intentionalDisconnect)return;sessionRole=saved.role;sessionCode=saved.code;signalUrl=saved.signalUrl;showSessionCode(sessionCode);if(sessionRole==="offer"&&!saved.connected){netState("Sessão ainda não pareada; gere um novo QR.");return}netState("Retomando conexão MIDI salva...");try{if(signalSocket&&signalSocket.readyState===WebSocket.OPEN){if(saved.connected&&sessionRole==="offer"&&peer&&peer.connectionState!=="connected")await createReconnectOffer();else if(saved.connected&&sessionRole==="answer"&&peer&&peer.connectionState!=="connected")signalSocket.send(JSON.stringify({type:"reconnect-request",code:sessionCode}));return}await connectSignal(signalUrl);reconnectDelay=1000}catch(e){netState("Reconexão pendente: "+e.message);scheduleResume()}}
@@ -323,33 +385,102 @@ js = r"""
  async function stopQrScan(){if(qrScanTimer){clearInterval(qrScanTimer);qrScanTimer=null}if(qrStream){qrStream.getTracks().forEach(t=>t.stop());qrStream=null}$("ntvi-qr-video").srcObject=null;$("ntvi-qr-video").classList.remove("scanning")}
  async function startQrScan(){try{if(!("BarcodeDetector" in window))throw new Error("Este navegador não oferece leitura de QR pela câmera integrada. Atualize o Chrome/Edge.");const detector=new BarcodeDetector({formats:["qr_code"]});qrStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});const video=$("ntvi-qr-video");video.srcObject=qrStream;video.classList.add("scanning");await video.play();netState("Aponte a câmera para o QR Code do computador");qrScanTimer=setInterval(async()=>{try{const codes=await detector.detect(video);if(codes.length){$("ntvi-sdp").value=codes[0].rawValue;await stopQrScan();const p=parsePayload($("ntvi-sdp").value);if(p.code)showSessionCode(p.code);if(p.signalUrl&&p.description&&p.description.type==="offer"){netState("QR lido • iniciando resposta automática...");await makeAnswer()}else netState("QR inválido: convite não reconhecido");}}catch(_){}},350)}catch(e){netState("Leitura indisponível: "+e.message)}}
  function connectSignal(url){return new Promise((resolve,reject)=>{if(signalSocket&&signalSocket.readyState===WebSocket.OPEN){resolve(signalSocket);return}const ws=new WebSocket(signalWsUrl(url));signalSocket=ws;const timeout=setTimeout(()=>{try{ws.close()}catch(_){}reject(new Error('Tempo esgotado ao conectar ao serviço local.'))},10000);ws.onopen=()=>{clearTimeout(timeout);resolve(ws)};ws.onerror=()=>{clearTimeout(timeout);reject(new Error('Falha no canal seguro. Abra primeiro https://192.168.200.10:8766/ e aceite o certificado local.'))};ws.onmessage=async e=>{try{const msg=JSON.parse(e.data);if(msg.type==='ready'){const saved=savedSession();if(msg.count===2&&saved&&saved.role==='offer'&&saved.connected)createReconnectOffer();else if(msg.count===1)netState('Aguardando o outro aparelho...')}else if(msg.type==='answer'&&peer&&msg.description){if(msg.code!==sessionCode)throw new Error('Código de sessão diferente.');await peer.setRemoteDescription(msg.description)}else if(msg.type==='offer'&&sessionRole==='answer'&&msg.description){if(msg.code!==sessionCode)throw new Error('Código de sessão diferente.');await answerIncomingOffer(msg.description)}else if(msg.type==='disconnect'){stopLocalSession(false)}else if(msg.type==='reconnect-request'&&sessionRole==='offer'){createReconnectOffer()}else if(msg.type==='relayed'&&pendingRelayAck){const ack=pendingRelayAck;pendingRelayAck=null;clearTimeout(ack.timer);if(msg.message_type===ack.expectedType&&msg.recipients===1)ack.resolve();else ack.reject(new Error('O servidor não encaminhou '+ack.expectedType+' (destinatários: '+msg.recipients+').'))}else if(msg.type==='error')netState('Serviço local: '+msg.message)}catch(err){netState('Erro na sinalização: '+err.message)}};ws.onclose=()=>{if(pendingRelayAck){pendingRelayAck.reject(new Error('Canal WebSocket fechou antes da confirmação.'));pendingRelayAck=null}if(signalSocket===ws){signalSocket=null;if(!intentionalDisconnect)netState('Canal interrompido • tentando retomar...');scheduleResume()}}})}
- function sendMidiOutput(bytes){if(midiOutput&&midiOutput.state==='connected'){try{midiOutput.send(Array.from(bytes))}catch(e){$('ntvi-midi-state').textContent='Falha na saída MIDI: '+e.message}}}
- function sendMidi(bytes){if(dataChannel&&dataChannel.readyState==='open')dataChannel.send(JSON.stringify({midi:Array.from(bytes)}));sendMidiOutput(bytes)}
- function forwardInputMidi(bytes){const status=bytes[0]&0xf0,note=bytes[1],velocity=bytes[2]||0;if(status===0x90&&velocity>0)midiHeld.add(note);else if(status===0x80||(status===0x90&&velocity===0))midiHeld.delete(note);updateHarmony();if(dataChannel&&dataChannel.readyState==='open')dataChannel.send(JSON.stringify({midi:Array.from(bytes)}))}
- function receiveMidi(bytes){if(!Array.isArray(bytes)||!bytes.length)return;sendMidiOutput(bytes);const status=bytes[0]&0xf0,note=bytes[1],velocity=bytes[2]||0;if(status===0x90&&velocity>0)down(note,null,true);else if(status===0x80||(status===0x90&&velocity===0))up(note,null,true)}
- function setupChannel(ch){dataChannel=ch;ch.onopen=()=>{storeSession(true);reconnectDelay=1000;netState('CONECTADO • MIDI pronto • sessão salva neste aparelho')};ch.onclose=()=>{if(!intentionalDisconnect)netState('Canal MIDI interrompido • retomando...')};ch.onerror=()=>netState('Erro no canal MIDI');ch.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.midi)receiveMidi(m.midi)}catch(_){}}}
+ function sendNetwork(bytes){
+  if(dataChannel?.readyState!=='open')return false;
+  dataChannel.send(JSON.stringify({midi:Array.from(bytes)}));
+  return true;
+ }
+ function forwardInputMidi(bytes){
+  const status=bytes[0]&0xf0,channel=bytes[0]&15,note=bytes[1],velocity=bytes[2]||0;
+  const key=channel*128+note;
+  if(status===0x90&&velocity>0)midiHeld.set(key,note);
+  else if(status===0x80||(status===0x90&&velocity===0))midiHeld.delete(key);
+  else if(status===0xb0&&[120,123].includes(note)){
+   for(const held of midiHeld.keys())if(Math.floor(held/128)===channel)midiHeld.delete(held);
+  }
+  updateHarmony();
+  midi.forwardNetwork(Array.from(bytes));
+ }
+ function receiveMidi(bytes){
+  if(!Array.isArray(bytes)||!bytes.length)return;
+  midi.forwardOutput(bytes);
+  const status=bytes[0]&0xf0,source='lan:'+(bytes[0]&15),note=bytes[1],velocity=bytes[2]||0;
+  if(status===0x90&&velocity>0)down(note,source,velocity);
+  else if(status===0x80||(status===0x90&&velocity===0))up(note,source);
+  else if(status===0xb0&&[120,123].includes(note)){
+   for(const held of active.keys())up(held,source);
+  }
+ }
+ function setupChannel(ch){
+  dataChannel=ch;
+  ch.onopen=()=>{
+   storeSession(true);
+   reconnectDelay=1000;
+   netState('Canal MIDI da rede local aberto • sessão salva');
+   midi.networkChanged();
+  };
+  ch.onclose=()=>{
+   if(dataChannel===ch){
+    releaseAll();
+    midi.networkChanged();
+    if(!intentionalDisconnect)netState('Canal MIDI interrompido • retomando...');
+   }
+  };
+  ch.onerror=()=>netState('Erro no canal MIDI');
+  ch.onmessage=event=>{
+   try{
+    const message=JSON.parse(event.data);
+    if(message.midi)receiveMidi(message.midi);
+   }catch(_){}
+  };
+ }
  function waitIce(pc){return new Promise(resolve=>{if(pc.iceGatheringState==='complete')return resolve();const timer=setTimeout(()=>resolve(),12000);pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete'){clearTimeout(timer);resolve()}},{once:false})})}
  function createPeer(role){clearPeer();peer=new RTCPeerConnection({iceServers:[]});monitorPeer(peer);if(role==='offer')setupChannel(peer.createDataChannel('cifras-midi',{ordered:true}));else peer.ondatachannel=e=>setupChannel(e.channel);return peer}
  async function createReconnectOffer(){if(renegotiating||!signalSocket||signalSocket.readyState!==WebSocket.OPEN||sessionRole!=='offer')return;renegotiating=true;try{createPeer('offer');const offer=await peer.createOffer();await peer.setLocalDescription(offer);await waitIce(peer);const ack=waitRelay('offer');signalSocket.send(JSON.stringify({type:'offer',code:sessionCode,description:peer.localDescription}));await ack;netState('Sessão retomada • MIDI pronto')}catch(e){netState('Retomando conexão: '+e.message);scheduleResume()}finally{renegotiating=false}}
  async function answerIncomingOffer(offer){if(!signalSocket||signalSocket.readyState!==WebSocket.OPEN)return;createPeer('answer');await peer.setRemoteDescription(offer);const answer=await peer.createAnswer();await peer.setLocalDescription(answer);await waitIce(peer);const ack=waitRelay('answer');signalSocket.send(JSON.stringify({type:'answer',code:sessionCode,description:peer.localDescription}));await ack}
  function monitorPeer(pc){pc.oniceconnectionstatechange=()=>{if(pc.iceConnectionState==='failed'||pc.iceConnectionState==='disconnected'){if(sessionRole==='answer'&&signalSocket&&signalSocket.readyState===WebSocket.OPEN)signalSocket.send(JSON.stringify({type:'reconnect-request',code:sessionCode}));else scheduleResume()}};pc.onconnectionstatechange=()=>{if(pc.connectionState==='connected'){storeSession(true);reconnectDelay=1000;netState('CONECTADO • MIDI pronto • sessão salva neste aparelho')}else if(pc.connectionState==='failed'||pc.connectionState==='disconnected')scheduleResume()};pc.onicegatheringstatechange=()=>{if(pc.iceGatheringState==='complete')netState('Candidatos de rede local preparados')};}
  async function makeOffer(){try{const existing=savedSession();if(existing&&existing.connected){await resumeSavedSession();netState('A sessão salva já está ativa; use DESCONECTAR para criar outro pareamento.');return}if(signalSocket&&signalSocket.readyState===WebSocket.OPEN){try{signalSocket.close()}catch(_){}signalSocket=null}intentionalDisconnect=false;sessionRole='offer';sessionCode=newSessionCode();const base=signalAddress();if(!/^wss:\/\//i.test(base))throw new Error('Endereço WSS inválido. Salve o endereço antes de conectar.');signalUrl=base+'/signal/'+(crypto.randomUUID?crypto.randomUUID().replace(/-/g,''):sessionCode+Date.now());storeSession(false);await connectSignal(signalUrl);createPeer('offer');const offer=await peer.createOffer();await peer.setLocalDescription(offer);netState('Preparando convite pela rede local...');await waitIce(peer);$('ntvi-sdp').value=sessionPayload(peer.localDescription);await renderQr();netState('QR pronto • leia no outro aparelho apenas no pareamento inicial')}catch(e){netState('Erro ao gerar convite: '+e.message)}}
- async function makeAnswer(){try{const payload=parsePayload($('ntvi-sdp').value.trim()),offer=payload.description;if(!offer||offer.type!=='offer'||!payload.signalUrl)throw new Error('Convite inválido ou sem endereço do serviço local.');intentionalDisconnect=false;sessionRole='answer';sessionCode=payload.code;signalUrl=payload.signalUrl;showSessionCode(sessionCode);storeSession(false);await connectSignal(signalUrl);createPeer('answer');await peer.setRemoteDescription(offer);const answer=await peer.createAnswer();await peer.setLocalDescription(answer);await waitIce(peer);if(!signalSocket||signalSocket.readyState!==WebSocket.OPEN)throw new Error('Canal WebSocket não está aberto; resposta não enviada.');const ack=waitRelay('answer');signalSocket.send(JSON.stringify({type:'answer',code:sessionCode,description:peer.localDescription}));netState('Resposta enviada • aguardando confirmação do servidor...');await ack;}catch(e){netState('Falha ao responder: '+e.message)}}
+ async function makeAnswer(){try{const payload=parsePayload($('ntvi-sdp').value.trim()),offer=payload.description;if(!offer||offer.type!=='offer'||!payload.signalUrl)throw new Error('Convite inválido ou sem endereço do serviço local.');midi.selectNetwork();intentionalDisconnect=false;sessionRole='answer';sessionCode=payload.code;signalUrl=payload.signalUrl;showSessionCode(sessionCode);storeSession(false);await connectSignal(signalUrl);createPeer('answer');await peer.setRemoteDescription(offer);const answer=await peer.createAnswer();await peer.setLocalDescription(answer);await waitIce(peer);if(!signalSocket||signalSocket.readyState!==WebSocket.OPEN)throw new Error('Canal WebSocket não está aberto; resposta não enviada.');const ack=waitRelay('answer');signalSocket.send(JSON.stringify({type:'answer',code:sessionCode,description:peer.localDescription}));netState('Resposta enviada • aguardando confirmação do servidor...');await ack;}catch(e){netState('Falha ao responder: '+e.message)}}
  async function finishConnection(){stopLocalSession(true)}
- async function enableMidi(){try{if(!navigator.requestMIDIAccess)throw new Error('Este navegador não disponibiliza Web MIDI. Use Chrome/Edge atualizado em HTTPS.');midiAccess=await navigator.requestMIDIAccess({sysex:false});const ins=$('ntvi-midi-input-port'),outs=$('ntvi-midi-output-port');function refresh(){const oldIn=localStorage.getItem('cifras-midi-input-id')||ins.value,oldOut=localStorage.getItem('cifras-midi-output-id')||outs.value;ins.innerHTML='<option value="">Sem entrada MIDI</option>';outs.innerHTML='<option value="">Sem saída MIDI</option>';midiAccess.inputs.forEach(port=>ins.add(new Option((port.name||'Dispositivo MIDI')+(port.state==='connected'?'':' (desconectado)'),port.id)));midiAccess.outputs.forEach(port=>outs.add(new Option((port.name||'Saída MIDI')+(port.state==='connected'?'':' (desconectado)'),port.id)));if([...ins.options].some(option=>option.value===oldIn))ins.value=oldIn;if([...outs.options].some(option=>option.value===oldOut))outs.value=oldOut;bindInput();bindOutput();$('ntvi-midi-state').textContent=midiAccess.inputs.size+' entrada(s) • '+midiAccess.outputs.size+' saída(s) MIDI'}function bindInput(){midiAccess.inputs.forEach(port=>port.onmidimessage=null);const selected=midiAccess.inputs.get(ins.value);if(selected)selected.onmidimessage=e=>forwardInputMidi(e.data);if(ins.value)localStorage.setItem('cifras-midi-input-id',ins.value)}function bindOutput(){midiOutput=outs.value?midiAccess.outputs.get(outs.value):null;if(outs.value)localStorage.setItem('cifras-midi-output-id',outs.value);$('ntvi-midi-state').textContent=midiOutput?'Saída ativa: '+(midiOutput.name||'MIDI')+' • teclado enviado para este dispositivo':midiAccess.inputs.size+' entrada(s) • selecione a saída MIDI'}ins.onchange=bindInput;outs.onchange=bindOutput;midiAccess.onstatechange=refresh;refresh()}catch(e){$('ntvi-midi-state').textContent=e.message}}
- function openController(full=false){panel.classList.add('open');document.body.classList.add('ntvi-open');panel.classList.toggle('controller-full',!!full);$('ntvi-fullscreen').textContent=full?'SAIR DA TELA CHEIA':'TELA CHEIA';}
- window.NTopenController=()=>openController(true);
- open.addEventListener('click',()=>openController(false));
- $('ntvi-network-toggle').addEventListener('click',()=>$('ntvi-network').classList.toggle('open'));
- $('ntvi-offer').addEventListener('click',makeOffer);$('ntvi-disconnect').addEventListener('click',disconnectSession);$('ntvi-save-signal').addEventListener('click',saveSignalSetting);
+ const controllerHead=panel.querySelector('.ntvi-head');
+ function positionControllerMenus(){
+  const top=controllerHead.offsetTop+controllerHead.offsetHeight+5;
+  panel.style.setProperty('--ntvi-menu-top',top+'px');
+ }
+ if(window.ResizeObserver)new ResizeObserver(positionControllerMenus).observe(controllerHead);
+ function showMidiPanel(visible){
+  $('ntvi-midi-panel').classList.toggle('open',visible);
+  $('ntvi-midi-toggle').setAttribute('aria-expanded',String(visible));
+  if(visible){
+   positionControllerMenus();
+   $('ntvi-network').classList.remove('open');
+   midi.restore();
+  }
+ }
+ function showNetworkPanel(visible){
+  $('ntvi-network').classList.toggle('open',visible);
+  if(visible){positionControllerMenus();showMidiPanel(false);}
+ }
+ function openController(full=false){
+  panel.classList.add('open');
+  document.body.classList.add('ntvi-open');
+  panel.classList.toggle('controller-full',!!full);
+  positionControllerMenus();
+  $('ntvi-fullscreen').textContent=full?'SAIR DA TELA CHEIA':'TELA CHEIA';
+  midi.restore();
+ }
+ window.NTopenController=()=>openController();
+ open.addEventListener('click',()=>openController());
+ $('ntvi-midi-toggle').addEventListener('click',()=>showMidiPanel(!$('ntvi-midi-panel').classList.contains('open')));
+ $('ntvi-network-toggle').addEventListener('click',()=>showNetworkPanel(!$('ntvi-network').classList.contains('open')));
+ $('ntvi-offer').addEventListener('click',()=>{midi.selectNetwork();makeOffer()});$('ntvi-disconnect').addEventListener('click',disconnectSession);$('ntvi-save-signal').addEventListener('click',saveSignalSetting);
  $('ntvi-copy').addEventListener('click',()=>{const t=$('ntvi-sdp');t.select();if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t.value).then(()=>netState('Código completo copiado')).catch(()=>netState('Selecione e copie o código manualmente'));else netState('Selecione e copie o código manualmente')});
  $('ntvi-scan').addEventListener('click',startQrScan);$('ntvi-stop-scan').addEventListener('click',stopQrScan);
  $('ntvi-manual-toggle').addEventListener('click',()=>{const box=$('ntvi-network');const on=box.classList.toggle('manual-mode');$('ntvi-manual-toggle').textContent=on?'OCULTAR CAMPO MANUAL':'MOSTRAR CAMPO MANUAL'});
- $('ntvi-midi-input').addEventListener('click',enableMidi);
  $('ntvi-audio-enable').addEventListener('click',()=>{if(ensureAudio())status('Áudio ativado neste aparelho. Agora ele pode receber notas MIDI do tablet.');});
  $('ntvi-fullscreen').addEventListener('click',()=>openController(!panel.classList.contains('controller-full')));
  $('ntvi-audio-reset').addEventListener('click',()=>{releaseAll();if(audio){const old=audio;audio=null;master=null;reverbWet=null;chorusWet=null;delayWet=null;old.close().catch(()=>{});}status('Saída de áudio atualizada. Confira no Android se o fone está selecionado como saída de mídia e toque numa tecla para reiniciar o áudio.');});
- $('ntvi-close').addEventListener('click',()=>{releaseAll();stopQrScan();panel.classList.remove('open','controller-full');document.body.classList.remove('ntvi-open')});
+ $('ntvi-close').addEventListener('click',()=>{releaseAll();stopQrScan();showMidiPanel(false);showNetworkPanel(false);panel.classList.remove('open','controller-full');document.body.classList.remove('ntvi-open')});
  $('ntvi-oct-down').addEventListener('click',()=>{base=Math.max(24,base-12);render()});
  $('ntvi-oct-up').addEventListener('click',()=>{base=Math.min(84,base+12);render()});
  $('ntvi-preset').addEventListener('change',e=>{preset=e.target.value;status('Timbre selecionado: '+e.target.options[e.target.selectedIndex].text)});
@@ -358,6 +489,7 @@ js = r"""
  $('ntvi-chorus').addEventListener('input',e=>{if(chorusWet)chorusWet.gain.setTargetAtTime(Number(e.target.value)/100*0.45,audio.currentTime,0.02)});
  $('ntvi-delay').addEventListener('input',e=>{if(delayWet)delayWet.gain.setTargetAtTime(Number(e.target.value)/100*0.4,audio.currentTime,0.02)});
  window.addEventListener('blur',releaseAll);
+ window.addEventListener('pagehide',releaseAll);
  if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)navigator.mediaDevices.addEventListener('devicechange',()=>{if(audio&&audio.state==='running')audio.suspend().then(()=>audio.resume()).catch(()=>{});});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAll();else if(savedSession()){if(!signalSocket||signalSocket.readyState!==WebSocket.OPEN)resumeSavedSession();else if(sessionRole==='offer'&&peer&&peer.connectionState!=='connected')createReconnectOffer();else if(sessionRole==='answer'&&peer&&peer.connectionState!=='connected')signalSocket.send(JSON.stringify({type:'reconnect-request',code:sessionCode}))}});
  initSignalSetting();render();updateHarmony();setTimeout(resumeSavedSession,500);
@@ -365,6 +497,7 @@ js = r"""
 </script>
 """
 qr_library = Path("app/qrcode.js").read_text(encoding="utf-8")
-html = html.replace("</body>", "<script>\n" + qr_library + "\n</script>\n" + js + "\n</body>", 1)
+midi_destination = Path("app/midi-saida.js").read_text(encoding="utf-8")
+html = html.replace("</body>", "<script>\n" + qr_library + "\n</script>\n<script>\n" + midi_destination + "\n</script>\n" + js + "\n</body>", 1)
 target.write_text(html, encoding="utf-8")
 print("Instrumento virtual integrado ao HTML gerado.")

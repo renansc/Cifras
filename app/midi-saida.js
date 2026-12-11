@@ -1,0 +1,348 @@
+/* NT_CIFRAS_MIDI_DESTINATION_V1 */
+function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networkReady, showNetwork, playTest}) {
+ const $=id=>document.getElementById('ntvi-midi-'+id);
+ const storageKey='cifras-midi-destination-v1';
+ const physical=new Set(['app','usb','bluetooth']);
+ let saved={};
+ try{saved=JSON.parse(localStorage.getItem(storageKey)||'{}')||{}}catch(_){}
+ const oldOutput=localStorage.getItem('cifras-midi-output-id')||'';
+ const prefs={
+  destination:saved.destination||(oldOutput?'app':localStorage.getItem('cifras-midi-session-v1')?'lan':'internal'),
+  channel:Number.isInteger(saved.channel)&&saved.channel>=0&&saved.channel<16?saved.channel:0,
+  monitor:saved.monitor!==false,
+  input:saved.input??localStorage.getItem('cifras-midi-input-id')??'',
+  output:saved.output??oldOutput,
+  velocity:Number.isInteger(saved.velocity)&&saved.velocity>=1&&saved.velocity<=127?saved.velocity:100
+ };
+ const routes=['internal','app','usb','bluetooth','lan'];
+ if(!routes.includes(prefs.destination))prefs.destination='internal';
+ let access=null,request=null,output=null,opening=null,openVersion=0,input=null,permission='não solicitada',lastError='',testTimer=null;
+ const log=[];
+ const destinations=new Map();
+ const diagnostics=$('diagnostics');
+ const hex=bytes=>bytes.map(b=>b.toString(16).padStart(2,'0').toUpperCase()).join(' ');
+ const portName=port=>[port.name||'Dispositivo MIDI',port.manufacturer,port.id].filter(Boolean).join(' · ');
+ const portInfo=port=>portName(port)+' · '+port.state+' / '+port.connection;
+ const hasWebMidi=()=>typeof navigator.requestMIDIAccess==='function';
+ const wantsPort=()=>physical.has(prefs.destination);
+ const monitor=()=>prefs.destination==='internal'||prefs.monitor;
+ const channel=()=>prefs.channel;
+ const velocity=()=>prefs.velocity;
+ function persist(){
+  try{localStorage.setItem(storageKey,JSON.stringify(prefs))}
+  catch(error){record('Preferência não salva: '+error.message)}
+ }
+ function record(message){
+  log.push(new Date().toISOString()+' '+message);
+  if(log.length>180)log.shift();
+  if(diagnostics.open)$('log').value=log.join('\n');
+ }
+ function fail(message,error){
+  lastError=message+(error?': '+error.name+' — '+error.message:'');
+  record('Erro · '+lastError);
+  refreshStatus();
+ }
+ function description(){
+  if(prefs.destination==='internal')return 'Sintetizador interno selecionado.';
+  if(prefs.destination==='lan')return networkReady()?'Canal MIDI da rede local aberto.':'Rede local: conecte os aparelhos pelo menu Wi-Fi.';
+  if(!hasWebMidi())return 'Web MIDI indisponível neste navegador ou contexto. Abra o site em HTTPS.';
+  if(request)return 'Aguardando permissão MIDI.';
+  if(!access)return lastError||'Autorize o MIDI para listar as saídas.';
+  if(output)return 'Porta aberta: '+portName(output)+'. Confirme o som no sintetizador.';
+  if(opening)return 'Abrindo '+portName(opening)+'…';
+  if(prefs.output)return lastError||'A porta salva está indisponível. Escolha uma saída conectada.';
+  return [...access.outputs.values()].some(p=>p.state==='connected')
+   ?'Escolha a saída exposta ao navegador.'
+   :'Nenhuma saída MIDI exposta ao navegador. Abra o sintetizador e atualize os dispositivos.';
+ }
+ function summary(){
+  const platform=navigator.userAgentData?.platform||navigator.platform||'desconhecido';
+  return [
+   'Sistema: '+platform,
+   'Navegador: '+navigator.userAgent,
+   'Contexto seguro: '+(window.isSecureContext?'sim':'não'),
+   'Web MIDI: '+(hasWebMidi()?'disponível':'indisponível'),
+   'Permissão: '+permission,
+   'Entradas: '+(access?[...access.inputs.values()].map(portInfo).join('\n  ')||'nenhuma':'não consultadas'),
+   'Saídas: '+(access?[...access.outputs.values()].map(portInfo).join('\n  ')||'nenhuma':'não consultadas'),
+   'Destino: '+$('destination').selectedOptions[0].textContent,
+   'Dispositivo selecionado: '+(output?portInfo(output):prefs.output||'nenhum'),
+   'Canal: '+(prefs.channel+1),
+   'Comunicação: '+description(),
+   'Último erro: '+(lastError||'nenhum'),
+   'Envio à porta ou ao canal não confirma recebimento nem produção de áudio.'
+  ].join('\n');
+ }
+ function refreshStatus(){
+  $('state').textContent=description();
+  $('output-port').disabled=!access||!wantsPort();
+  $('input-port').disabled=!access;
+  $('open-network').hidden=prefs.destination!=='lan';
+  $('monitor').disabled=prefs.destination==='internal';
+  $('monitor').checked=monitor();
+  if(diagnostics.open)$('info').textContent=summary();
+ }
+ function populate(select,ports,selected,empty){
+  select.replaceChildren(new Option(empty,''));
+  for(const port of ports){
+   const option=new Option(portInfo(port),port.id);
+   option.disabled=port.state!=='connected';
+   select.add(option);
+  }
+  if(selected&&![...select.options].some(option=>option.value===selected)){
+   const unavailable=new Option(selected+' · indisponível',selected);
+   unavailable.disabled=true;
+   select.add(unavailable);
+  }
+  select.value=selected;
+ }
+ function bindInput(){
+  const selected=access?.inputs.get(prefs.input);
+  const next=selected?.state==='connected'?selected:null;
+  if(next===input)return;
+  if(input)input.onmidimessage=null;
+  stopPlaying();
+  input=next;
+  if(input)input.onmidimessage=event=>forwardInput(event.data);
+ }
+ async function bindOutput(){
+  const selected=wantsPort()?access?.outputs.get(prefs.output):null;
+  const next=selected?.state==='connected'?selected:null;
+  if(next&&(output===next||opening===next))return;
+  if(!next&&!output&&!opening)return;
+  // Stop against the old port before switching selection.
+  if(output)stopPlaying();
+  const version=++openVersion;
+  output=null;
+  opening=next;
+  refreshStatus();
+  if(!next)return;
+  try{
+   await next.open();
+   if(version!==openVersion||next.state!=='connected')return;
+   output=next;
+   lastError='';
+   record('Porta aberta · '+portInfo(next));
+  }catch(error){
+   if(version===openVersion)fail('Falha ao abrir '+portName(next),error);
+  }finally{
+   if(version===openVersion)opening=null;
+   refreshStatus();
+  }
+ }
+ function refreshPorts(){
+  if(access){
+   populate($('input-port'),access.inputs.values(),prefs.input,'Sem entrada MIDI');
+   populate($('output-port'),access.outputs.values(),prefs.output,'Selecione uma saída MIDI');
+   bindInput();
+   void bindOutput();
+  }
+  refreshStatus();
+ }
+ async function requestAccess(){
+  if(!hasWebMidi()){
+   permission='API indisponível';
+   fail('Web MIDI indisponível. Verifique HTTPS e o suporte do navegador');
+   return;
+  }
+  if(access){refreshPorts();return}
+  if(request)return request;
+  permission='aguardando resposta';
+  request=(async()=>{
+   try{
+    access=await navigator.requestMIDIAccess({sysex:false});
+    permission='concedida';
+    lastError='';
+    access.onstatechange=event=>{
+     const port=event.port;
+     if(port)record('Dispositivo MIDI · '+port.type+' · '+portInfo(port));
+     refreshPorts();
+    };
+    record('Permissão concedida · '+access.inputs.size+' entrada(s), '+access.outputs.size+' saída(s)');
+   }catch(error){
+    permission=['NotAllowedError','SecurityError'].includes(error.name)?'negada ou bloqueada':'indisponível';
+    fail('Falha ao solicitar acesso MIDI',error);
+   }
+  })();
+  refreshStatus();
+  await request;
+  request=null;
+  refreshPorts();
+ }
+ function route(){
+  if(prefs.destination==='lan')return 'lan';
+  if(wantsPort())return output;
+  return null;
+ }
+ function transmit(target,bytes){
+  try{
+   if(target==='lan'){
+    if(!sendNetwork(bytes))throw new Error('canal de rede local fechado');
+   }else{
+    if(target.state!=='connected')throw new Error('porta desconectada');
+    target.send(bytes);
+   }
+   record('Enviado '+(target==='lan'?'à rede local':'à porta '+portName(target))+' · '+hex(bytes));
+   return true;
+  }catch(error){
+   fail('Falha no envio '+hex(bytes),error);
+   return false;
+  }
+ }
+ function sendTo(target,bytes){
+  if(!target||!transmit(target,bytes))return false;
+  const status=bytes[0]&0xf0;
+  const key=bytes[0]&15;
+  const state=destinations.get(target)||new Map();
+  const held=state.get(key)||{notes:new Set(),sustain:false};
+  if(status===0x90&&bytes[2]>0)held.notes.add(bytes[1]);
+  if(status===0x80||(status===0x90&&bytes[2]===0))held.notes.delete(bytes[1]);
+  if(status===0xb0&&bytes[1]===64)held.sustain=bytes[2]>=64;
+  if(status===0xb0&&[120,123].includes(bytes[1]))held.notes.clear();
+  if(held.notes.size||held.sustain)state.set(key,held);
+  else state.delete(key);
+  if(state.size)destinations.set(target,state);
+  else destinations.delete(target);
+  return true;
+ }
+ function send(status,...data){
+  const target=route();
+  if(!target&&wantsPort()&&!lastError)fail('Nenhuma porta MIDI aberta para envio');
+  return sendTo(target,[status|channel(),...data]);
+ }
+ function stop(panic=false){
+  if(testTimer){clearTimeout(testTimer);testTimer=null}
+  const current=route();
+  if(panic&&current&&(!destinations.has(current)||!destinations.get(current).has(channel()))){
+   const state=destinations.get(current)||new Map();
+   state.set(channel(),{notes:new Set(),sustain:false});
+   destinations.set(current,state);
+  }
+  for(const [target,channels] of destinations){
+   for(const [number,held] of channels){
+    if(target==='lan'?!networkReady():target.state!=='connected'){
+     record('Encerramento não entregue: '+(target==='lan'?'rede local fechada':portName(target)+' desconectada'));
+     continue;
+    }
+    for(const note of held.notes)transmit(target,[0x80|number,note,0]);
+    for(const control of [64,123,120])transmit(target,[0xb0|number,control,0]);
+   }
+  }
+  destinations.clear();
+  $('sustain').setAttribute('aria-pressed','false');
+ }
+ function changeDestination(value){
+  if(!routes.includes(value))return;
+  if(value!==prefs.destination){
+   stopPlaying();
+   prefs.destination=value;
+   $('destination').value=value;
+   persist();
+   record('Destino alterado · '+$('destination').selectedOptions[0].textContent);
+  }
+  refreshPorts();
+  if(wantsPort())void requestAccess();
+ }
+ function test(notes){
+  stopPlaying();
+  const target=route();
+  if(prefs.destination!=='internal'&&(!target||(target==='lan'&&!networkReady()))){
+   fail('Selecione uma saída ou conecte a rede local antes do teste');
+   return;
+  }
+  for(const note of notes)send(0x90,note,100);
+  playTest(notes,true);
+  testTimer=setTimeout(()=>{
+   for(const note of notes)send(0x80,note,0);
+   playTest(notes,false);
+   testTimer=null;
+  },500);
+ }
+ function controller(id,number){
+  $(id).addEventListener('input',event=>send(0xb0,number,Number(event.target.value)));
+ }
+ function pitch(offset){
+  const value=8192+offset;
+  send(0xe0,value&127,value>>7);
+ }
+ for(let i=1;i<=16;i++)$('channel').add(new Option(i,i-1));
+ $('channel').value=channel();
+ $('destination').value=prefs.destination;
+ $('velocity').value=velocity();
+ populate($('input-port'),[],prefs.input,'Sem entrada MIDI');
+ populate($('output-port'),[],prefs.output,'Selecione uma saída MIDI');
+ $('destination').onchange=event=>changeDestination(event.target.value);
+ $('channel').onchange=event=>{
+  stopPlaying();
+  prefs.channel=Number(event.target.value);
+  persist();
+  record('Canal alterado · '+(channel()+1));
+  refreshStatus();
+ };
+ $('monitor').onchange=event=>{
+  stopPlaying();
+  prefs.monitor=event.target.checked;
+  persist();
+ };
+ $('velocity').onchange=event=>{
+  prefs.velocity=Math.max(1,Math.min(127,Math.trunc(event.target.valueAsNumber||100)));
+  event.target.value=velocity();
+  persist();
+ };
+ $('input-port').onchange=event=>{prefs.input=event.target.value;persist();bindInput()};
+ $('output-port').onchange=event=>{prefs.output=event.target.value;persist();lastError='';void bindOutput()};
+ $('refresh').onclick=requestAccess;
+ $('open-network').onclick=showNetwork;
+ $('sustain').onclick=()=>{
+  const on=$('sustain').getAttribute('aria-pressed')!=='true';
+  if(send(0xb0,64,on?127:0))$('sustain').setAttribute('aria-pressed',String(on));
+ };
+ controller('modulation',1);
+ controller('volume',7);
+ controller('expression',11);
+ $('bend').oninput=event=>pitch(Number(event.target.value));
+ $('center').onclick=()=>{ $('bend').value=0;pitch(0) };
+ $('program-send').onclick=()=>{
+  const field=$('program'),program=Math.max(1,Math.min(128,Math.trunc(field.valueAsNumber||1)));
+  field.value=program;
+  send(0xc0,program-1);
+ };
+ $('test').onclick=()=>test([60]);
+ $('chord').onclick=()=>test([60,64,67]);
+ $('panic').onclick=()=>stopPlaying(true);
+ $('log-clear').onclick=()=>{log.length=0;$('log').value='';$('log-status').textContent='Log limpo.'};
+ $('log-copy').onclick=async()=>{
+  const value=summary()+'\n\n'+log.join('\n');
+  try{
+   await navigator.clipboard.writeText(value);
+   $('log-status').textContent='Diagnóstico e log copiados.';
+  }catch(_){
+   $('log').value=value;
+   $('log').focus();
+   $('log').select();
+   $('log-status').textContent='Diagnóstico selecionado. Use a opção Copiar do navegador.';
+  }
+ };
+ diagnostics.ontoggle=()=>{
+  if(!diagnostics.open)return;
+  $('log').value=log.join('\n');
+  refreshStatus();
+  if(!access&&!request&&hasWebMidi()&&navigator.permissions){
+   navigator.permissions.query({name:'midi',sysex:false}).then(state=>{
+    if(!access&&!request){
+     permission={granted:'concedida; portas ainda não consultadas',denied:'negada',prompt:'aguardando solicitação'}[state.state]||permission;
+     refreshStatus();
+    }
+   }).catch(()=>{});
+  }
+ };
+ refreshStatus();
+ return {
+  send, stop, monitor, velocity,
+  restore:()=>{if(wantsPort())void requestAccess()},
+  selectNetwork:()=>changeDestination('lan'),
+  networkChanged:refreshStatus,
+  forwardNetwork:bytes=>{if(networkReady())sendTo('lan',bytes)},
+  forwardOutput:bytes=>{if(output)sendTo(output,bytes)}
+ };
+}

@@ -1,0 +1,33 @@
+<nav class="nav nt-menu-2d" id="nt-menu-2d" aria-label="Menu 2D">
+  <details name="nt-menu-2d">
+    <summary>Modo</summary>
+    <div class="nt-2d-options">
+      <button type="button" data-nt-mode="normal" onclick="ntSetMode('normal')">2D</button>
+      <button type="button" data-nt-mode="3d" onclick="ntSetMode('3d')">3D</button>
+    </div>
+  </details>
+  <button type="button" onclick="ntOpenController()">Instrumento MIDI</button>
+  <details name="nt-menu-2d">
+    <summary>Novos</summary>
+    <div class="nt-2d-options">
+      <button type="button" onclick="newsong()">Nova cifra</button>
+      <button type="button" onclick="newrep()">Novo repertório</button>
+    </div>
+  </details>
+  <details name="nt-menu-2d">
+    <summary>Gerir</summary>
+    <div class="nt-2d-options">
+      <button type="button" onclick="reps()">Repertórios</button>
+      <button type="button" onclick="library()">Todas as cifras</button>
+    </div>
+  </details>
+  <details name="nt-menu-2d">
+    <summary>Manutenção</summary>
+    <div class="nt-2d-options">
+      <button type="button" onclick="atualizarDrive()">Atualizar</button>
+      <button type="button" onclick="backup()">Backup</button>
+      <button type="button" onclick="restore()">Restaurar</button>
+      <button type="button" onclick="importtxt()">Importar TXT</button>
+    </div>
+  </details>
+</nav>

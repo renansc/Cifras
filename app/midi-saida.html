@@ -1,0 +1,46 @@
+<section class="ntvi-network" id="ntvi-midi-panel" aria-label="Saída MIDI">
+ <div class="ntvi-network-row">
+  <label>DESTINO
+   <select id="ntvi-midi-destination">
+    <option value="internal">Sintetizador interno</option>
+    <option value="app">Aplicativo MIDI externo</option>
+    <option value="usb">MIDI USB</option>
+    <option value="bluetooth">MIDI Bluetooth</option>
+    <option value="lan">MIDI via rede local</option>
+   </select>
+  </label>
+  <label>CANAL <select id="ntvi-midi-channel"></select></label>
+  <label><input type="checkbox" id="ntvi-midi-monitor"> Ouvir também o sintetizador interno</label>
+ </div>
+ <div class="ntvi-network-row">
+  <label>SAÍDA <select id="ntvi-midi-output-port"></select></label>
+  <label>ENTRADA PARA REDE <select id="ntvi-midi-input-port"></select></label>
+  <button type="button" id="ntvi-midi-refresh">ATUALIZAR DISPOSITIVOS</button>
+  <button type="button" id="ntvi-midi-open-network">ABRIR CONEXÃO WI-FI</button>
+ </div>
+ <small id="ntvi-midi-state" role="status"></small>
+ <div class="ntvi-network-row" id="ntvi-midi-performance">
+  <label>VELOCITY <input type="number" id="ntvi-midi-velocity" min="1" max="127" value="100"></label>
+  <button type="button" id="ntvi-midi-sustain" aria-pressed="false">SUSTAIN</button>
+  <label>MODULAÇÃO <input type="range" id="ntvi-midi-modulation" min="0" max="127" value="0"></label>
+  <label>VOLUME MIDI <input type="range" id="ntvi-midi-volume" min="0" max="127" value="100"></label>
+  <label>EXPRESSION <input type="range" id="ntvi-midi-expression" min="0" max="127" value="127"></label>
+  <label>PITCH BEND <input type="range" id="ntvi-midi-bend" min="-8192" max="8191" value="0"></label>
+  <button type="button" id="ntvi-midi-center">CENTRALIZAR PITCH</button>
+  <label>PROGRAMA <input type="number" id="ntvi-midi-program" min="1" max="128" value="1"></label>
+  <button type="button" id="ntvi-midi-program-send">ENVIAR PROGRAMA</button>
+ </div>
+ <details id="ntvi-midi-diagnostics">
+  <summary>Diagnóstico MIDI</summary>
+  <pre id="ntvi-midi-info"></pre>
+  <div class="ntvi-network-row">
+   <button type="button" id="ntvi-midi-test">ENVIAR C4</button>
+   <button type="button" id="ntvi-midi-chord">TESTAR ACORDE</button>
+   <button type="button" id="ntvi-midi-panic">PARAR TODAS AS NOTAS (PANIC)</button>
+   <button type="button" id="ntvi-midi-log-clear">LIMPAR LOG</button>
+   <button type="button" id="ntvi-midi-log-copy">COPIAR LOG</button>
+  </div>
+  <textarea id="ntvi-midi-log" aria-label="Log MIDI" spellcheck="false" readonly></textarea>
+  <small id="ntvi-midi-log-status" role="status"></small>
+ </details>
+</section>
