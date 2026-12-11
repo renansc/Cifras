@@ -5606,6 +5606,39 @@
         "pending": false,
         "observation": "Tom transposto para Mi bemol maior (Eb).",
         "youtubeUrl": "https://www.youtube.com/watch?v=QiEvdfNoQK0"
+      },
+      {
+        "id": "charme_20261211_01",
+        "title": "Ela não vai mais voltar",
+        "artist": "Billy e Chitão",
+        "key": "D",
+        "html": "",
+        "text": "",
+        "pending": true,
+        "observation": "1x a música",
+        "youtubeUrl": "https://www.youtube.com/watch?v=dby4nnbil90"
+      },
+      {
+        "id": "charme_20261211_02",
+        "title": "Your Man",
+        "artist": "Josh Turner",
+        "key": "B",
+        "html": "",
+        "text": "",
+        "pending": true,
+        "observation": "1x a música",
+        "youtubeUrl": "https://www.youtube.com/watch?v=nADTbWQof7Y"
+      },
+      {
+        "id": "charme_20261211_03",
+        "title": "Choosin' Texas",
+        "artist": "Ella Langley",
+        "key": "D#m",
+        "html": "",
+        "text": "",
+        "pending": true,
+        "observation": "Música inteira",
+        "youtubeUrl": "https://www.youtube.com/watch?v=hLOheGDwD_0"
       }
     ],
     "reps": [
@@ -6150,7 +6183,10 @@
           "m0250",
           "m0251",
           "m0252",
-          "m0253"
+          "m0253",
+          "charme_20261211_01",
+          "charme_20261211_02",
+          "charme_20261211_03"
         ]
       },
       {
