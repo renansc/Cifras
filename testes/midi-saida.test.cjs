@@ -424,7 +424,133 @@ async function run(browser){
  assert.equal(fromMidi.releases,4);
  assert.deepEqual(bass.errors,[]);
  await bass.context.close();
- console.log('MIDI: entrada, BLE e LAN simulados. Contrabaixo: 20 casas, notas repetidas, toque, teclado e saída MIDI verificados.');
+ await checkInstruments(browser);
+ await checkAudioRouting(browser);
+ console.log('MIDI, braços, inversão de cordas, bateria e rotas de áudio verificados.');
+}
+
+async function checkInstruments(browser){
+ const instruments=await scenario(browser);
+ const page=instruments.page;
+ const preset=page.locator('#ntvi-preset');
+ await preset.selectOption('guitar');
+ const guitar=page.getByRole('group',{name:'Braço da guitarra, seis cordas e 22 casas'});
+ const strings=board=>board.locator('[data-fret="0"]').evaluateAll(frets=>frets.map(fret=>Number(fret.dataset.note)));
+ const invert=page.getByRole('button',{name:'Inverter cordas'});
+ assert.equal(await guitar.getByRole('button').count(),138);
+ assert.deepEqual(await strings(guitar),[64,59,55,50,45,40]);
+ const lowE=guitar.locator('[data-string="6"][data-fret="0"]');
+ await lowE.tap();
+ assert.ok(Math.abs(await page.evaluate(()=>bassCalls.frequencies.at(-1))-82.4069)<0.01);
+ await invert.click();
+ assert.equal(await invert.getAttribute('aria-pressed'),'true');
+ assert.deepEqual(await strings(guitar),[40,45,50,55,59,64]);
+ assert.equal(await lowE.getAttribute('data-note'),'40');
+ await lowE.focus();
+ await page.keyboard.press('ArrowDown');
+ assert.equal(await page.evaluate(()=>document.activeElement.dataset.note),'45');
+ await preset.selectOption('bass');
+ const bassBoard=page.getByRole('group',{name:'Braço do contrabaixo, cinco cordas e 20 casas'});
+ assert.deepEqual(await strings(bassBoard),[23,28,33,38,43]);
+ await page.reload();
+ await page.getByRole('button',{name:'Instrumento MIDI',exact:true}).click();
+ await preset.selectOption('guitar');
+ assert.deepEqual(await strings(guitar),[40,45,50,55,59,64]);
+ await page.locator('#ntvi-midi-toggle').click();
+ await page.locator(midiId('destination')).selectOption('app');
+ await page.locator(midiId('output-port')).selectOption('virtual');
+ await waitText(page,midiId('state'),'Porta aberta');
+ await page.locator(midiId('channel')).selectOption({value:'4'});
+ await page.locator(midiId('monitor')).check();
+ await page.locator('#ntvi-midi-toggle').click();
+ await lowE.tap();
+ assert.deepEqual((await messages(page)).slice(-2),[['virtual',0x94,40,100],['virtual',0x84,40,0]]);
+ await preset.selectOption('drums');
+ assert.equal(await invert.isVisible(),false);
+ const kit=page.getByRole('group',{name:'Peças da bateria'});
+ assert.equal(await kit.getByRole('button').count(),10);
+ assert.ok(await kit.evaluate(board=>board.scrollWidth<=board.parentElement.clientWidth));
+ await page.locator('#ntvi-midi-toggle').click();
+ assert.equal(await page.locator(midiId('channel')).inputValue(),'9');
+ assert.equal(await page.locator(midiId('channel')).isDisabled(),true);
+ await page.locator('#ntvi-midi-toggle').click();
+ await page.evaluate(()=>{
+  window.noiseStarts=0;
+  const create=AudioContext.prototype.createBufferSource;
+  AudioContext.prototype.createBufferSource=function(){
+   const source=create.call(this);
+   const start=source.start.bind(source);
+   source.start=(...args)=>{window.noiseStarts++;return start(...args)};
+   return source;
+  };
+ });
+ const beforeKick=await page.evaluate(()=>audioCalls.starts);
+ await kit.getByRole('button',{name:/Bumbo/}).tap();
+ assert.deepEqual((await messages(page)).slice(-2),[['virtual',0x99,36,100],['virtual',0x89,36,0]]);
+ assert.equal(await page.evaluate(()=>audioCalls.starts),beforeKick+1);
+ await kit.getByRole('button',{name:/Chimbal aberto/}).tap();
+ await kit.getByRole('button',{name:/Chimbal fechado/}).tap();
+ assert.equal(await page.evaluate(()=>noiseStarts),3);
+ assert.match(await page.locator('#ntvi-note').textContent(),/Chimbal fechado/);
+ await preset.selectOption('guitar');
+ assert.equal(await page.locator(midiId('channel')).inputValue(),'4');
+ assert.equal(await page.locator(midiId('channel')).isDisabled(),false);
+ assert.deepEqual(instruments.errors,[]);
+ await instruments.context.close();
+}
+
+async function checkAudioRouting(browser){
+ const routing=await scenario(browser);
+ const audioPage=routing.page;
+ await audioPage.evaluate(()=>{
+  window.routes=[];
+  window.mediaPlayers=[];
+  const connect=AudioNode.prototype.connect;
+  const disconnect=AudioNode.prototype.disconnect;
+  AudioNode.prototype.connect=function(destination,...args){
+   if(destination instanceof AudioDestinationNode)routes.push('connect-direct');
+   if(destination instanceof MediaStreamAudioDestinationNode)routes.push('connect-media');
+   return connect.call(this,destination,...args);
+  };
+  AudioNode.prototype.disconnect=function(...args){
+   if(args[0] instanceof AudioDestinationNode)routes.push('disconnect-direct');
+   if(args[0] instanceof MediaStreamAudioDestinationNode)routes.push('disconnect-media');
+   return disconnect.apply(this,args);
+  };
+  const play=HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play=function(){
+   if(this.srcObject instanceof MediaStream)mediaPlayers.push(this);
+   return play.call(this);
+  };
+ });
+ const route=audioPage.locator('#ntvi-audio-route');
+ const testSound=audioPage.locator('#ntvi-audio-test');
+ const audioStatus='#ntvi-audio-status';
+ await audioPage.locator('#ntvi-audio-toggle').click();
+ await testSound.click();
+ await waitText(audioPage,audioStatus,'Teste de som · Áudio direto');
+ assert.deepEqual(await audioPage.evaluate(()=>routes),['connect-direct']);
+ await route.selectOption('media');
+ await testSound.click();
+ await waitText(audioPage,audioStatus,'Teste de som · Saída de mídia');
+ await audioPage.waitForFunction(()=>mediaPlayers[0]&&!mediaPlayers[0].paused&&mediaPlayers[0].srcObject.active);
+ assert.deepEqual(await audioPage.evaluate(()=>routes.slice(-2)),['disconnect-direct','connect-media']);
+ await audioPage.locator('#ntvi-audio-reset').click();
+ await audioPage.waitForFunction(()=>mediaPlayers.length===2&&mediaPlayers[0].srcObject===null&&mediaPlayers[1].srcObject.active);
+ await audioPage.locator('#ntvi-midi-toggle').click();
+ assert.equal(await testSound.isVisible(),false);
+ await audioPage.locator('#ntvi-audio-toggle').click();
+ await route.selectOption('direct');
+ assert.deepEqual(await audioPage.evaluate(()=>routes.slice(-2)),['disconnect-media','connect-direct']);
+ await audioPage.evaluate(()=>{
+  HTMLMediaElement.prototype.play=()=>Promise.reject(new DOMException('Bloqueado','NotAllowedError'));
+ });
+ await route.selectOption('media');
+ await waitText(audioPage,audioStatus,'Áudio direto retomado.');
+ assert.equal(await route.inputValue(),'direct');
+ assert.equal(await audioPage.evaluate(()=>localStorage.getItem('cifras-saida-de-audio')),'direct');
+ assert.deepEqual(routing.errors,[]);
+ await routing.context.close();
 }
 
 (async()=>{

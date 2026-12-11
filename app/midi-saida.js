@@ -1,5 +1,5 @@
 /* NT_CIFRAS_MIDI_DESTINATION_V1 */
-function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networkReady, showNetwork, playTest}) {
+function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networkReady, showNetwork, playTest, isPercussion}) {
  const $=id=>document.getElementById('ntvi-midi-'+id);
  const storageKey='cifras-midi-destination-v1';
  const physical=new Set(['app','usb','bluetooth']);
@@ -30,7 +30,7 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
  const wantsPort=()=>physical.has(prefs.destination);
  const hasWebBluetooth=()=>typeof navigator.bluetooth?.requestDevice==='function';
  const monitor=()=>prefs.destination==='internal'||prefs.monitor;
- const channel=()=>prefs.channel;
+ const channel=()=>isPercussion()?9:prefs.channel;
  const velocity=()=>prefs.velocity;
  function persist(){
   try{localStorage.setItem(storageKey,JSON.stringify(prefs))}
@@ -80,7 +80,7 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
    'Dispositivo selecionado: '+(prefs.destination==='ble'?(bleOutput?portName(bleOutput):'nenhum'):(output?portInfo(output):prefs.output||'nenhum')),
    'Entrada selecionada: '+(input?portInfo(input):prefs.input||'nenhuma'),
    'Destino da entrada: '+$('input-route').selectedOptions[0].textContent,
-   'Canal: '+(prefs.channel+1),
+   'Canal: '+(channel()+1)+(isPercussion()?' (bateria)':''),
    'Comunicação: '+description(),
    'Último erro: '+(lastError||'nenhum'),
    'Envio à porta ou ao canal não confirma recebimento nem produção de áudio.'
@@ -88,6 +88,11 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
  }
  function refreshStatus(){
   $('state').textContent=description();
+  const drums=isPercussion();
+  $('channel').value=channel();
+  $('channel').disabled=drums;
+  $('test').textContent=drums?'ENVIAR BUMBO':'ENVIAR C4';
+  $('chord').textContent=drums?'TESTAR KIT':'TESTAR ACORDE';
   $('output-port').disabled=!access||!wantsPort();
   $('input-port').disabled=!access;
   $('open-network').hidden=prefs.destination!=='lan';
@@ -348,8 +353,9 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
  populate($('output-port'),[],prefs.output,'Selecione uma saída MIDI');
  $('destination').onchange=event=>changeDestination(event.target.value);
  $('channel').onchange=event=>{
+  const selectedChannel=Number(event.target.value);
   stopPlaying();
-  prefs.channel=Number(event.target.value);
+  prefs.channel=selectedChannel;
   persist();
   record('Canal alterado · '+(channel()+1));
   refreshStatus();
@@ -389,8 +395,8 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
   field.value=program;
   send(0xc0,program-1);
  };
- $('test').onclick=()=>test([60]);
- $('chord').onclick=()=>test([60,64,67]);
+ $('test').onclick=()=>test(isPercussion()?[36]:[60]);
+ $('chord').onclick=()=>test(isPercussion()?[36,38,42]:[60,64,67]);
  $('panic').onclick=()=>stopPlaying(true);
  $('log-clear').onclick=()=>{log.length=0;$('log').value='';$('log-status').textContent='Log limpo.'};
  $('log-copy').onclick=async()=>{
@@ -424,6 +430,7 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
   restore:()=>{if(wantsPort()||prefs.input)void requestAccess()},
   selectNetwork:()=>changeDestination('lan'),
   networkChanged:refreshStatus,
+  instrumentChanged:refreshStatus,
   forwardNetwork:bytes=>{if(networkReady())sendTo('lan',bytes)},
   forwardOutput:bytes=>{
    const target=prefs.destination==='ble'?bleOutput:output;

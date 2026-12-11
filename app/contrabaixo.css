@@ -1,4 +1,4 @@
-#nt-vi-panel #ntvi-bass-view[hidden],
+#nt-vi-panel #ntvi-instrument-view[hidden],
 #nt-vi-panel #ntvi-neck-scroll[hidden],
 #nt-vi-panel .ntvi-octave[hidden] {
  display: none;
@@ -104,4 +104,44 @@
   grid-template-rows: 18px repeat(var(--string-count), minmax(18px, 1fr));
   min-height: calc(18px + var(--string-count) * 18px);
  }
+}
+
+#nt-vi-panel #ntvi-neck-invert[aria-pressed="true"] {
+ background: #99c76c;
+ color: #152512;
+}
+#nt-vi-panel .ntvi-drum-pads {
+ display: grid;
+ grid-template-columns: repeat(5, minmax(0, 1fr));
+ grid-auto-rows: minmax(38px, 1fr);
+ gap: 5px;
+ min-height: min-content;
+}
+#nt-vi-panel .ntvi-drum-pad {
+ display: grid;
+ align-content: center;
+ justify-items: center;
+ min-width: 0;
+ padding: 4px 3px;
+ border-color: #759379;
+ background: #243c2d;
+ color: #f4fff4;
+ text-align: center;
+ touch-action: manipulation;
+}
+#nt-vi-panel .ntvi-drum-pad[data-kind="cymbal"] { background: #433721; border-color: #aa925f; }
+#nt-vi-panel .ntvi-drum-pad[data-kind="snare"] { background: #325752; border-color: #72a798; }
+#nt-vi-panel .ntvi-drum-pad[data-kind="kick"] { background: #3e3e57; border-color: #9089b0; }
+#nt-vi-panel .ntvi-drum-pad small { font-size: 8px; opacity: .8; }
+#nt-vi-panel .ntvi-drum-pad.active,
+#nt-vi-panel .ntvi-drum-pad:active {
+ background: #b8ff56;
+ color: #102013;
+}
+#nt-vi-panel .ntvi-drum-pad:focus-visible {
+ outline: 2px solid #d0f99b;
+ outline-offset: -2px;
+}
+@media (max-width: 600px) {
+ #nt-vi-panel .ntvi-drum-pads { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }

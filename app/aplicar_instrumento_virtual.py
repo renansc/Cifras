@@ -5,7 +5,7 @@ target = Path("saida/NanotechSoft-Cifras.html")
 html = target.read_text(encoding="utf-8")
 
 MARK = "NT_CIFRAS_VIRTUAL_INSTRUMENT_V1"
-if MARK in html and "NT_CIFRAS_BASS_FRETBOARD_V1" in html:
+if MARK in html and "NT_CIFRAS_GUITAR_DRUMS_V1" in html:
     print("Instrumento virtual já aplicado.")
     raise SystemExit(0)
 if MARK in html:
@@ -85,6 +85,8 @@ css = r"""
 #nt-vi-panel .ntvi-network textarea{display:none}
 #nt-vi-panel .ntvi-network.manual-mode textarea{display:block}
 #nt-vi-panel .ntvi-network small{color:#b9cdbb;font-size:10px}
+#ntvi-audio-panel{gap:10px;font-size:12px}
+#ntvi-audio-panel small{font-size:12px;line-height:1.4}
 #nt-vi-panel .ntvi-net-state{color:#c4ef9a;font-size:10px;font-weight:700}
 #nt-vi-panel .ntvi-codebox{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px;background:#14271a;border:1px solid #55715b;border-radius:8px}
 #nt-vi-panel .ntvi-codebox span{font-size:9px;color:#b9cdbb;font-weight:700}
@@ -115,7 +117,7 @@ html = html.replace("</head>", "<style>\n" + css + "\n" + fretboard_css + "\n</s
 panel = r"""
 <div id="nt-vi-panel" aria-label="Instrumento virtual">
  <section class="ntvi-shell">
-  <div class="ntvi-head"><span class="ntvi-title">♫ CONTROLADOR MIDI — CIFRAS</span><button type="button" id="ntvi-audio-enable">ATIVAR ÁUDIO</button><button type="button" id="ntvi-fullscreen">TELA CHEIA</button><button type="button" id="ntvi-audio-reset">ATUALIZAR SAÍDA</button><button type="button" id="ntvi-midi-toggle" aria-controls="ntvi-midi-panel" aria-expanded="false">MIDI</button><button type="button" id="ntvi-network-toggle">CONEXÃO WI-FI</button><button type="button" id="ntvi-close">FECHAR ✕</button></div>
+  <div class="ntvi-head"><span class="ntvi-title">♫ CONTROLADOR MIDI — CIFRAS</span><button type="button" id="ntvi-audio-enable">ATIVAR ÁUDIO</button><button type="button" id="ntvi-fullscreen">TELA CHEIA</button><button type="button" id="ntvi-audio-toggle" aria-controls="ntvi-audio-panel" aria-expanded="false">SAÍDA DE ÁUDIO</button><button type="button" id="ntvi-midi-toggle" aria-controls="ntvi-midi-panel" aria-expanded="false">MIDI</button><button type="button" id="ntvi-network-toggle">CONEXÃO WI-FI</button><button type="button" id="ntvi-close">FECHAR ✕</button></div>
   <div class="ntvi-controls">
    <label>TIMBRE
     <select id="ntvi-preset">
@@ -125,6 +127,8 @@ panel = r"""
      <option value="wurlitzer">Piano elétrico Wurlitzer</option>
      <option value="electric">Piano elétrico clássico</option>
      <option value="bass">Contrabaixo elétrico</option>
+     <option value="guitar">Guitarra elétrica</option>
+     <option value="drums">Bateria</option>
      <option value="organ">Órgão drawbar</option>
      <option value="strings">Cordas</option>
      <option value="pad">Synth Pad</option>
@@ -132,10 +136,11 @@ panel = r"""
      <option value="pluck">Pluck</option>
     </select>
    </label>
-   <button type="button" id="ntvi-bass-view" hidden>Mostrar teclas</button>
+   <button type="button" id="ntvi-instrument-view" hidden>Mostrar teclas</button>
    <div class="ntvi-neck-scroll" id="ntvi-neck-scroll" aria-label="Navegar pelo braço" hidden>
     <button type="button" id="ntvi-neck-back" aria-label="Casas anteriores">‹</button>
     <button type="button" id="ntvi-neck-next" aria-label="Próximas casas">›</button>
+    <button type="button" id="ntvi-neck-invert" aria-label="Inverter cordas" aria-pressed="false" title="Trocar a posição das cordas graves e agudas">Inverter</button>
    </div>
    <div class="ntvi-octave" id="ntvi-octave"><button type="button" id="ntvi-oct-down">− OITAVA</button><strong id="ntvi-oct-label">C3–B4</strong><button type="button" id="ntvi-oct-up">+ OITAVA</button></div>
    <label>VOLUME <input type="range" id="ntvi-volume" min="0" max="100" value="70"></label>
@@ -147,6 +152,16 @@ panel = r"""
    <label>DELAY <input type="range" id="ntvi-delay" min="0" max="100" value="8"></label>
   </div>
   <div class="ntvi-network" id="ntvi-network"><div class="ntvi-net-state" id="ntvi-net-state">Sem conexão • Wi-Fi local ponto a ponto</div><div class="ntvi-network-row"><label>ENDEREÇO DO SERVIÇO LOCAL <input id="ntvi-signal-url" type="url" value="wss://192.168.200.10:8766" style="min-width:210px;width:260px"></label><button type="button" id="ntvi-save-signal">SALVAR ENDEREÇO</button><button type="button" id="ntvi-offer">GERAR QR DE CONEXÃO</button><button type="button" id="ntvi-disconnect">DESCONECTAR</button></div><small>O endereço salvo fica neste aparelho. A conexão tenta se recuperar ao voltar à página; use DESCONECTAR em qualquer aparelho para encerrar nos dois.</small><div class="ntvi-codebox"><span> CÓDIGO DA SESSÃO </span><strong id="ntvi-session-code">------</strong><small>Leia o QR no pareamento inicial. Depois, a sessão salva pode ser retomada sem ler outro QR.</small></div><div class="ntvi-qr-area"><div id="ntvi-qr" aria-label="QR Code de pareamento"></div><video id="ntvi-qr-video" playsinline muted></video></div><div class="ntvi-network-row"><button type="button" id="ntvi-scan">LER QR CODE</button><button type="button" id="ntvi-stop-scan">PARAR CÂMERA</button><button type="button" id="ntvi-manual-toggle">MOSTRAR CAMPO MANUAL</button><button type="button" id="ntvi-copy">COPIAR CÓDIGO COMPLETO</button></div><textarea id="ntvi-sdp" spellcheck="false" placeholder="Alternativa: cole aqui o código completo recebido..."></textarea></div>
+  <section class="ntvi-network" id="ntvi-audio-panel" aria-label="Saída de áudio">
+   <div class="ntvi-network-row">
+    <label for="ntvi-audio-route">Rota do som</label>
+    <select id="ntvi-audio-route"><option value="direct">Áudio direto</option><option value="media">Saída de mídia</option></select>
+    <button type="button" id="ntvi-audio-test">TESTAR SOM</button>
+    <button type="button" id="ntvi-audio-reset">REINICIAR ÁUDIO</button>
+   </div>
+   <small>Se um vídeo toca no fone, mas o instrumento sai pelo alto-falante, escolha Saída de mídia e teste o som. O aparelho escolhe por onde o áudio sai.</small>
+   <div class="ntvi-net-state" id="ntvi-audio-status" role="status"></div>
+  </section>
   <!-- NT_CIFRAS_MIDI_PANEL -->
   <div class="ntvi-status" id="ntvi-status">Toque nas teclas para ouvir. Se usar fone Bluetooth, selecione-o como saída de mídia no Android.</div>
   <div class="ntvi-keyboard-wrap"><div class="ntvi-keyboard" id="ntvi-keyboard" role="group" aria-label="Teclado de duas oitavas"></div></div>
@@ -169,19 +184,35 @@ js = r"""
  const panel=$('nt-vi-panel'),open=$('ntp-instrument-open'),keyboard=$('ntvi-keyboard');
  if(!panel||!open||!keyboard)return;
  let audio=null,master=null,reverbWet=null,chorusWet=null,delayWet=null,base=48,active=new Map(),midiHeld=new Map(),preset='piano',pendingRelayAck=null;
- let bassWave=null;
- const octaveBases={keyboard:48,bass:24};
- const bassStrings=[
-  {name:'Sol',note:43,width:1.5},
-  {name:'Ré',note:38,width:2},
-  {name:'Lá',note:33,width:2.6},
-  {name:'Mi',note:28,width:3.2},
-  {name:'Si',note:23,width:3.8}
- ];
- const lastFret=20;
- const fretMarkers=new Set([3,5,7,9,12,15,17,19]);
+ let bassWave=null,additionalVoices=null;
+ let audioOutput=null,mediaDestination=null,mediaPlayer=null,mediaPlayback=null,probe=null;
+ const audioRouteKey='cifras-saida-de-audio';
+ const audioRoute=$('ntvi-audio-route');
+ try{if(localStorage.getItem(audioRouteKey)==='media')audioRoute.value='media';}catch{}
+ const octaveBases={keyboard:48,bass:24,guitar:36,drums:36};
+ const fretboards={
+  bass:{title:'Braço do contrabaixo, cinco cordas e 20 casas',lastFret:20,strings:[
+   {name:'Sol',note:43,width:1.5},
+   {name:'Ré',note:38,width:2},
+   {name:'Lá',note:33,width:2.6},
+   {name:'Mi',note:28,width:3.2},
+   {name:'Si',note:23,width:3.8}
+  ]},
+  guitar:{title:'Braço da guitarra, seis cordas e 22 casas',lastFret:22,strings:[
+   {name:'Mi agudo',note:64,width:1.2},
+   {name:'Si',note:59,width:1.5},
+   {name:'Sol',note:55,width:1.8},
+   {name:'Ré',note:50,width:2.2},
+   {name:'Lá',note:45,width:2.7},
+   {name:'Mi grave',note:40,width:3.2}
+  ]}
+ };
+ const fretMarkers=new Set([3,5,7,9,12,15,17,19,21]);
  const keyboardWrap=keyboard.parentElement;
- let bassView='neck';
+ const instrumentViews={bass:'surface',guitar:'surface',drums:'surface'};
+ const orientationKey='cifras-ordem-das-cordas';
+ let inverted=false;
+ try{inverted=localStorage.getItem(orientationKey)==='grave-acima'}catch(_){}
  let peer=null,dataChannel=null,sessionCode="",qrStream=null,qrScanTimer=null,signalSocket=null,signalUrl="",sessionRole="",reconnectTimer=null,reconnectDelay=1000,renegotiating=false,intentionalDisconnect=false;
  const DEFAULT_SIGNAL_URL='wss://192.168.200.10:8766',SESSION_KEY='cifras-midi-session-v1',CLIENT_KEY='cifras-midi-client-v1',SIGNAL_KEY='cifras-midi-signal-url-v1';
  let clientId=localStorage.getItem(CLIENT_KEY);if(!clientId){clientId=crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2);localStorage.setItem(CLIENT_KEY,clientId)}
@@ -220,6 +251,7 @@ js = r"""
  }
  function updateHarmony(){
   const display=$('ntvi-harmony-name');
+  if(preset==='drums'){display.textContent='';return}
   const notes=[...active.keys(),...midiHeld.values()].sort((a,b)=>a-b);
   const pitches=[...new Set(notes.map(note=>note%12))];
   const [bass,second]=pitches;
@@ -242,20 +274,116 @@ js = r"""
   }
   if(display.textContent!==chord)display.textContent=chord;
  }
+ function setAudioMessage(message){
+  $('ntvi-audio-status').textContent=message;
+ }
+ function stopAudioProbe(){
+  if(!probe)return;
+  probe.stop();
+  probe.disconnect();
+  probe=null;
+ }
+ function clearMediaOutput(){
+  if(!mediaDestination)return;
+  audioOutput.disconnect(mediaDestination);
+  mediaPlayer.pause();
+  mediaPlayer.srcObject=null;
+  mediaDestination.stream.getTracks().forEach(track=>track.stop());
+  mediaDestination=null;
+  mediaPlayer=null;
+  mediaPlayback=null;
+ }
+ function saveAudioRoute(){
+  try{localStorage.setItem(audioRouteKey,audioRoute.value);}catch{}
+ }
+ function useDirectAudio(){
+  if(mediaDestination){
+   clearMediaOutput();
+   audioOutput.connect(audio.destination);
+  }
+ }
+ function mediaUnavailable(message){
+  useDirectAudio();
+  audioRoute.value='direct';
+  saveAudioRoute();
+  setAudioMessage(message);
+ }
+ function useMediaAudio(){
+  if(mediaDestination)return;
+  if(!audio.createMediaStreamDestination||!('srcObject' in HTMLMediaElement.prototype)){
+   mediaUnavailable('O navegador deste aparelho oferece áudio direto.');
+   return;
+  }
+  mediaDestination=audio.createMediaStreamDestination();
+  audioOutput.disconnect(audio.destination);
+  audioOutput.connect(mediaDestination);
+  const player=new Audio();
+  mediaPlayer=player;
+  player.srcObject=mediaDestination.stream;
+  mediaPlayback=player.play().catch(()=>{
+   if(mediaPlayer===player)mediaUnavailable('O navegador bloqueou a saída de mídia. Áudio direto retomado.');
+  });
+ }
+ function resetAudio(){
+  stopAudioProbe();
+  releaseAll();
+  if(!audio)return;
+  clearMediaOutput();
+  audio.close().catch(()=>{});
+  audio=master=reverbWet=chorusWet=delayWet=audioOutput=additionalVoices=null;
+ }
+ async function testAudio(){
+  setAudioMessage('');
+  if(!ensureAudio())return;
+  const context=audio;
+  if(mediaPlayback)await mediaPlayback;
+  if(audio!==context||!$('ntvi-audio-panel').classList.contains('open'))return;
+  stopAudioProbe();
+  const time=audio.currentTime;
+  const tone=audio.createOscillator(),level=audio.createGain();
+  const volume=Number($('ntvi-volume').value)/100*0.14;
+  const route=audioRoute.selectedOptions[0].textContent;
+  tone.frequency.setValueAtTime(523.25,time);
+  tone.frequency.setValueAtTime(659.25,time+0.22);
+  level.gain.setValueAtTime(0,time);
+  level.gain.linearRampToValueAtTime(volume,time+0.02);
+  level.gain.linearRampToValueAtTime(0,time+0.18);
+  level.gain.setValueAtTime(0,time+0.22);
+  level.gain.linearRampToValueAtTime(volume,time+0.24);
+  level.gain.linearRampToValueAtTime(0,time+0.42);
+  tone.connect(level);
+  level.connect(audioOutput);
+  tone.onended=()=>{
+   tone.disconnect();
+   level.disconnect();
+   if(probe===tone)probe=null;
+  };
+  probe=tone;
+  tone.start(time);
+  tone.stop(time+0.43);
+  if(!$('ntvi-audio-status').textContent)setAudioMessage(volume>0?'Teste de som · '+route:'Aumente o volume do instrumento para ouvir o teste.');
+ }
  function ensureAudio(){
   if(!audio){
    const AC=window.AudioContext||window.webkitAudioContext;
-   if(!AC){status('Este navegador não oferece suporte ao áudio Web Audio.');return false}
+   if(!AC){setAudioMessage('Este navegador não oferece suporte ao áudio Web Audio.');return false}
    audio=new AC();bassWave=null;master=audio.createGain();master.gain.value=Number($('ntvi-volume').value)/100;
-   const dry=audio.createGain();dry.gain.value=1;master.connect(dry);dry.connect(audio.destination);
+   additionalVoices=ntCreateAdditionalVoices(audio,master);
+   audioOutput=audio.createGain();
+   audioOutput.connect(audio.destination);
+   if(audioRoute.value==='media')useMediaAudio();
+   const dry=audio.createGain();dry.gain.value=1;master.connect(dry);dry.connect(audioOutput);
    const convolver=audio.createConvolver(),irLength=Math.floor(audio.sampleRate*2.1),ir=audio.createBuffer(2,irLength,audio.sampleRate);
    for(let ch=0;ch<2;ch++){const data=ir.getChannelData(ch);for(let i=0;i<irLength;i++){const fade=Math.pow(1-i/irLength,2.7);data[i]=(Math.random()*2-1)*fade;}}
-   convolver.buffer=ir;reverbWet=audio.createGain();reverbWet.gain.value=0.22;master.connect(convolver);convolver.connect(reverbWet);reverbWet.connect(audio.destination);
+   convolver.buffer=ir;reverbWet=audio.createGain();reverbWet.gain.value=0.22;master.connect(convolver);convolver.connect(reverbWet);reverbWet.connect(audioOutput);
    const chorusDelay=audio.createDelay(0.06);chorusDelay.delayTime.value=0.018;chorusWet=audio.createGain();chorusWet.gain.value=0.12;
-   const lfo=audio.createOscillator(),depth=audio.createGain();lfo.frequency.value=0.75;depth.gain.value=0.006;lfo.connect(depth);depth.connect(chorusDelay.delayTime);lfo.start();master.connect(chorusDelay);chorusDelay.connect(chorusWet);chorusWet.connect(audio.destination);
-   const echo=audio.createDelay(1);echo.delayTime.value=0.28;const feedback=audio.createGain();feedback.gain.value=0.22;delayWet=audio.createGain();delayWet.gain.value=0.08;master.connect(echo);echo.connect(feedback);feedback.connect(echo);echo.connect(delayWet);delayWet.connect(audio.destination);
+   const lfo=audio.createOscillator(),depth=audio.createGain();lfo.frequency.value=0.75;depth.gain.value=0.006;lfo.connect(depth);depth.connect(chorusDelay.delayTime);lfo.start();master.connect(chorusDelay);chorusDelay.connect(chorusWet);chorusWet.connect(audioOutput);
+   const echo=audio.createDelay(1);echo.delayTime.value=0.28;const feedback=audio.createGain();feedback.gain.value=0.22;delayWet=audio.createGain();delayWet.gain.value=0.08;master.connect(echo);echo.connect(feedback);feedback.connect(echo);echo.connect(delayWet);delayWet.connect(audioOutput);
   }
-  if(audio.state==='suspended')audio.resume().catch(error=>status('Áudio interno: '+error.message));
+  if(audio.state!=='running'){
+   const context=audio;
+   context.resume().catch(()=>{if(audio===context)setAudioMessage('Toque em Testar som para ativar a reprodução neste navegador.');});
+  }
   return true;
  }
  function makeBassVoice(frequency,velocity){
@@ -291,6 +419,8 @@ js = r"""
  function makeVoice(note,velocity){
   const freq=440*Math.pow(2,(note-69)/12);
   if(preset==='bass')return makeBassVoice(freq,velocity);
+  if(preset==='guitar')return additionalVoices.guitar(freq,velocity);
+  if(preset==='drums')return additionalVoices.drum(note,velocity);
   const now=audio.currentTime;
   const gain=audio.createGain(),filter=audio.createBiquadFilter();
   const cutoffs={piano:5200,grand:6800,rhodes:6200,wurlitzer:4800,electric:3800,organ:10500,strings:7200,pad:5200,lead:7600,pluck:6500};
@@ -335,6 +465,7 @@ js = r"""
  }
  const midi=ntCreateMidiDestination({
   stopPlaying:releaseAll, forwardInput:forwardInputMidi, sendNetwork,
+  isPercussion:()=>preset==='drums',
   networkReady:()=>dataChannel?.readyState==='open', showNetwork:()=>showNetworkPanel(true),
   playTest:(notes,playing)=>notes.forEach(note=>{
    if(playing)down(note,'test',100);
@@ -348,6 +479,8 @@ js = r"""
  function isManual(source){return typeof source==='number'||typeof source==='symbol'}
  function down(note,source,velocity,sound=midi.monitor()){
   if(!Number.isInteger(note)||note<0||note>127)return;
+  const pad=preset==='drums'?ntDrumPads.get(note):null;
+  if(preset==='drums'&&!pad)return;
   let held=active.get(note);
   if(!held){
    held={voice:null,sources:new Set()};
@@ -363,7 +496,7 @@ js = r"""
   }
   held.sources.add(source);
   drawNote(note,true);
-  $('ntvi-note').textContent='Nota: '+noteName(note);
+  $('ntvi-note').textContent=pad?'Peça: '+pad.name:'Nota: '+noteName(note);
  }
  function up(note,source){
   const held=active.get(note);
@@ -376,7 +509,7 @@ js = r"""
  function releaseVoice(note,voice){
   active.delete(note);
   drawNote(note,false);
-  if(!voice)return;
+  if(!voice||voice.oneShot)return;
   const now=audio.currentTime,g=voice.gain.gain,release=voice.release;
   g.cancelScheduledValues(now);
   g.setValueAtTime(Math.max(g.value,0.0001),now);
@@ -385,13 +518,17 @@ js = r"""
  }
  function releaseAll(panic=false){
   midi.stop(panic===true);
+  additionalVoices?.stopPercussion();
   midiHeld.clear();
   for(const [note,held] of active)releaseVoice(note,held.voice);
   updateHarmony();
  }
- function renderFretboard(){
+ function renderFretboard(board){
+  const {strings,lastFret}=board;
+  const order=strings.map((string,index)=>({...string,number:index+1}));
+  if(inverted)order.reverse();
   keyboard.style.setProperty('--fret-count',lastFret+1);
-  keyboard.style.setProperty('--string-count',bassStrings.length);
+  keyboard.style.setProperty('--string-count',strings.length);
   const heading=document.createElement('span');
   heading.className='ntvi-fret-label ntvi-string-label';
   heading.textContent='Corda';
@@ -403,7 +540,7 @@ js = r"""
    if(fretMarkers.has(fret))label.dataset.marker='';
    keyboard.appendChild(label);
   }
-  bassStrings.forEach((string,index)=>{
+  order.forEach((string,row)=>{
    const label=document.createElement('span');
    label.className='ntvi-string-label';
    label.textContent=noteName(string.note);
@@ -414,10 +551,11 @@ js = r"""
     const description='Corda '+string.name+', '+(fret===0?'solta':'casa '+fret)+', '+noteName(note);
     button.type='button';
     button.className='ntvi-fret';
-    button.dataset.string=index+1;
+    button.dataset.string=string.number;
+    button.dataset.row=row+1;
     button.dataset.fret=fret;
     button.dataset.note=note;
-    button.tabIndex=index===bassStrings.length-1&&fret===0?0:-1;
+    button.tabIndex=string.number===strings.length&&fret===0?0:-1;
     button.style.setProperty('--string-width',string.width+'px');
     button.setAttribute('aria-label',description);
     button.title=description;
@@ -426,25 +564,50 @@ js = r"""
    }
   });
  }
+ function renderDrumPads(){
+  for(const [note,pad] of ntDrumPads){
+   const button=document.createElement('button');
+   const label=document.createElement('span');
+   const midiNumber=document.createElement('small');
+   button.type='button';
+   button.className='ntvi-drum-pad';
+   button.dataset.note=note;
+   button.dataset.kind=pad.kind;
+   label.textContent=pad.name;
+   midiNumber.textContent='MIDI '+note;
+   button.append(label,midiNumber);
+   keyboard.appendChild(button);
+   wire(button,note);
+  }
+ }
  function render(){
   releaseAll();
-  const isBass=preset==='bass';
-  const neck=isBass&&bassView==='neck';
+  const board=fretboards[preset];
+  const isDrums=preset==='drums';
+  const showSurface=instrumentViews[preset]==='surface';
+  const neck=Boolean(board)&&showSurface;
+  const pads=isDrums&&showSurface;
   keyboard.replaceChildren();
   keyboard.classList.toggle('ntvi-fretboard',neck);
-  keyboardWrap.classList.toggle('ntvi-fretboard-viewport',neck);
+  keyboard.classList.toggle('ntvi-drum-pads',pads);
+  keyboardWrap.classList.toggle('ntvi-fretboard-viewport',neck||pads);
   keyboardWrap.scrollLeft=0;
-  panel.classList.toggle('ntvi-bass-neck',neck);
-  keyboard.setAttribute('aria-label',neck?'Braço do contrabaixo, cinco cordas e 20 casas':'Teclado de duas oitavas');
-  $('ntvi-octave').hidden=neck;
+  panel.classList.toggle('ntvi-bass-neck',neck||pads);
+  keyboard.setAttribute('aria-label',neck?board.title:pads?'Peças da bateria':'Teclado de duas oitavas');
+  $('ntvi-octave').hidden=neck||isDrums;
+  $('ntvi-harmony-name').hidden=isDrums;
   $('ntvi-neck-scroll').hidden=!neck;
-  const switcher=$('ntvi-bass-view');
-  switcher.hidden=!isBass;
-  switcher.textContent=neck?'Mostrar teclas':'Mostrar braço';
-  if(neck){renderFretboard();return}
+  $('ntvi-neck-invert').setAttribute('aria-pressed',String(inverted));
+  $('ntvi-note').textContent=isDrums?'Peça: —':'Nota: —';
+  const switcher=$('ntvi-instrument-view');
+  switcher.hidden=!board&&!isDrums;
+  switcher.textContent=showSurface?'Mostrar teclas':isDrums?'Mostrar pads':'Mostrar braço';
+  midi.instrumentChanged();
+  if(neck){renderFretboard(board);return}
+  if(pads){renderDrumPads();return}
   white.forEach(semi=>{
    const note=base+semi,el=document.createElement('div');el.className='ntvi-white';el.dataset.note=note;
-   if(semi%12===0||(isBass&&bassStrings.some(string=>string.note===note)))el.textContent=noteName(note);
+   if(semi%12===0||board?.strings.some(string=>string.note===note))el.textContent=noteName(note);
    keyboard.appendChild(el);wire(el,note);
   });
   black.forEach(semi=>{
@@ -500,9 +663,9 @@ js = r"""
   const step={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[event.key];
   if(!step)return;
   event.preventDefault();
-  const string=Number(event.target.dataset.string)+step[0];
+  const row=Number(event.target.dataset.row)+step[0];
   const fret=Number(event.target.dataset.fret)+step[1];
-  keyboard.querySelector('[data-string="'+string+'"][data-fret="'+fret+'"]')?.focus();
+  keyboard.querySelector('[data-row="'+row+'"][data-fret="'+fret+'"]')?.focus();
  });
  function netState(t){$('ntvi-net-state').textContent=t}
  function newSessionCode(){return String(Math.floor(100000+Math.random()*900000))}
@@ -599,13 +762,24 @@ js = r"""
   $('ntvi-midi-toggle').setAttribute('aria-expanded',String(visible));
   if(visible){
    positionControllerMenus();
-   $('ntvi-network').classList.remove('open');
+   showNetworkPanel(false);
+   showAudioPanel(false);
    midi.restore();
   }
  }
  function showNetworkPanel(visible){
   $('ntvi-network').classList.toggle('open',visible);
-  if(visible){positionControllerMenus();showMidiPanel(false);}
+  if(visible){positionControllerMenus();showMidiPanel(false);showAudioPanel(false);}
+ }
+ function showAudioPanel(visible){
+  $('ntvi-audio-panel').classList.toggle('open',visible);
+  $('ntvi-audio-toggle').setAttribute('aria-expanded',String(visible));
+  if(visible){
+   positionControllerMenus();
+   showMidiPanel(false);
+   showNetworkPanel(false);
+   setAudioMessage('');
+  }else stopAudioProbe();
  }
  function openController(full=false){
   window.ntCloseStagePanel?.();
@@ -626,20 +800,42 @@ js = r"""
  $('ntvi-manual-toggle').addEventListener('click',()=>{const box=$('ntvi-network');const on=box.classList.toggle('manual-mode');$('ntvi-manual-toggle').textContent=on?'OCULTAR CAMPO MANUAL':'MOSTRAR CAMPO MANUAL'});
  $('ntvi-audio-enable').addEventListener('click',()=>{if(ensureAudio())status('Áudio ativado neste aparelho. Agora ele pode receber notas MIDI do tablet.');});
  $('ntvi-fullscreen').addEventListener('click',()=>openController(!panel.classList.contains('controller-full')));
- $('ntvi-audio-reset').addEventListener('click',()=>{releaseAll();if(audio){const old=audio;audio=null;master=null;reverbWet=null;chorusWet=null;delayWet=null;old.close().catch(()=>{});}status('Saída de áudio atualizada. Confira no Android se o fone está selecionado como saída de mídia e toque numa tecla para reiniciar o áudio.');});
- $('ntvi-close').addEventListener('click',()=>{releaseAll();stopQrScan();showMidiPanel(false);showNetworkPanel(false);panel.classList.remove('open','controller-full');document.body.classList.remove('ntvi-open')});
- $('ntvi-bass-view').addEventListener('click',()=>{
-  bassView=bassView==='neck'?'keys':'neck';
+ $('ntvi-audio-toggle').addEventListener('click',()=>showAudioPanel(!$('ntvi-audio-panel').classList.contains('open')));
+ audioRoute.addEventListener('change',()=>{
+  stopAudioProbe();
+  setAudioMessage('');
+  saveAudioRoute();
+  if(audio){
+   if(audioRoute.value==='media')useMediaAudio();
+   else useDirectAudio();
+  }
+ });
+ $('ntvi-audio-test').addEventListener('click',testAudio);
+ $('ntvi-audio-reset').addEventListener('click',()=>{
+  resetAudio();
+  setAudioMessage('Saída de áudio reiniciada.');
+  ensureAudio();
+ });
+ $('ntvi-close').addEventListener('click',()=>{releaseAll();stopQrScan();showMidiPanel(false);showNetworkPanel(false);showAudioPanel(false);panel.classList.remove('open','controller-full');document.body.classList.remove('ntvi-open')});
+ $('ntvi-instrument-view').addEventListener('click',()=>{
+  instrumentViews[preset]=instrumentViews[preset]==='surface'?'keys':'surface';
   render();
+ });
+ $('ntvi-neck-invert').addEventListener('click',()=>{
+  const scrollLeft=keyboardWrap.scrollLeft;
+  inverted=!inverted;
+  try{localStorage.setItem(orientationKey,inverted?'grave-acima':'aguda-acima')}catch(_){}
+  render();
+  keyboardWrap.scrollLeft=scrollLeft;
  });
  $('ntvi-neck-back').addEventListener('click',()=>keyboardWrap.scrollBy({left:-keyboardWrap.clientWidth*.75}));
  $('ntvi-neck-next').addEventListener('click',()=>keyboardWrap.scrollBy({left:keyboardWrap.clientWidth*.75}));
  $('ntvi-oct-down').addEventListener('click',()=>{base=Math.max(preset==='bass'?12:24,base-12);render()});
  $('ntvi-oct-up').addEventListener('click',()=>{base=Math.min(84,base+12);render()});
  $('ntvi-preset').addEventListener('change',event=>{
-  const previous=preset==='bass'?'bass':'keyboard';
+  const previous=preset in instrumentViews?preset:'keyboard';
   preset=event.target.value;
-  const next=preset==='bass'?'bass':'keyboard';
+  const next=preset in instrumentViews?preset:'keyboard';
   if(next!==previous){
    octaveBases[previous]=base;
    base=octaveBases[next];
@@ -653,7 +849,12 @@ js = r"""
  $('ntvi-delay').addEventListener('input',e=>{if(delayWet)delayWet.gain.setTargetAtTime(Number(e.target.value)/100*0.4,audio.currentTime,0.02)});
  window.addEventListener('blur',releaseAll);
  window.addEventListener('pagehide',releaseAll);
- if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)navigator.mediaDevices.addEventListener('devicechange',()=>{if(audio&&audio.state==='running')audio.suspend().then(()=>audio.resume()).catch(()=>{});});
+ navigator.mediaDevices?.addEventListener('devicechange',()=>{
+  const context=audio;
+  if(context?.state==='running'&&!mediaDestination){
+   context.suspend().then(()=>context.resume()).catch(()=>{});
+  }
+ });
  document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAll();else if(savedSession()){if(!signalSocket||signalSocket.readyState!==WebSocket.OPEN)resumeSavedSession();else if(sessionRole==='offer'&&peer&&peer.connectionState!=='connected')createReconnectOffer();else if(sessionRole==='answer'&&peer&&peer.connectionState!=='connected')signalSocket.send(JSON.stringify({type:'reconnect-request',code:sessionCode}))}});
  initSignalSetting();render();updateHarmony();setTimeout(resumeSavedSession,500);
 })();
@@ -662,6 +863,7 @@ js = r"""
 qr_library = Path("app/qrcode.js").read_text(encoding="utf-8")
 midi_bluetooth = Path("app/midi-bluetooth.js").read_text(encoding="utf-8")
 midi_destination = Path("app/midi-saida.js").read_text(encoding="utf-8")
-html = html.replace("</body>", "<script>\n" + qr_library + "\n</script>\n<script>\n" + midi_bluetooth + "\n" + midi_destination + "\n</script>\n" + js + "\n</body>", 1)
+voices = Path("app/vozes-instrumento.js").read_text(encoding="utf-8")
+html = html.replace("</body>", "<script>\n" + qr_library + "\n</script>\n<script>\n" + midi_bluetooth + "\n" + midi_destination + "\n" + voices + "\n</script>\n" + js + "\n</body>", 1)
 target.write_text(html, encoding="utf-8")
 print("Instrumento virtual integrado ao HTML gerado.")

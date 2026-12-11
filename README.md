@@ -302,6 +302,40 @@ em**, selecione **Sintetizador interno**. A intensidade das teclas muda o
 volume e o brilho do ataque. O som é sintetizado no navegador com Web Audio,
 sem downloads de amostras, plugins pagos ou DAW.
 
+### Guitarra elétrica
+
+Em **Instrumento MIDI > Timbre > Guitarra elétrica**, toque uma das seis
+cordas soltas ou qualquer uma das 22 casas. A afinação padrão, da corda mais
+grave à mais aguda, é Mi (E2), Lá (A2), Ré (D3), Sol (G3), Si (B3) e Mi (E4).
+O timbre pode ser tocado no braço, nas teclas virtuais ou pela entrada MIDI.
+
+**Inverter**, disponível nos braços da guitarra e do contrabaixo, troca
+a ordem visual para pôr as cordas graves em cima ou embaixo. A afinação continua
+a mesma. O navegador guarda a orientação para os dois braços.
+
+### Bateria
+
+Em **Instrumento MIDI > Timbre > Bateria**, toque nos dez pads de bumbo,
+caixa, palmas, tons, chimbais e pratos. Cada toque dispara o som completo.
+O chimbal fechado corta o aberto. Ao controlar um kit externo, os pads
+enviam as notas de percussão General MIDI no canal 10. Ao voltar para outro
+timbre, o controlador recupera o canal anterior. Pela entrada MIDI, envie as
+notas indicadas nos pads para tocar o kit interno.
+
+### Som no fone do tablet
+
+Em **Instrumento MIDI > Saída de áudio**, use **Testar som** para ouvir duas
+notas de teste. Se vídeos já tocam no fone, mas o instrumento toca pelo
+alto-falante, selecione **Saída de mídia** em **Rota do som** e teste novamente.
+Essa opção reproduz o som por um player do navegador. A saída física segue
+a escolha do sistema e a opção fica gravada no navegador.
+
+Conecte o fone antes de tocar. **Reiniciar áudio** recria a saída quando a rota
+fica presa após conectar ou remover o fone. A opção **Áudio direto** volta à
+rota Web Audio de menor latência. As configurações de saída de áudio se
+aplicam aos sons gerados pelo Cifras. Se outro app está gerando o som via
+MIDI, use a configuração de saída de áudio desse app.
+
 ### Acordes no teclado virtual
 
 O visor ao lado do volume mostra o nome do acorde enquanto as notas são
