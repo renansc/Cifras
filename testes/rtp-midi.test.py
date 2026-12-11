@@ -7,6 +7,7 @@ import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "app"))
 from rtp_midi import EXCHANGE, RTP, SIGNATURE, SYNC, RTPSender, midi_message
+from servico_sinalizacao_lan import RTPControllerSlot
 
 
 class RTPTests(unittest.TestCase):
@@ -77,6 +78,34 @@ class RTPTests(unittest.TestCase):
         sequences = [header[2] for header, _ in received]
         self.assertEqual(sequences, [(sequences[0]+i) & 0xffff for i in range(4)])
         self.assertTrue(all(header[:2] == (0x80, 0x61) for header, _ in received))
+
+
+class ControllerSlotTests(unittest.TestCase):
+    def test_new_controller_waits_for_previous_notes_to_release(self):
+        slot = RTPControllerSlot()
+        order = []
+        next_controller, next_peer = socket.socketpair()
+        with next_controller, next_peer:
+            previous, previous_peer = socket.socketpair()
+            with previous, previous_peer:
+                self.assertTrue(slot.claim(previous))
+                previous_peer.settimeout(2)
+
+                def finish_previous():
+                    if previous_peer.recv(1) == b"":
+                        order.append("note-off")
+                        slot.release(previous)
+
+                worker = threading.Thread(target=finish_previous, daemon=True)
+                worker.start()
+                self.assertTrue(slot.claim(next_controller))
+                order.append("tablet")
+                worker.join(timeout=2)
+                slot.release(previous)
+                self.assertIs(slot.current, next_controller)
+                slot.release(next_controller)
+                self.assertIsNone(slot.current)
+        self.assertEqual(order, ["note-off", "tablet"])
 
 
 if __name__ == "__main__":

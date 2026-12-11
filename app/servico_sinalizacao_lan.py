@@ -20,7 +20,6 @@ lock = threading.RLock()
 ADVERTISE_IP = ""
 EVENT_LOG = Path(os.environ.get("CIFRAS_LAN_LOG", ROOT / "runtime" / "sinalizacao-lan.jsonl"))
 event_lock = threading.Lock()
-rtp_slot = threading.Lock()
 rtp_target = None
 rtp_key = ""
 
@@ -82,6 +81,38 @@ def ws_send(sock, payload, opcode=1):
     else: head.extend([127]); head.extend(struct.pack("!Q", n))
     sock.sendall(head + data)
 
+class RTPControllerSlot:
+    """Entrega a sessão ao novo controlador após soltar as notas do anterior."""
+
+    def __init__(self):
+        self.changed = threading.Condition()
+        self.current = None
+
+    def claim(self, connection):
+        with self.changed:
+            previous = self.current
+            if previous is not None:
+                try:
+                    previous.shutdown(socket.SHUT_RDWR)
+                except OSError:
+                    pass
+                if not self.changed.wait_for(lambda: self.current is not previous, timeout=4):
+                    return False
+                if self.current is not None:
+                    return False
+            self.current = connection
+            return True
+
+    def release(self, connection):
+        with self.changed:
+            if self.current is connection:
+                self.current = None
+                self.changed.notify_all()
+
+
+rtp_slot = RTPControllerSlot()
+
+
 def read_rtp_frame(reader):
     first, second = recv_exact(reader, 2)
     size = second & 0x7f
@@ -118,6 +149,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         sock = self.connection
         peer = self.client_address[0]
+        client = "Android" if "Android" in self.headers.get("User-Agent", "") else "navegador"
         if not hmac.compare_digest(token.encode(), rtp_key.encode()):
             print(f"[CIFRAS RTP] Convite inválido recebido de {peer}.", flush=True)
             ws_send(sock, json.dumps({
@@ -125,9 +157,12 @@ class Handler(BaseHTTPRequestHandler):
                 "message": "A ponte respondeu, mas o convite expirou ou está incorreto. Abra o link atual do controlador.",
             }))
             return
-        print(f"[CIFRAS RTP] Controlador de {peer} chegou à ponte. Negociando RTP.", flush=True)
-        if not rtp_slot.acquire(blocking=False):
-            ws_send(sock, json.dumps({"type": "error", "message": "A ponte RTP está em uso por outro controlador."}))
+        print(f"[CIFRAS RTP] Controlador {client} de {peer} chegou à ponte. Negociando RTP.", flush=True)
+        if not rtp_slot.claim(sock):
+            ws_send(sock, json.dumps({
+                "type": "error",
+                "message": "A ponte ainda está liberando o controlador anterior. Toque em Conectar RTP novamente.",
+            }))
             return
         sender = None
 
@@ -142,6 +177,7 @@ class Handler(BaseHTTPRequestHandler):
             name = sender.connect()
             ws_send(sock, json.dumps({"type": "ready", "name": name}))
             print(f"[CIFRAS RTP] Conectado à sessão {name} em {rtp_target[0]}:{rtp_target[1]}.", flush=True)
+            delivered = False
             while True:
                 opcode, data = read_rtp_frame(self.rfile)
                 if opcode == 8:
@@ -151,6 +187,9 @@ class Handler(BaseHTTPRequestHandler):
                     ws_send(sock, data, opcode=10)
                 elif opcode == 2:
                     sender.send(list(data))
+                    if not delivered:
+                        print(f"[CIFRAS RTP] Primeiro evento MIDI de {client} encaminhado à sessão {name}.", flush=True)
+                        delivered = True
                 elif opcode != 10:
                     raise ValueError("A ponte aceita mensagens MIDI em quadros binários.")
         except (OSError, ValueError) as exc:
@@ -159,10 +198,12 @@ class Handler(BaseHTTPRequestHandler):
             except OSError:
                 pass
         finally:
-            if sender:
-                sender.close()
-            rtp_slot.release()
-            print("[CIFRAS RTP] Controlador desconectado.", flush=True)
+            try:
+                if sender:
+                    sender.close()
+            finally:
+                print(f"[CIFRAS RTP] Controlador {client} desconectado.", flush=True)
+                rtp_slot.release(sock)
 
     def do_GET(self):
         request_url = urlsplit(self.path)

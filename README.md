@@ -254,7 +254,7 @@ produzirá o som. [Manual RTP do TouchDAW](https://xmmc.de/touchdaw/man_midi_rtp
 
 ### Teclado do Cifras no REAPER por RTP-MIDI
 
-No notebook testado com o Galaxy, abra o **Link do controlador da ponte
+Na configuração do notebook, abra o **Link do controlador da ponte
 em 192.168.200.10:8765**. Ele preenche o endereço e o convite da sessão.
 Toque em **Conectar RTP** e use a faixa do REAPER que recebe **Renan-Note**.
 Nesse fluxo, a ponte usa TCP 8765 e o rtpMIDI usa UDP 5004/5005. O link
@@ -303,8 +303,10 @@ as notas ao REAPER pela porta MIDI da sessão. O áudio é gerado no REAPER.
    melódico. Confira o medidor da faixa e toque no teclado virtual.
 
 A ponte envia mensagens de canal MIDI 1.0, incluindo notas, sustain,
-modulação, pitch bend e alteração de programa. A rota RTP aceita um
-controlador conectado por vez. [Protocolo AppleMIDI](https://developer.apple.com/library/archive/documentation/Audio/Conceptual/MIDINetworkDriverProtocol/MIDI/MIDI.html)
+modulação, pitch bend e alteração de programa. A rota RTP usa um
+controlador por vez. Para passar do notebook ao tablet, abra o mesmo
+link no tablet e toque em **Conectar RTP**. A ponte solta as notas e o
+sustain da conexão anterior antes de conectar o tablet à sessão. [Protocolo AppleMIDI](https://developer.apple.com/library/archive/documentation/Audio/Conceptual/MIDINetworkDriverProtocol/MIDI/MIDI.html)
 · [Guia rápido do REAPER](https://www.reaper.fm/guides/REAPER%20Quick%20Start.pdf)
 
 ### AudioKit no iPhone por Bluetooth MIDI
