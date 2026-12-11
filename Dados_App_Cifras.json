@@ -5609,13 +5609,13 @@
       },
       {
         "id": "charme_20261211_01",
-        "title": "Ela não vai mais voltar",
-        "artist": "Billy e Chitão",
+        "title": "Ela Não Vai Mais Chorar",
+        "artist": "Chitãozinho & Xororó feat. Billy Ray Cyrus",
         "key": "D",
         "html": "",
-        "text": "",
-        "pending": true,
-        "observation": "1x a música",
+        "text": "[Intro]\nD G A7 D\n\n[Verso]\nD Em A D (2x)\n\n[Refrão]\nG A D Em A D\nG A G D Em A D\n\n[Interlúdio]\nD Em A7 D\n\n[Verso]\nD Em A D (2x)\n\n[Refrão]\nG A D Em A D\nG A G D Em A D\n\n[Final]\nEm A Bm G D",
+        "pending": false,
+        "observation": "1x a música | Guia de acordes sem letra; conferir arranjo. Fonte: https://www.cifraclub.com.br/chitaozinho-e-xororo/ela-nao-vai-mais-chorar/",
         "youtubeUrl": "https://www.youtube.com/watch?v=dby4nnbil90"
       },
       {
@@ -5624,9 +5624,9 @@
         "artist": "Josh Turner",
         "key": "B",
         "html": "",
-        "text": "",
-        "pending": true,
-        "observation": "1x a música",
+        "text": "[Intro]\nE B F#7\n\n[Refrão]\nE B F#7 B (2x)\n\n[Verso 1]\nC#m B C#m D#m E F#7\n\n[Refrão]\nE B F#7 B (2x)\n\n[Solo]\nE B F#7 B E B\n\n[Verso 2]\nC#m B C#m D#m E B\n\n[Refrão]\nE B F#7 B (2x)\n\n[Final]\nF#7 B\nE B F#7 B E B",
+        "pending": false,
+        "observation": "1x a música | Guia de acordes sem letra; conferir arranjo. Fonte: https://www.cifraclub.com.br/josh-turner/your-man/",
         "youtubeUrl": "https://www.youtube.com/watch?v=nADTbWQof7Y"
       },
       {
@@ -5635,9 +5635,9 @@
         "artist": "Ella Langley",
         "key": "D#m",
         "html": "",
-        "text": "",
-        "pending": true,
-        "observation": "Música inteira",
+        "text": "[Intro]\nD#m C# D#m F# C#\n\n[Verso 1]\nD#m C# D#m C# F# G#\n\n[Refrão]\nF# C# D#m G# F# A#m F# G# C#\n\n[Interlúdio]\nD#m C#\n\n[Verso 2]\nD#m C# D#m C# F# G#\n\n[Refrão]\nF# C# D#m G# F# A#m F# G# C#\n\n[Ponte]\nF# G# A#m G# F# G# D#m G#\n\n[Refrão final]\nF# C# D#m G# F# A#m F# G# A#m D#\nF# G# C#\n\n[Final]\nD#m C# D#m F# C#",
+        "pending": false,
+        "observation": "Música inteira | Guia de acordes sem letra; conferir arranjo. Fonte: https://www.cifranet.com.br/cifra/choosin-texas-ella-langley-563356",
         "youtubeUrl": "https://www.youtube.com/watch?v=hLOheGDwD_0"
       }
     ],
