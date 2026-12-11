@@ -551,6 +551,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 #nt-vi-panel .ntvi-network{display:none;flex-direction:column;gap:5px;padding:6px;background:#0b1710;border:1px solid #55715b;border-radius:8px;max-height:34%;overflow:auto}
 #nt-vi-panel .ntvi-network.open{display:flex;position:absolute;inset:var(--ntvi-menu-top,42px) 8px 14px;z-index:30;max-height:none;overflow:auto;background:#0b1710f7;box-shadow:0 8px 28px #000b;padding:10px}
 #nt-vi-panel .ntvi-network-row{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+#ntvi-midi-rtp[hidden]{display:none}
 #nt-vi-panel .ntvi-network textarea{box-sizing:border-box;width:100%;height:62px;resize:vertical;background:#07100d;color:#dff5df;border:1px solid #66836b;border-radius:6px;padding:6px;font:10px monospace}
 #nt-vi-panel .ntvi-network textarea{display:none}
 #nt-vi-panel .ntvi-network.manual-mode textarea{display:block}
@@ -2583,6 +2584,7 @@ window.addEventListener('load',()=>{ntApplyMode();if(ntMode==='normal')ntClose()
     <option value="bluetooth">MIDI Bluetooth (porta do sistema)</option>
     <option value="ble">Bluetooth MIDI direto (BLE)</option>
     <option value="lan">MIDI via rede local</option>
+    <option value="rtp">RTP-MIDI (REAPER)</option>
    </select>
   </label>
   <label>CANAL <select id="ntvi-midi-channel"></select></label>
@@ -2601,6 +2603,10 @@ window.addEventListener('load',()=>{ntApplyMode();if(ntMode==='normal')ntClose()
   <button type="button" id="ntvi-midi-refresh">ATUALIZAR DISPOSITIVOS</button>
   <button type="button" id="ntvi-midi-ble-connect" hidden>CONECTAR BLE DIRETO</button>
   <button type="button" id="ntvi-midi-open-network">ABRIR CONEXÃO WI-FI</button>
+ </div>
+ <div class="ntvi-network-row" id="ntvi-midi-rtp" hidden>
+  <label>ENDEREÇO DA PONTE RTP <input id="ntvi-midi-rtp-address" type="password" spellcheck="false" autocomplete="off" placeholder="wss://IP:8766/rtp/…"></label>
+  <button type="button" id="ntvi-midi-rtp-connect">CONECTAR RTP</button>
  </div>
  <small id="ntvi-midi-state" role="status"></small>
  <div class="ntvi-network-row" id="ntvi-midi-performance">
@@ -3319,10 +3325,11 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
   output:saved.output??oldOutput,
   velocity:Number.isInteger(saved.velocity)&&saved.velocity>=1&&saved.velocity<=127?saved.velocity:100
  };
- const routes=['internal','app','usb','bluetooth','ble','lan'];
+ const routes=['internal','app','usb','bluetooth','ble','lan','rtp'];
  if(!routes.includes(prefs.destination))prefs.destination='internal';
  let access=null,request=null,output=null,opening=null,openVersion=0,input=null,permission='não solicitada',lastError='',testTimer=null;
  let bleOutput=null,bleConnecting=false,bleError='';
+ let rtpSocket=null,rtpOutput=null,rtpMessage='';
  const log=[];
  const destinations=new Map();
  const diagnostics=$('diagnostics');
@@ -3352,6 +3359,10 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
  function description(){
   if(prefs.destination==='internal')return 'Sintetizador interno selecionado.';
   if(prefs.destination==='lan')return networkReady()?'Canal MIDI da rede local aberto.':'Rede local: conecte os aparelhos pelo menu Wi-Fi.';
+  if(prefs.destination==='rtp'){
+   if(rtpOutput)return 'RTP conectado à sessão '+rtpOutput.name+'. Confirme a entrada no REAPER.';
+   return rtpMessage||'Cole o endereço da ponte local e toque em Conectar RTP.';
+  }
   if(prefs.destination==='ble'){
    if(bleConnecting)return 'Aguardando a escolha ou o pareamento Bluetooth MIDI.';
    if(bleOutput)return portName(bleOutput)+' conectado. Confirme o áudio no iPhone.';
@@ -3399,6 +3410,9 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
   $('output-port').disabled=!access||!wantsPort();
   $('input-port').disabled=!access;
   $('open-network').hidden=prefs.destination!=='lan';
+  $('rtp').hidden=prefs.destination!=='rtp';
+  $('rtp-address').disabled=Boolean(rtpSocket);
+  $('rtp-connect').textContent=rtpOutput?'DESCONECTAR RTP':rtpSocket?'CANCELAR CONEXÃO':'CONECTAR RTP';
   $('ble-connect').hidden=prefs.destination!=='ble';
   $('ble-connect').disabled=bleConnecting;
   $('ble-connect').textContent=bleOutput?'DESCONECTAR BLE':'CONECTAR BLE DIRETO';
@@ -3500,6 +3514,7 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
  function route(){
   if(prefs.destination==='lan')return 'lan';
   if(prefs.destination==='ble')return bleOutput;
+  if(prefs.destination==='rtp')return rtpOutput;
   if(wantsPort())return output;
   return null;
  }
@@ -3571,6 +3586,7 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
   if(value!==prefs.destination){
    stopPlaying();
    if(bleOutput)void disconnectBle();
+   if(rtpSocket)disconnectRtp();
    prefs.destination=value;
    $('destination').value=value;
    persist();
@@ -3578,6 +3594,87 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
   }
   refreshPorts();
   if(wantsPort())void requestAccess();
+ }
+ function disconnectRtp(){
+  const socket=rtpSocket;
+  rtpSocket=null;
+  rtpOutput=null;
+  rtpMessage='';
+  socket.close();
+  refreshStatus();
+ }
+ function validRtpAddress(value){
+  try{
+   const url=new URL(value);
+   return (url.protocol==='wss:'&&!url.username&&!url.password&&!url.search&&!url.hash&&
+           /^\/rtp\/[A-Za-z0-9_-]{24,}$/.test(url.pathname))?url:null;
+  }catch{return null}
+ }
+ function toggleRtp(){
+  if(rtpSocket){
+   stopPlaying();
+   disconnectRtp();
+   return;
+  }
+  const url=validRtpAddress($('rtp-address').value.trim());
+  if(!url){
+   rtpMessage='Informe o endereço wss://…/rtp/… mostrado pela ponte.';
+   refreshStatus();
+   return;
+  }
+  lastError='';
+  rtpMessage='Abrindo ponte e negociando a sessão RTP…';
+  const socket=new WebSocket(url.href);
+  rtpSocket=socket;
+  const timeout=setTimeout(()=>{
+   if(rtpSocket===socket&&!rtpOutput)socket.close();
+  },12000);
+  refreshStatus();
+  socket.onmessage=event=>{
+   if(rtpSocket!==socket||typeof event.data!=='string')return;
+   let reply;
+   try{reply=JSON.parse(event.data)}catch{return}
+   if(reply?.type==='ready'&&typeof reply.name==='string'){
+    clearTimeout(timeout);
+    rtpOutput={
+     name:reply.name,state:'connected',
+     send(bytes){
+      if(socket.readyState!==WebSocket.OPEN)throw new Error('Ponte RTP desconectada');
+      socket.send(Uint8Array.from(bytes));
+     }
+    };
+    rtpMessage='';
+    record('RTP conectado · '+reply.name);
+   }else if(reply?.type==='error'&&typeof reply.message==='string'){
+    rtpMessage=reply.message;
+    record('Erro RTP · '+rtpMessage);
+   }
+   refreshStatus();
+  };
+  socket.onclose=()=>{
+   clearTimeout(timeout);
+   if(rtpSocket!==socket)return;
+   if(rtpOutput)rtpOutput.state='disconnected';
+   stopPlaying();
+   rtpSocket=null;
+   rtpOutput=null;
+   rtpMessage=rtpMessage==='Abrindo ponte e negociando a sessão RTP…'
+    ?'Sem resposta da ponte. Confira o endereço, abra seu HTTPS neste navegador e permita o acesso à rede local.'
+    :rtpMessage||'Conexão RTP encerrada. Toque em Conectar RTP para retomar.';
+   refreshStatus();
+  };
+ }
+ function readRtpInvite(){
+  const link=new URLSearchParams(location.hash.slice(1)).get('rtp');
+  const url=link&&validRtpAddress(link);
+  if(!url)return false;
+  $('rtp-address').value=url.href;
+  if(prefs.destination!=='rtp'){
+   prefs.monitor=false;
+   changeDestination('rtp');
+  }
+  try{history.replaceState(history.state,'',location.pathname+location.search)}catch{}
+  return true;
  }
  function bleDisconnected(target){
   if(bleOutput!==target)return;
@@ -3681,6 +3778,7 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
   refreshStatus();
  };
  $('ble-connect').onclick=toggleBle;
+ $('rtp-connect').onclick=toggleRtp;
  $('output-port').onchange=event=>{prefs.output=event.target.value;persist();lastError='';void bindOutput()};
  $('refresh').onclick=requestAccess;
  $('open-network').onclick=showNetwork;
@@ -3728,7 +3826,7 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
   }
  };
  refreshStatus();
- return {
+ return {readRtpInvite,
   send, stop, monitor, velocity,
   restore:()=>{if(wantsPort()||prefs.input)void requestAccess()},
   selectNetwork:()=>changeDestination('lan'),
@@ -4810,7 +4908,9 @@ function ntCreateFileInstrument({volume,onError}){
   }
  });
  document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAll();else if(savedSession()){if(!signalSocket||signalSocket.readyState!==WebSocket.OPEN)resumeSavedSession();else if(sessionRole==='offer'&&peer&&peer.connectionState!=='connected')createReconnectOffer();else if(sessionRole==='answer'&&peer&&peer.connectionState!=='connected')signalSocket.send(JSON.stringify({type:'reconnect-request',code:sessionCode}))}});
- updateAudioControls();initSignalSetting();render();updateHarmony();setTimeout(resumeSavedSession,500);
+ updateAudioControls();initSignalSetting();render();updateHarmony();
+ if(midi.readRtpInvite()){openController();showMidiPanel(true)}
+ setTimeout(resumeSavedSession,500);
 })();
 </script>
 

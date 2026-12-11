@@ -81,6 +81,7 @@ css = r"""
 #nt-vi-panel .ntvi-network{display:none;flex-direction:column;gap:5px;padding:6px;background:#0b1710;border:1px solid #55715b;border-radius:8px;max-height:34%;overflow:auto}
 #nt-vi-panel .ntvi-network.open{display:flex;position:absolute;inset:var(--ntvi-menu-top,42px) 8px 14px;z-index:30;max-height:none;overflow:auto;background:#0b1710f7;box-shadow:0 8px 28px #000b;padding:10px}
 #nt-vi-panel .ntvi-network-row{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+#ntvi-midi-rtp[hidden]{display:none}
 #nt-vi-panel .ntvi-network textarea{box-sizing:border-box;width:100%;height:62px;resize:vertical;background:#07100d;color:#dff5df;border:1px solid #66836b;border-radius:6px;padding:6px;font:10px monospace}
 #nt-vi-panel .ntvi-network textarea{display:none}
 #nt-vi-panel .ntvi-network.manual-mode textarea{display:block}
@@ -880,7 +881,9 @@ js = r"""
   }
  });
  document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAll();else if(savedSession()){if(!signalSocket||signalSocket.readyState!==WebSocket.OPEN)resumeSavedSession();else if(sessionRole==='offer'&&peer&&peer.connectionState!=='connected')createReconnectOffer();else if(sessionRole==='answer'&&peer&&peer.connectionState!=='connected')signalSocket.send(JSON.stringify({type:'reconnect-request',code:sessionCode}))}});
- updateAudioControls();initSignalSetting();render();updateHarmony();setTimeout(resumeSavedSession,500);
+ updateAudioControls();initSignalSetting();render();updateHarmony();
+ if(midi.readRtpInvite()){openController();showMidiPanel(true)}
+ setTimeout(resumeSavedSession,500);
 })();
 </script>
 """

@@ -252,6 +252,48 @@ Wi-Fi já existente entre as duas instâncias do Cifras e escolha **Outro Cifras
 por Wi-Fi** no computador de entrada. Ative o áudio interno no aparelho que
 produzirá o som. [Manual RTP do TouchDAW](https://xmmc.de/touchdaw/man_midi_rtp.htm)
 
+### Teclado do Cifras no REAPER por RTP-MIDI
+
+O teclado virtual do tablet envia notas à ponte do Cifras por WebSocket. A
+ponte entra na sessão do **rtpMIDI** como participante **Cifras** e entrega
+as notas ao REAPER pela porta MIDI da sessão. O áudio é gerado no REAPER.
+
+1. No computador, mantenha a sessão do rtpMIDI habilitada e confira a
+   porta de controle. Use a mesma sessão que funcionou com o TouchDAW.
+2. Execute a ponte na mesma rede. No Windows, com a sessão RTP na mesma
+   máquina e Python e OpenSSL disponíveis, rode na pasta do projeto:
+
+       python app/servico_sinalizacao_lan.py --rtp-host 127.0.0.1 --rtp-port 5004
+
+   Para rodar em Linux ou no WSL, use o IPv4 do computador que executa
+   o rtpMIDI. No WSL, encaminhe o TCP da ponte do Windows para o WSL
+   se o tablet usa o endereço do Windows:
+
+       bash iniciar_conexao_lan.sh --rtp-host 192.168.200.10 --rtp-port 5004
+
+   A configuração da porta HTTPS da ponte vem de CIFRAS_LAN_PORT. A
+   sessão RTP usa duas portas UDP consecutivas, a de controle e a seguinte.
+3. No tablet, abra o **Link do controlador** exibido no terminal e confirme
+   o certificado HTTPS local se o navegador solicitar. O link abre **Instrumento
+   MIDI > MIDI > RTP-MIDI (REAPER)** com o endereço da ponte preenchido. Toque
+   em **Conectar RTP**. Se preferir usar o Cifras do GitHub Pages, selecione
+   o mesmo destino, cole o endereço completo da ponte e permita o acesso
+   à rede local se o navegador solicitar. A chave de sessão muda ao
+   reiniciar a ponte. Compartilhe o link apenas com o controlador.
+4. No REAPER, abra **Options > Preferences > Audio > MIDI Devices** e
+   habilite a entrada com o nome da sessão do rtpMIDI. Use **Insert >
+   Virtual instrument on new track**, selecione **ReaSynth** e escolha
+   **Input: MIDI > [sessão] > All channels** na faixa. Arme-a e ligue
+   **Record monitoring**.
+5. No Cifras, desmarque **Ouvir também o sintetizador interno** para ouvir
+   só o REAPER. Em **Diagnóstico MIDI**, use **Enviar C4** com um timbre
+   melódico. Confira o medidor da faixa e toque no teclado virtual.
+
+A ponte envia mensagens de canal MIDI 1.0, incluindo notas, sustain,
+modulação, pitch bend e alteração de programa. A rota RTP aceita um
+controlador conectado por vez. [Protocolo AppleMIDI](https://developer.apple.com/library/archive/documentation/Audio/Conceptual/MIDINetworkDriverProtocol/MIDI/MIDI.html)
+· [Guia rápido do REAPER](https://www.reaper.fm/guides/REAPER%20Quick%20Start.pdf)
+
 ### AudioKit no iPhone por Bluetooth MIDI
 
 1. No iPhone, abra o AudioKit, selecione um timbre e, se o aplicativo

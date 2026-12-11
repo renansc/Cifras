@@ -8,6 +8,7 @@
     <option value="bluetooth">MIDI Bluetooth (porta do sistema)</option>
     <option value="ble">Bluetooth MIDI direto (BLE)</option>
     <option value="lan">MIDI via rede local</option>
+    <option value="rtp">RTP-MIDI (REAPER)</option>
    </select>
   </label>
   <label>CANAL <select id="ntvi-midi-channel"></select></label>
@@ -26,6 +27,10 @@
   <button type="button" id="ntvi-midi-refresh">ATUALIZAR DISPOSITIVOS</button>
   <button type="button" id="ntvi-midi-ble-connect" hidden>CONECTAR BLE DIRETO</button>
   <button type="button" id="ntvi-midi-open-network">ABRIR CONEXÃO WI-FI</button>
+ </div>
+ <div class="ntvi-network-row" id="ntvi-midi-rtp" hidden>
+  <label>ENDEREÇO DA PONTE RTP <input id="ntvi-midi-rtp-address" type="password" spellcheck="false" autocomplete="off" placeholder="wss://IP:8766/rtp/…"></label>
+  <button type="button" id="ntvi-midi-rtp-connect">CONECTAR RTP</button>
  </div>
  <small id="ntvi-midi-state" role="status"></small>
  <div class="ntvi-network-row" id="ntvi-midi-performance">

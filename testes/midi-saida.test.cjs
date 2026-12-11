@@ -426,7 +426,8 @@ async function run(browser){
  await bass.context.close();
  await checkInstruments(browser);
  await checkAudioRouting(browser);
- console.log('MIDI, braços, inversão de cordas, bateria e rotas de áudio verificados.');
+ await checkRtp(browser);
+ console.log('MIDI, RTP, braços, inversão de cordas, bateria e rotas de áudio verificados.');
 }
 
 async function checkInstruments(browser){
@@ -497,6 +498,51 @@ async function checkInstruments(browser){
  assert.equal(await page.locator(midiId('channel')).isDisabled(),false);
  assert.deepEqual(instruments.errors,[]);
  await instruments.context.close();
+}
+
+async function checkRtp(browser){
+ const {page,context,errors}=await scenario(browser,'unavailable');
+ const prefix='wss://192.168.200.10:8765/rtp/';
+ const invite=prefix+'ponte-exemplo-com-24-caracteres';
+ await context.addInitScript(()=>{
+  window.rtpMessages=[];
+  window.rtpClosed=false;
+  window.WebSocket=class {
+   static OPEN=1;
+   readyState=0;
+   constructor(url){
+    window.rtpUrl=url;
+    queueMicrotask(()=>{
+     this.readyState=1;
+     this.onmessage({data:JSON.stringify({type:'ready',name:'Sessão de teste'})});
+    });
+   }
+   send(bytes){window.rtpMessages.push([...bytes]);}
+   close(){this.readyState=3;window.rtpClosed=true;this.onclose?.();}
+  };
+ });
+ await page.goto(site+'#rtp='+encodeURIComponent(invite));
+ await page.reload();
+ assert.equal(await page.locator(midiId('destination')).inputValue(),'rtp');
+ assert.equal(await page.locator(midiId('monitor')).isChecked(),false);
+ assert.equal(await page.locator(midiId('rtp-address')).inputValue(),invite);
+ assert.equal(new URL(page.url()).hash,'');
+ await page.locator(midiId('rtp-connect')).click();
+ await waitText(page,midiId('state'),'RTP conectado à sessão');
+ assert.equal(await page.evaluate(()=>rtpUrl),invite);
+ await page.getByText('Diagnóstico MIDI',{exact:true}).click();
+ await page.locator(midiId('test')).click();
+ await page.waitForFunction(()=>rtpMessages.length===2);
+ assert.deepEqual(await page.evaluate(()=>rtpMessages),[[0x90,60,100],[0x80,60,0]]);
+ await page.locator('#ntvi-midi-toggle').click();
+ await pointer(page,62,110,'pointerdown');
+ await page.locator('#ntvi-midi-toggle').click();
+ await page.locator(midiId('rtp-connect')).click();
+ const sent=await page.evaluate(()=>rtpMessages);
+ assert.deepEqual(sent.slice(2),[[0x90,62,100],[0x80,62,0],[0xb0,64,0],[0xb0,123,0],[0xb0,120,0]]);
+ assert.equal(await page.evaluate(()=>rtpClosed),true);
+ assert.deepEqual(errors,[]);
+ await context.close();
 }
 
 async function checkAudioRouting(browser){

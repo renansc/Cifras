@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Sinalização WebRTC local para NanotechSoft-Cifras. Somente LAN; sem relay de mídia."""
-import base64, hashlib, json, os, socket, ssl, struct, subprocess, threading
+"""Sinalização WebRTC e ponte RTP-MIDI opcionais para a rede local."""
+import argparse, base64, hashlib, hmac, ipaddress, json, os, secrets, socket, ssl, struct, subprocess, threading
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, quote, urlsplit
+
+from rtp_midi import RTPSender
 
 ROOT = Path(__file__).resolve().parent
 CERT_DIR = ROOT / "certs"
@@ -18,6 +20,9 @@ lock = threading.RLock()
 ADVERTISE_IP = ""
 EVENT_LOG = Path(os.environ.get("CIFRAS_LAN_LOG", ROOT / "runtime" / "sinalizacao-lan.jsonl"))
 event_lock = threading.Lock()
+rtp_slot = threading.Lock()
+rtp_target = None
+rtp_key = ""
 
 def log_event(message, *, event=None, **fields):
     print(f"[CIFRAS LAN] {message}", flush=True)
@@ -77,11 +82,97 @@ def ws_send(sock, payload, opcode=1):
     else: head.extend([127]); head.extend(struct.pack("!Q", n))
     sock.sendall(head + data)
 
+def read_rtp_frame(reader):
+    first, second = recv_exact(reader, 2)
+    size = second & 0x7f
+    if not (first & 0x80 and second & 0x80) or size > 125:
+        raise ValueError("Quadro WebSocket inválido para a ponte RTP.")
+    mask = recv_exact(reader, 4)
+    data = recv_exact(reader, size)
+    return first & 0x0f, bytes(value ^ mask[index % 4] for index, value in enumerate(data))
+
+
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     def log_message(self, *_): pass
 
+    def upgrade_websocket(self):
+        key = self.headers.get("Sec-WebSocket-Key")
+        if not key or self.headers.get("Upgrade", "").lower() != "websocket":
+            self.send_error(400, "WebSocket obrigatório")
+            return False
+        accept = base64.b64encode(hashlib.sha1((key+"258EAFA5-E914-47DA-95CA-C5AB0DC85B11").encode()).digest()).decode()
+        self.send_response(101, "Switching Protocols")
+        self.send_header("Upgrade", "websocket")
+        self.send_header("Connection", "Upgrade")
+        self.send_header("Sec-WebSocket-Accept", accept)
+        self.end_headers()
+        return True
+
+    def handle_rtp(self, token):
+        self.close_connection = True
+        if not rtp_target or not hmac.compare_digest(token.encode(), rtp_key.encode()):
+            self.send_error(404, "Ponte RTP indisponível ou endereço inválido.")
+            return
+        if not self.upgrade_websocket():
+            return
+        sock = self.connection
+        if not rtp_slot.acquire(blocking=False):
+            ws_send(sock, json.dumps({"type": "error", "message": "A ponte RTP está em uso por outro controlador."}))
+            return
+        sender = None
+
+        def end_browser_session():
+            try:
+                sock.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
+
+        try:
+            sender = RTPSender(*rtp_target, on_disconnect=end_browser_session)
+            name = sender.connect()
+            ws_send(sock, json.dumps({"type": "ready", "name": name}))
+            print(f"[CIFRAS RTP] Conectado à sessão {name} em {rtp_target[0]}:{rtp_target[1]}.", flush=True)
+            while True:
+                opcode, data = read_rtp_frame(self.rfile)
+                if opcode == 8:
+                    ws_send(sock, data, opcode=8)
+                    break
+                if opcode == 9:
+                    ws_send(sock, data, opcode=10)
+                elif opcode == 2:
+                    sender.send(list(data))
+                elif opcode != 10:
+                    raise ValueError("A ponte aceita mensagens MIDI em quadros binários.")
+        except (OSError, ValueError) as exc:
+            try:
+                ws_send(sock, json.dumps({"type": "error", "message": str(exc)}))
+            except OSError:
+                pass
+        finally:
+            if sender:
+                sender.close()
+            rtp_slot.release()
+            print("[CIFRAS RTP] Controlador desconectado.", flush=True)
+
     def do_GET(self):
+        request_url = urlsplit(self.path)
+        if request_url.path.startswith("/rtp/"):
+            self.handle_rtp(request_url.path.split("/", 2)[2])
+            return
+        if rtp_target and request_url.path == "/cifras.html":
+            try:
+                body = (ROOT.parent / "cifras.html").read_bytes()
+            except OSError:
+                self.send_error(404, "Gere cifras.html antes de abrir o controlador.")
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         if self.path == "/health":
             body = json.dumps({"service":"cifras-lan","status":"ok","ip":ADVERTISE_IP,"port":PORT}).encode()
             self.send_response(200); self.send_header("Content-Type","application/json")
@@ -100,13 +191,8 @@ class Handler(BaseHTTPRequestHandler):
         client_id = parse_qs(request_url.query).get("client", [""])[0][:100]
         if len(token) < 16 or len(token) > 100:
             self.send_error(400, "Token inválido"); return
-        key = self.headers.get("Sec-WebSocket-Key")
-        if not key or self.headers.get("Upgrade","").lower() != "websocket":
-            self.send_error(400, "WebSocket obrigatório"); return
-        accept = base64.b64encode(hashlib.sha1((key+"258EAFA5-E914-47DA-95CA-C5AB0DC85B11").encode()).digest()).decode()
-        self.send_response(101, "Switching Protocols")
-        self.send_header("Upgrade","websocket"); self.send_header("Connection","Upgrade")
-        self.send_header("Sec-WebSocket-Accept",accept); self.end_headers()
+        if not self.upgrade_websocket():
+            return
         sock = self.connection
         with lock:
             session = sessions.setdefault(token, {"sockets": [], "client_ids": {}})
@@ -204,7 +290,24 @@ class Handler(BaseHTTPRequestHandler):
             except OSError: pass
 
 def main():
-    global ADVERTISE_IP
+    global ADVERTISE_IP, rtp_target, rtp_key
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--rtp-host", help="IPv4 da sessão rtpMIDI. Use 127.0.0.1 se ela rodar neste computador.")
+    parser.add_argument("--rtp-port", type=int, default=5004, help="Porta de controle da sessão rtpMIDI.")
+    args = parser.parse_args()
+    if args.rtp_host:
+        try:
+            target = ipaddress.IPv4Address(args.rtp_host)
+        except ipaddress.AddressValueError:
+            parser.error("Informe o IPv4 local da sessão RTP.")
+        if not (target.is_loopback or target.is_private) or target.is_multicast or target.is_unspecified:
+            parser.error("A ponte só aceita um destino RTP local.")
+        if not 1 <= args.rtp_port <= 65534:
+            parser.error("A porta de controle RTP deve estar entre 1 e 65534.")
+        rtp_target = (str(target), args.rtp_port)
+        rtp_key = os.environ.get("CIFRAS_RTP_KEY") or secrets.token_urlsafe(24)
+        if len(rtp_key) < 24 or not rtp_key.isascii() or not all(c.isalnum() or c in "-_" for c in rtp_key):
+            parser.error("CIFRAS_RTP_KEY deve usar pelo menos 24 letras, números, hífens ou sublinhados.")
     ip = os.environ.get("CIFRAS_LAN_ADVERTISE_IP", "").strip() or lan_ip()
     ADVERTISE_IP = ip
     if ip == "127.0.0.1":
@@ -220,7 +323,12 @@ def main():
     print(f"Endereço local: https://{ip}:{PORT}/")
     print(f"URL de sinalização: wss://{ip}:{PORT}/signal/SEU_TOKEN")
     print("Primeiro acesso: abra o endereço HTTPS em cada aparelho e aceite/conclua a confiança do certificado local.")
-    print("Mantenha este terminal aberto durante a conexão. Ctrl+C encerra o serviço.")
+    if rtp_target:
+        print(f"Sessão RTP de destino: {rtp_target[0]}:{rtp_target[1]}")
+        bridge = f"wss://{ip}:{PORT}/rtp/{rtp_key}"
+        print(f"Endereço da ponte RTP para colar no Cifras: {bridge}")
+        print(f"Link do controlador para o tablet: https://{ip}:{PORT}/cifras.html#rtp={quote(bridge, safe='')}")
+    print("Mantenha este terminal aberto durante a conexão. Ctrl+C encerra o serviço.", flush=True)
     server.serve_forever()
 
 if __name__ == "__main__":
