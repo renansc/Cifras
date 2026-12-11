@@ -60,15 +60,6 @@
 .modal .box input[type=checkbox]{accent-color:#b8ff56}
 .modal .box button{background:#b8ff56!important;color:#0b170e!important;border:1px solid #b8ff56!important;font-weight:800}
 .modal .box button:last-child{background:#26372b!important;color:#effaf1!important;border-color:#56745d!important}
-/* Cifra em tela cheia: preserva contraste e legibilidade das cifras */
-#stage{background:#f5f8f3;color:#18231a;min-height:100dvh}
-#stage.dark{background:#101b14;color:#f4f8f2}
-#bar{background:#0b1711;color:#f0f9f1;border-bottom:1px solid #4b7155;box-shadow:0 5px 20px #0003;gap:7px;flex-wrap:wrap;padding:8px clamp(8px,2vw,22px)}
-#bar button{background:#22372a;color:#eef7ee;border:1px solid #557e5d;border-radius:9px;font-size:12px;font-weight:700;padding:9px 12px}
-#bar button:hover{background:#b8ff56;color:#0d170e}
-#bar #stitle{color:#b8ff56;font-size:clamp(12px,1.4vw,17px);min-width:140px;line-height:1.4}
-#chart{max-width:1150px;padding:clamp(16px,3vw,40px);line-height:1.6}
-#stage.dark #chart{color:#f2f6f0}
 @media(max-width:760px){
  #nt-app-menu.on{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
  #nt-app-menu .nt-global-head{grid-column:1;grid-row:1;gap:7px;padding:8px 10px;flex-wrap:wrap}
@@ -82,9 +73,6 @@
  #nt-app-menu .nt-bottom{bottom:12px}
  #nt-app-menu .nt-card{width:min(62vw,275px);height:min(48vh,350px);padding:20px}
  #nt-app-menu .nt-card .nt-symbol{font-size:60px}
- #bar #stitle{order:-1;width:100%;flex:auto}
- #bar button{font-size:11px;padding:7px 8px}
- #chart{padding:14px;font-size:16px}
  .modal .box{width:min(95vw,550px);max-height:85dvh;padding:18px!important}
 }
 
@@ -105,7 +93,7 @@ body.nt-stage-menu #nt-app-menu .nt-actions{margin-top:5px}
 body.nt-stage-menu #nt-app-menu .nt-primary{padding:8px}
 body.nt-normal-mode #nt-app-menu{display:none!important}
 #nt-mode-switch{background:#34634a!important;color:#fff!important}
-@media(max-width:760px){body.nt-stage-menu #nt-app-menu.on{top:95px;max-height:65dvh}}
+@media(max-width:760px){body.nt-stage-menu #nt-app-menu.on{top:clamp(44px,9dvh,68px);max-height:calc(100dvh - 76px)}}
 
 .nt-menu-2d {
  position: relative;
@@ -177,6 +165,24 @@ body.nt-normal-mode #nt-app-menu{display:none!important}
  outline-offset: 2px;
 }
 @media (max-width: 600px) {
+ .nt-menu-2d {
+  display: grid;
+  grid-template-columns: minmax(0,.8fr) minmax(0,1.35fr) minmax(0,.9fr) minmax(0,.85fr) minmax(0,1.2fr);
+  gap: 4px;
+  align-items: stretch;
+ }
+ .nt-menu-2d summary,
+ .nt-menu-2d > button {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  height: 100%;
+  padding: 4px 2px;
+  font-size: clamp(9px,3vw,13px);
+  text-align: center;
+  white-space: normal;
+ }
+ .nt-menu-2d summary::after { display: none; }
  .nt-menu-2d details {
   position: static;
  }

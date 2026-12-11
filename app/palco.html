@@ -1,0 +1,46 @@
+<div id="stage">
+ <header id="bar"><h2 id="stitle"></h2></header>
+ <div id="nt-chart-scroll" role="region" aria-label="Cifra" tabindex="0"><div id="chart"></div></div>
+ <footer id="float">
+  <section class="nt-stage-panel" id="nt-stage-chart-options" aria-label="Ajustes da cifra" hidden>
+   <div class="nt-stage-tools" role="group" aria-label="Tom">
+    <button type="button" onclick="ntChangeTone(-1)" title="Diminuir um semitom">♭ −½</button>
+    <button type="button" id="nt-current-tone" onclick="ntResetTone()" title="Voltar ao tom original">Tom original</button>
+    <button type="button" onclick="ntChangeTone(1)" title="Aumentar um semitom">♯ +½</button>
+   </div>
+   <div class="nt-stage-tools" role="group" aria-label="Leitura">
+    <button type="button" onclick="minus()" aria-label="Diminuir fonte">A−</button>
+    <button type="button" onclick="plus()" aria-label="Aumentar fonte">A+</button>
+    <button type="button" onclick="theme()">Claro/Escuro</button>
+   </div>
+   <div class="nt-stage-tools" role="group" aria-label="Colunas">
+    <button type="button" onclick="setcols(1)" data-chart-columns="1">1 col.</button>
+    <button type="button" onclick="setcols(2)" data-chart-columns="2">2 col.</button>
+    <button type="button" onclick="setcols(3)" data-chart-columns="3">3 col.</button>
+   </div>
+   <div class="nt-stage-tools" role="group" aria-label="Ações da cifra">
+    <button type="button" id="nt-stage-annotate" onclick="annotate()" aria-pressed="false">Anotar</button>
+    <button type="button" onclick="ntEditOnStage()" data-stage-close>Editar</button>
+    <button type="button" onclick="exportpdf()">PDF</button>
+   </div>
+  </section>
+  <section class="nt-stage-panel" id="nt-stage-audio" aria-label="Áudio e MIDI" hidden>
+   <!-- NT_STAGE_PLAYER -->
+  </section>
+  <section class="nt-stage-panel" id="nt-stage-navigation" aria-label="Navegação" hidden>
+   <div class="nt-stage-tools">
+    <button type="button" onclick="ntSetMode(ntMode==='3d'?'normal':'3d')" id="nt-mode-switch" data-stage-close>Modo 2D</button>
+    <button type="button" onclick="ntToggleMenu()" data-stage-close>Menu principal</button>
+    <button type="button" onclick="wheelShow(0)" data-stage-close>Carrossel 3D</button>
+   </div>
+  </section>
+  <nav class="nt-stage-actions" aria-label="Controles da cifra">
+   <button type="button" onclick="back()" aria-label="Voltar" title="Voltar"><span aria-hidden="true">↩</span></button>
+   <button type="button" onclick="ntStageNavigate(-1)" aria-label="Anterior" title="Anterior"><span aria-hidden="true">‹</span></button>
+   <button type="button" onclick="ntStageNavigate(1)" aria-label="Próxima" title="Próxima"><span aria-hidden="true">›</span></button>
+   <button type="button" aria-controls="nt-stage-chart-options" aria-expanded="false" data-stage-panel>Cifra</button>
+   <button type="button" aria-controls="nt-stage-audio" aria-expanded="false" data-stage-panel>Áudio</button>
+   <button type="button" aria-controls="nt-stage-navigation" aria-expanded="false" data-stage-panel>Menu</button>
+  </nav>
+ </footer>
+</div>

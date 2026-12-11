@@ -6,7 +6,7 @@ function wheelShow(delta=0){
  if(!Array.isArray(order)||!order.length)return;
  wheelIndex=((wheelVisible()?wheelIndex:Math.max(0,pos))+delta+order.length)%order.length;
  document.getElementById('nt-wheel').classList.add('open');
- document.getElementById('nt-wheel').classList.toggle('nt-wheel-compact',!!(typeof sid!=='undefined'&&sid&&document.getElementById('stage')?.style.display==='block'));
+ document.getElementById('nt-wheel').classList.toggle('nt-wheel-compact',!!(typeof sid!=='undefined'&&sid&&document.getElementById('stage')?.classList.contains('on')));
  wheelBuild();
 }
 function wheelBuild(){

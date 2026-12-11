@@ -105,7 +105,6 @@ css = r"""
 #nt-vi-panel .ntvi-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:nowrap;color:#aebfb1;font-size:9px;min-height:14px}
 @media(max-width:600px){#nt-vi-panel .ntvi-shell{padding:5px 5px 3px;gap:2px}#nt-vi-panel .ntvi-title{font-size:11px}#nt-vi-panel .ntvi-head{min-height:25px}#nt-vi-panel .ntvi-controls{gap:4px;min-height:28px;flex-wrap:wrap}#nt-vi-panel .ntvi-harmony{flex:1 1 125px}#nt-vi-panel .ntvi-effects{gap:7px;min-height:19px}#nt-vi-panel .ntvi-effects label{font-size:8px}#nt-vi-panel .ntvi-effects input{width:48px}#nt-vi-panel button,#nt-vi-panel select{padding:5px 6px;font-size:9px}#nt-vi-panel label{font-size:9px;gap:3px}#nt-vi-panel input[type=range]{width:48px}#nt-vi-panel .ntvi-foot{font-size:8px}}
 @media(max-height:420px){#nt-vi-panel .ntvi-foot{display:none}#nt-vi-panel .ntvi-head{min-height:22px}#nt-vi-panel .ntvi-controls{min-height:24px}}
-body.ntvi-open #float{bottom:calc(50vh + 4px);bottom:calc(50dvh + 4px)}
 @media print{#nt-vi-panel{display:none!important}}
 """
 if "</head>" not in html:
@@ -467,6 +466,7 @@ js = r"""
   if(visible){positionControllerMenus();showMidiPanel(false);}
  }
  function openController(full=false){
+  window.ntCloseStagePanel?.();
   panel.classList.add('open');
   document.body.classList.add('ntvi-open');
   panel.classList.toggle('controller-full',!!full);

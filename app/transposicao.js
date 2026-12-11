@@ -84,12 +84,14 @@
  window.ntChangeTone=function(delta){
    const s=current();if(!s)return;
    steps=Math.max(-24,Math.min(24,steps+delta));
-   const y=window.scrollY;render(s);window.scrollTo(0,y);
+   const reading=document.getElementById("nt-chart-scroll");
+   const y=reading.scrollTop;render(s);reading.scrollTop=y;
    if(window.ntPresentationEnabled&&typeof window.ntSendSong==="function")window.ntSendSong(s);
  };
  window.ntResetTone=function(){
    const s=current();if(!s)return;
-   steps=0;const y=window.scrollY;render(s);window.scrollTo(0,y);
+   steps=0;const reading=document.getElementById("nt-chart-scroll");
+   const y=reading.scrollTop;render(s);reading.scrollTop=y;
    if(window.ntPresentationEnabled&&typeof window.ntSendSong==="function")window.ntSendSong(s);
  };
  window.ntCurrentTranspose=function(s){return transformed(s||current());};
@@ -106,13 +108,12 @@
    editingId=s.id;
    panel=document.createElement("section");
    panel.id="nt-stage-editor";
-   panel.style.cssText="position:fixed;inset:52px 12px 85px;z-index:1000;background:#202020;color:white;border:2px solid #6c9cbd;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 0 0 100vmax #0009;";
    const heading=document.createElement("strong");
    heading.textContent="✎ Editar cifra e letra — "+(s.title||"");
    const hint=document.createElement("small");
    hint.textContent="Editando a cifra original (tom "+(s.key||"não informado")+"). Alterações de tom feitas na apresentação não são gravadas automaticamente.";
    const metadata=document.createElement("div");
-   metadata.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px";
+   metadata.className="nt-stage-editor-fields";
    function field(label,value){
      const wrap=document.createElement("label");
      wrap.style.cssText="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:bold";

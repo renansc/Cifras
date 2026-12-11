@@ -9,7 +9,7 @@ if "NT_CIFRAS_MIDI_PLAYER_V1" in html:
 
 css = r"""
 /* NT_CIFRAS_MIDI_PLAYER_V1 */
-#nt-midi-panel{display:none;position:fixed;left:50%;bottom:62px;transform:translateX(-50%);width:min(560px,calc(100vw - 20px));max-height:calc(100vh - 100px);overflow:auto;z-index:1002;background:#17221a;color:#f3f6f3;border:1px solid #667968;border-radius:10px;padding:12px;box-shadow:0 8px 30px #000b;font:13px Arial,sans-serif}
+#nt-midi-panel{display:none;margin:6px 0;padding:9px;background:#17221a;color:#f3f6f3;border:1px solid #667968;border-radius:8px;font:13px Arial,sans-serif}
 #nt-midi-panel.open{display:block}
 #nt-midi-panel .ntm-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
 #nt-midi-panel .ntm-title{font-weight:bold;color:#c4ef9a}
@@ -23,7 +23,7 @@ css = r"""
 #nt-midi-panel input[type=range]{accent-color:#b8ff56}
 #nt-midi-panel label{display:flex;align-items:center;gap:5px;color:#d6e4d8;font-size:11px}
 #nt-midi-panel input[type=range]{width:90px}
-@media(max-width:600px){#nt-midi-panel{bottom:68px;padding:10px}#nt-midi-panel .ntm-row{gap:5px}#nt-midi-panel button{padding:8px}}
+@media(max-width:600px){#nt-midi-panel .ntm-row{gap:5px}}
 """
 
 button = '<button type="button" id="ntp-midi-open" title="Reproduzir arquivo MIDI">♫ MIDI</button>'
@@ -90,8 +90,10 @@ script = r"""
   midi.on('logs',message=>{if(typeof message==='string'&&/error|fail/i.test(message))status(message);});
   return midi;
  }
- open.addEventListener('click',()=>{panel.classList.toggle('open');});
- $('ntm-close').addEventListener('click',()=>panel.classList.remove('open'));
+ open.addEventListener('click',()=>{
+  if(panel.classList.toggle('open'))$('ntm-choose').focus();
+ });
+ $('ntm-close').addEventListener('click',()=>{panel.classList.remove('open');open.focus()});
  $('ntm-choose').addEventListener('click',()=>file.click());
  file.addEventListener('change',async()=>{
   const chosen=file.files&&file.files[0];if(!chosen)return;

@@ -40,6 +40,19 @@ principal.
 O menu pertence à aplicação estática Cifras. No site e no arquivo offline,
 as ações rodam no navegador com o armazenamento local e os seletores de arquivo.
 
+## Controles durante a leitura
+
+Ao abrir uma cifra, a barra inferior concentra Voltar, Anterior e Próxima,
+além de **Cifra**, **Áudio** e **Menu**. **Cifra** reúne tom, fonte, colunas,
+tema, anotações, edição e PDF. **Áudio** reúne YouTube, áudio local, arquivos
+MIDI e instrumento virtual. **Menu** reúne modo 2D/3D, menu principal e
+carrossel. Toque de novo no botão da seção para fechar os controles.
+
+A cifra rola numa área própria até a última linha. A barra, os controles
+expandidos e o teclado virtual reservam sua própria altura. O celular em
+retrato usa uma coluna e preserva a preferência de duas ou três colunas
+para quando houver largura suficiente.
+
 ## Excluir cifras e repertorios
 
 Abra **Gerir > Todas as cifras** em 2D ou **Gerenciar cifras** em 3D. Cada cifra possui a acao **EXCLUIR**. Para apagar

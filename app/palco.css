@@ -1,0 +1,196 @@
+/* Palco: o título, a cifra rolável e os controles ocupam linhas próprias. */
+#stage {
+ display: none;
+ height: 100vh;
+ height: 100dvh;
+ background: #f5f8f3;
+ color: #18231a;
+}
+#stage.on {
+ display: grid;
+ grid-template-rows: auto minmax(0, 1fr) auto;
+}
+#stage.dark {
+ background: #101b14;
+ color: #f4f8f2;
+}
+body.ntvi-open #stage {
+ height: 50vh;
+ height: 50dvh;
+}
+#bar {
+ min-width: 0;
+ padding: 9px max(12px, env(safe-area-inset-right)) 9px max(12px, env(safe-area-inset-left));
+ padding-top: max(9px, env(safe-area-inset-top));
+ background: #0b1711;
+ color: #d9f3db;
+ border-bottom: 1px solid #496853;
+}
+#stitle {
+ margin: 0;
+ font-size: clamp(13px, 1.8vw, 17px);
+ line-height: 1.35;
+ text-align: center;
+ overflow-wrap: anywhere;
+}
+#nt-chart-scroll {
+ overflow: auto;
+ min-width: 0;
+ overscroll-behavior: contain;
+}
+#chart {
+ --chart-max-columns: 3;
+ --chart-font-scale: 1;
+ width: 100%;
+ max-width: 1150px;
+ margin-inline: auto;
+ padding: clamp(12px, 3vw, 36px);
+ font: calc(var(--chart-font, 19px) * var(--chart-font-scale))/1.6 monospace;
+ column-gap: clamp(14px, 3vw, 34px);
+ column-rule: 1px solid #8c9d8f77;
+ overflow-wrap: anywhere;
+}
+#chart[data-columns="2"] { column-count: 2; max-width: 1500px; }
+#chart[data-columns="3"] { column-count: 3; max-width: 1900px; }
+#chart .line, #chart .chordline, #chart .cifra-line, #chart pre {
+ white-space: pre-wrap;
+}
+#float {
+ min-width: 0;
+ padding: 5px max(7px, env(safe-area-inset-right)) max(5px, env(safe-area-inset-bottom)) max(7px, env(safe-area-inset-left));
+ background: #101a14;
+ color: #eff7f0;
+ border-top: 1px solid #496853;
+}
+body.ntvi-open #float { padding-bottom: 5px; }
+.nt-stage-actions {
+ display: grid;
+ grid-template-columns: repeat(3, minmax(36px, 48px)) repeat(3, minmax(0, 1fr));
+ gap: 4px;
+ max-width: 580px;
+ margin-inline: auto;
+}
+#float button {
+ min-height: 38px;
+ padding: 5px 8px;
+ border: 1px solid #5a7863;
+ border-radius: 8px;
+ background: #26392b;
+ color: #f1f8f2;
+ font-size: 12px;
+ cursor: pointer;
+}
+#float button:hover, #float button[aria-expanded="true"], #float button[aria-pressed="true"] {
+ background: #365c44;
+ border-color: #84af91;
+}
+#float button:disabled {
+ opacity: .48;
+ cursor: default;
+}
+#float :focus-visible, #nt-chart-scroll:focus-visible {
+ outline: 2px solid #8dc4ff;
+ outline-offset: -2px;
+}
+#float .nt-stage-actions button {
+ min-width: 0;
+ min-height: 42px;
+ padding: 5px 2px;
+}
+.nt-stage-actions button span {
+ font-size: 20px;
+ line-height: 1;
+}
+.nt-stage-panel {
+ max-width: 920px;
+ max-height: min(38vh, 320px);
+ max-height: min(38dvh, 320px);
+ margin: 0 auto 5px;
+ padding: 7px 5px;
+ overflow: auto;
+ overscroll-behavior: contain;
+ border: 1px solid #405b48;
+ border-radius: 8px;
+ background: #18271d;
+}
+body.ntvi-open .nt-stage-panel {
+ max-height: min(20vh, 170px);
+ max-height: min(20dvh, 170px);
+}
+.nt-stage-panel[hidden] { display: none; }
+.nt-stage-tools {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 5px;
+}
+#nt-stage-chart-options:not([hidden]) {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: center;
+ gap: 7px 12px;
+}
+
+#nt-stage-editor {
+ position: fixed;
+ inset: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+ z-index: 1000;
+ display: flex;
+ flex-direction: column;
+ gap: 8px;
+ width: min(920px, calc(100% - 12px));
+ margin-inline: auto;
+ padding: 12px;
+ overflow: auto;
+ background: #202020;
+ color: white;
+ border: 2px solid #6c9cbd;
+ border-radius: 12px;
+ box-shadow: 0 0 0 100vmax #0009;
+}
+.nt-stage-editor-fields {
+ display: grid;
+ grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+ gap: 8px;
+}
+.nt-stage-editor-fields label { min-width: 0; }
+#nt-stage-editor > * { flex-shrink: 0; }
+
+@media (max-width: 979px) {
+ #chart { --chart-max-columns: 2; }
+}
+@media (max-width: 619px) {
+ #chart { --chart-max-columns: 1; --chart-font-scale: .87; }
+ .nt-stage-actions { grid-template-columns: repeat(3, minmax(36px, 42px)) repeat(3, minmax(0, 1fr)); }
+ .nt-stage-panel { padding: 6px 5px; }
+}
+@media (max-height: 430px) {
+ #stitle {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+ }
+ #float .nt-stage-actions button { min-height: 35px; }
+ .nt-stage-panel { max-height: 32dvh; }
+}
+@media print {
+ #stage.on {
+  display: block;
+  height: auto !important;
+  background: white;
+  color: black;
+ }
+ #bar, #float { display: none !important; }
+ #nt-chart-scroll { overflow: visible; }
+ #stage.dark .chordline, #stage.dark .chord { color: #0561bd; }
+ #stage.dark .note { background: #fff1cc; color: #8a4200; }
+ #chart {
+  max-width: none !important;
+  padding: 0;
+  color: black;
+  font-size: 11pt;
+  column-gap: 18pt;
+  column-rule: .5pt solid #aaa;
+ }
+ @page { size: A4 landscape; margin: 10mm; }
+}

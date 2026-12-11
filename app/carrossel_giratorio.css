@@ -40,4 +40,4 @@
 #nt-wheel.nt-wheel-compact .wheel-bottom{padding:7px;gap:6px}
 #nt-wheel.nt-wheel-compact .wheel-bottom button{padding:7px 9px;font-size:11px}
 #nt-wheel.nt-wheel-compact .wheel-hint{display:none}
-@media(max-width:700px){#nt-wheel.open.nt-wheel-compact{top:110px;height:min(60dvh,510px)}}
+@media(max-width:700px){#nt-wheel.open.nt-wheel-compact{top:clamp(44px,9dvh,72px);height:min(65dvh,510px,calc(100dvh - 78px))}}

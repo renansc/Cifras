@@ -16,7 +16,7 @@ const ntSections=[
 let ntLevel='main',ntItems=ntSections,ntIndex=0,ntCurrentRep=null,ntReturn=null;
 const ntEl=id=>document.getElementById(id);
 function ntIsOpen(){return ntEl('nt-app-menu').classList.contains('on')}
-function ntHasStage(){return !!(typeof sid!=='undefined'&&sid&&ntEl('stage')&&ntEl('stage').style.display==='block')}
+function ntHasStage(){return !!(typeof sid!=='undefined'&&sid&&ntEl('stage')&&ntEl('stage').classList.contains('on'))}
 let ntMode=localStorage.getItem('nt_navigation_mode')||'3d';
 function ntSetMode(mode){
  ntMode=mode;
