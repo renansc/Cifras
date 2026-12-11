@@ -5,7 +5,7 @@ target = Path("saida/NanotechSoft-Cifras.html")
 html = target.read_text(encoding="utf-8")
 
 MARK = "NT_CIFRAS_VIRTUAL_INSTRUMENT_V1"
-if MARK in html and "NT_CIFRAS_MIDI_BLE_V1" in html:
+if MARK in html and "NT_CIFRAS_ELECTRIC_BASS_V1" in html:
     print("Instrumento virtual já aplicado.")
     raise SystemExit(0)
 if MARK in html:
@@ -123,6 +123,7 @@ panel = r"""
      <option value="rhodes">Piano elétrico Rhodes</option>
      <option value="wurlitzer">Piano elétrico Wurlitzer</option>
      <option value="electric">Piano elétrico clássico</option>
+     <option value="bass">Contrabaixo elétrico</option>
      <option value="organ">Órgão drawbar</option>
      <option value="strings">Cordas</option>
      <option value="pad">Synth Pad</option>
@@ -155,11 +156,15 @@ js = r"""
 <script>
 /* NT_CIFRAS_VIRTUAL_INSTRUMENT_V1 */
 /* NT_CIFRAS_HARMONY_V2 — acordes ativos */
+/* NT_CIFRAS_ELECTRIC_BASS_V1 */
 (function(){
  const $=id=>document.getElementById(id);
  const panel=$('nt-vi-panel'),open=$('ntp-instrument-open'),keyboard=$('ntvi-keyboard');
  if(!panel||!open||!keyboard)return;
  let audio=null,master=null,reverbWet=null,chorusWet=null,delayWet=null,base=48,active=new Map(),midiHeld=new Map(),preset='piano',pendingRelayAck=null;
+ let bassWave=null;
+ const octaveBases={keyboard:48,bass:24};
+ const bassOpenStrings=new Set([28,33,38,43]);
  let peer=null,dataChannel=null,sessionCode="",qrStream=null,qrScanTimer=null,signalSocket=null,signalUrl="",sessionRole="",reconnectTimer=null,reconnectDelay=1000,renegotiating=false,intentionalDisconnect=false;
  const DEFAULT_SIGNAL_URL='wss://192.168.200.10:8766',SESSION_KEY='cifras-midi-session-v1',CLIENT_KEY='cifras-midi-client-v1',SIGNAL_KEY='cifras-midi-signal-url-v1';
  let clientId=localStorage.getItem(CLIENT_KEY);if(!clientId){clientId=crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2);localStorage.setItem(CLIENT_KEY,clientId)}
@@ -224,7 +229,7 @@ js = r"""
   if(!audio){
    const AC=window.AudioContext||window.webkitAudioContext;
    if(!AC){status('Este navegador não oferece suporte ao áudio Web Audio.');return false}
-   audio=new AC();master=audio.createGain();master.gain.value=Number($('ntvi-volume').value)/100;
+   audio=new AC();bassWave=null;master=audio.createGain();master.gain.value=Number($('ntvi-volume').value)/100;
    const dry=audio.createGain();dry.gain.value=1;master.connect(dry);dry.connect(audio.destination);
    const convolver=audio.createConvolver(),irLength=Math.floor(audio.sampleRate*2.1),ir=audio.createBuffer(2,irLength,audio.sampleRate);
    for(let ch=0;ch<2;ch++){const data=ir.getChannelData(ch);for(let i=0;i<irLength;i++){const fade=Math.pow(1-i/irLength,2.7);data[i]=(Math.random()*2-1)*fade;}}
@@ -236,8 +241,40 @@ js = r"""
   if(audio.state==='suspended')audio.resume().catch(error=>status('Áudio interno: '+error.message));
   return true;
  }
+ function makeBassVoice(frequency,velocity){
+  const now=audio.currentTime;
+  const touch=velocity/127;
+  const peak=Math.max(0.0002,0.29*Math.pow(touch,1.16));
+  const gain=audio.createGain();
+  const filter=audio.createBiquadFilter();
+  const string=audio.createOscillator();
+  if(!bassWave){
+   // Fundamental e parciais de uma corda dedilhada, lidos pelo captador.
+   const harmonics=Float32Array.of(0,1,0.43,0.22,0.13,0.084,0.045,0.025,0.013);
+   bassWave=audio.createPeriodicWave(new Float32Array(harmonics.length),harmonics);
+  }
+  string.setPeriodicWave(bassWave);
+  string.frequency.value=frequency;
+  filter.type='lowpass';
+  filter.Q.value=0.68;
+  const bodyCutoff=Math.min(2000,Math.max(130,frequency*3.2));
+  const attackCutoff=Math.min(5800,Math.max(bodyCutoff,frequency*(5+8*touch)));
+  filter.frequency.setValueAtTime(attackCutoff,now);
+  filter.frequency.exponentialRampToValueAtTime(bodyCutoff,now+0.16);
+  gain.gain.setValueAtTime(0.0001,now);
+  gain.gain.exponentialRampToValueAtTime(peak,now+0.008);
+  gain.gain.exponentialRampToValueAtTime(Math.max(0.00012,peak*0.57),now+0.14);
+  gain.gain.setTargetAtTime(0.0001,now+0.14,0.61);
+  string.connect(filter);
+  filter.connect(gain);
+  gain.connect(master);
+  string.start(now);
+  return {gain,filter,oscillators:[string],release:0.11};
+ }
  function makeVoice(note,velocity){
-  const freq=440*Math.pow(2,(note-69)/12),now=audio.currentTime;
+  const freq=440*Math.pow(2,(note-69)/12);
+  if(preset==='bass')return makeBassVoice(freq,velocity);
+  const now=audio.currentTime;
   const gain=audio.createGain(),filter=audio.createBiquadFilter();
   const cutoffs={piano:5200,grand:6800,rhodes:6200,wurlitzer:4800,electric:3800,organ:10500,strings:7200,pad:5200,lead:7600,pluck:6500};
   filter.type='lowpass';filter.frequency.value=cutoffs[preset]||6000;filter.Q.value=preset==='wurlitzer'?1.8:0.7;
@@ -338,7 +375,7 @@ js = r"""
   releaseAll();keyboard.innerHTML='';
   white.forEach((semi,i)=>{
    const note=base+semi,el=document.createElement('div');el.className='ntvi-white';el.dataset.note=note;
-   if(semi%12===0)el.textContent=noteName(note);
+   if(semi%12===0||(preset==='bass'&&bassOpenStrings.has(note)))el.textContent=noteName(note);
    keyboard.appendChild(el);wire(el,note);
   });
   black.forEach(semi=>{
@@ -488,7 +525,17 @@ js = r"""
  $('ntvi-close').addEventListener('click',()=>{releaseAll();stopQrScan();showMidiPanel(false);showNetworkPanel(false);panel.classList.remove('open','controller-full');document.body.classList.remove('ntvi-open')});
  $('ntvi-oct-down').addEventListener('click',()=>{base=Math.max(24,base-12);render()});
  $('ntvi-oct-up').addEventListener('click',()=>{base=Math.min(84,base+12);render()});
- $('ntvi-preset').addEventListener('change',e=>{preset=e.target.value;status('Timbre selecionado: '+e.target.options[e.target.selectedIndex].text)});
+ $('ntvi-preset').addEventListener('change',event=>{
+  const previous=preset==='bass'?'bass':'keyboard';
+  preset=event.target.value;
+  const next=preset==='bass'?'bass':'keyboard';
+  if(next!==previous){
+   octaveBases[previous]=base;
+   base=octaveBases[next];
+   render();
+  }
+  status('Timbre selecionado: '+event.target.selectedOptions[0].textContent);
+ });
  $('ntvi-volume').addEventListener('input',e=>{if(master)master.gain.setTargetAtTime(Number(e.target.value)/100,audio.currentTime,0.015)});
  $('ntvi-reverb').addEventListener('input',e=>{if(reverbWet)reverbWet.gain.setTargetAtTime(Number(e.target.value)/100*0.65,audio.currentTime,0.02)});
  $('ntvi-chorus').addEventListener('input',e=>{if(chorusWet)chorusWet.gain.setTargetAtTime(Number(e.target.value)/100*0.45,audio.currentTime,0.02)});

@@ -281,6 +281,20 @@ um Chromium já instalado. O teste usa Web Audio do navegador e portas MIDI
 simuladas para verificar comandos, polifonia, troca de porta, entrada RTP
 exposta pelo sistema, encaminhamento Wi-Fi e pacotes BLE MIDI.
 
+### Contrabaixo elétrico
+
+Abra **Instrumento MIDI > Timbre > Contrabaixo elétrico**. O teclado virtual
+começa em C1–B2 e marca as notas das cordas soltas de um baixo de quatro
+cordas, E1, A1, D2 e G2. Os botões de oitava mudam o alcance do teclado
+virtual. No controlador físico, use as oitavas do próprio aparelho para
+enviar notas nessa região.
+
+Para usar um teclado MIDI, ative o áudio no Cifras, abra **MIDI**, atualize
+os dispositivos e escolha o teclado em **Entrada MIDI**. Em **Tocar entrada
+em**, selecione **Sintetizador interno**. A intensidade das teclas muda o
+volume e o brilho do ataque. O som é sintetizado no navegador com Web Audio,
+sem downloads de amostras, plugins pagos ou DAW.
+
 ### Acordes no teclado virtual
 
 O visor ao lado do volume mostra o nome do acorde enquanto as notas são

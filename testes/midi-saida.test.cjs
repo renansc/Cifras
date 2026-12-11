@@ -91,12 +91,39 @@ async function scenario(browser, permission='granted', network=false, bluetooth=
   }
   window.midiFixture=midi;
   window.audioCalls={starts:0,stops:0};
+  window.bassCalls={waves:0,frequencies:[],releases:0,levels:[]};
+  const originalWave=AudioContext.prototype.createPeriodicWave;
+  AudioContext.prototype.createPeriodicWave=function(...args){
+   window.bassCalls.waves++;
+   return originalWave.apply(this,args);
+  };
+  const originalGain=AudioContext.prototype.createGain;
+  AudioContext.prototype.createGain=function(){
+   const node=originalGain.call(this);
+   const ramp=node.gain.exponentialRampToValueAtTime.bind(node.gain);
+   node.gain.exponentialRampToValueAtTime=(value,time)=>{
+    window.bassCalls.levels.push(value);
+    return ramp(value,time);
+   };
+   return node;
+  };
   const original=AudioContext.prototype.createOscillator;
   AudioContext.prototype.createOscillator=function(){
    const oscillator=original.call(this);
+   let usesCustomWave=false;
+   const applyWave=oscillator.setPeriodicWave.bind(oscillator);
+   oscillator.setPeriodicWave=wave=>{usesCustomWave=true;return applyWave(wave)};
    const start=oscillator.start.bind(oscillator),stop=oscillator.stop.bind(oscillator);
-   oscillator.start=(...args)=>{window.audioCalls.starts++;return start(...args)};
-   oscillator.stop=(...args)=>{window.audioCalls.stops++;return stop(...args)};
+   oscillator.start=(...args)=>{
+    window.audioCalls.starts++;
+    if(usesCustomWave)window.bassCalls.frequencies.push(oscillator.frequency.value);
+    return start(...args);
+   };
+   oscillator.stop=(...args)=>{
+    window.audioCalls.stops++;
+    if(usesCustomWave)window.bassCalls.releases++;
+    return stop(...args);
+   };
    return oscillator;
   };
  },{permission,network,bluetooth});
@@ -316,7 +343,50 @@ async function run(browser){
  await waitText(ble.page,midiId('state'),'Bluetooth MIDI desconectado');
  assert.deepEqual(ble.errors,[]);
  await ble.context.close();
- console.log('MIDI: Web Audio, entrada do sintetizador, mensagens, diagnóstico, troca de porta, BLE e LAN simulados.');
+ const bass=await scenario(browser);
+ const timbre=bass.page.locator('#ntvi-preset');
+ const range=bass.page.locator('#ntvi-oct-label');
+ await bass.page.locator('#ntvi-oct-up').click();
+ assert.equal(await range.textContent(),'C4–B5');
+ await timbre.selectOption('bass');
+ assert.equal(await range.textContent(),'C1–B2');
+ for(const [note,label] of [[28,'E1'],[33,'A1'],[38,'D2'],[43,'G2']]){
+  assert.equal(await bass.page.locator('[data-note="'+note+'"]').textContent(),label);
+ }
+ await bass.page.locator('[data-note="28"]').tap();
+ const touch=await bass.page.evaluate(()=>window.bassCalls);
+ assert.equal(touch.waves,1);
+ assert.ok(Math.abs(touch.frequencies[0]-41.2034)<0.01);
+ assert.equal(touch.releases,1);
+ await bass.page.locator('#ntvi-oct-up').click();
+ await timbre.selectOption('piano');
+ assert.equal(await range.textContent(),'C4–B5');
+ await timbre.selectOption('bass');
+ assert.equal(await range.textContent(),'C2–B3');
+ await bass.page.locator('#ntvi-midi-toggle').click();
+ await bass.page.locator(midiId('refresh')).click();
+ await bass.page.locator(midiId('input-port')).selectOption('input');
+ async function playBassFromMidi(velocity){
+  return bass.page.evaluate(velocity=>{
+   const input=window.midiFixture.inputs.get('input');
+   const offset=window.bassCalls.levels.length;
+   input.onmidimessage({data:new Uint8Array([0x90,28,velocity])});
+   const level=Math.max(...window.bassCalls.levels.slice(offset));
+   input.onmidimessage({data:new Uint8Array([0x80,28,0])});
+   return level;
+  },velocity);
+ }
+ const soft=await playBassFromMidi(35);
+ const strong=await playBassFromMidi(115);
+ assert.ok(soft>0&&strong>soft*3);
+ const fromMidi=await bass.page.evaluate(()=>window.bassCalls);
+ assert.equal(fromMidi.waves,1,'a mesma forma de onda é reutilizada no contexto');
+ assert.equal(fromMidi.frequencies.length,3);
+ assert.ok(fromMidi.frequencies.every(frequency=>Math.abs(frequency-41.2034)<0.01));
+ assert.equal(fromMidi.releases,3);
+ assert.deepEqual(bass.errors,[]);
+ await bass.context.close();
+ console.log('MIDI: entrada, BLE e LAN simulados. Contrabaixo: E1, velocity e soltura verificadas pelo toque e por MIDI.');
 }
 
 (async()=>{
