@@ -3362,7 +3362,11 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
   if(prefs.destination==='lan')return networkReady()?'Canal MIDI da rede local aberto.':'Rede local: conecte os aparelhos pelo menu Wi-Fi.';
   if(prefs.destination==='rtp'){
    if(rtpOutput)return 'RTP conectado à sessão '+rtpOutput.name+'. Confirme a entrada no REAPER.';
-   return rtpMessage||'Confira o endereço da ponte e toque em Conectar RTP.';
+   return rtpMessage||(
+    rtpInvite?.origin===$('rtp-address').value
+     ?'Convite carregado. Toque em Conectar RTP.'
+     :'Abra o link do controlador para carregar o convite.'
+   );
   }
   if(prefs.destination==='ble'){
    if(bleConnecting)return 'Aguardando a escolha ou o pareamento Bluetooth MIDI.';
@@ -3638,13 +3642,21 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
    return;
   }
   lastError='';
-  rtpMessage='Abrindo ponte e negociando a sessão RTP…';
+  rtpMessage='Abrindo a ponte em '+url.host+'…';
   const socket=new WebSocket(rtpInvite.href);
   rtpSocket=socket;
+  let bridgeReached=false;
+  let serverError='';
   const timeout=setTimeout(()=>{
    if(rtpSocket===socket&&!rtpOutput)socket.close();
   },12000);
   refreshStatus();
+  socket.onopen=()=>{
+   if(rtpSocket!==socket)return;
+   bridgeReached=true;
+   rtpMessage='Ponte aberta. Aguardando a sessão RTP do notebook…';
+   refreshStatus();
+  };
   socket.onmessage=event=>{
    if(rtpSocket!==socket||typeof event.data!=='string')return;
    let reply;
@@ -3661,21 +3673,25 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
     rtpMessage='';
     record('RTP conectado · '+reply.name);
    }else if(reply?.type==='error'&&typeof reply.message==='string'){
-    rtpMessage=reply.message;
-    record('Erro RTP · '+rtpMessage);
+    serverError=reply.message;
+    rtpMessage=serverError;
+    record('Erro RTP · '+serverError);
    }
    refreshStatus();
   };
   socket.onclose=()=>{
    clearTimeout(timeout);
    if(rtpSocket!==socket)return;
+   const connected=Boolean(rtpOutput);
    if(rtpOutput)rtpOutput.state='disconnected';
    stopPlaying();
    rtpSocket=null;
    rtpOutput=null;
-   rtpMessage=rtpMessage==='Abrindo ponte e negociando a sessão RTP…'
-    ?'Sem resposta da ponte. Confira o endereço, abra seu HTTPS neste navegador e permita o acesso à rede local.'
-    :rtpMessage||'Conexão RTP encerrada. Toque em Conectar RTP para retomar.';
+   if(serverError)rtpMessage=serverError;
+   else if(connected)rtpMessage='Conexão RTP encerrada. Toque em Conectar RTP para retomar.';
+   else if(bridgeReached)rtpMessage='A ponte respondeu, mas a sessão RTP do notebook não abriu.';
+   else rtpMessage='A ponte em '+url.host+' não respondeu ao navegador. Abra o link do controlador no Chrome e confira a rede Wi-Fi e o certificado local.';
+   record(rtpMessage);
    refreshStatus();
   };
  }

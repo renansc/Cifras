@@ -526,8 +526,15 @@ async function checkRtp(browser){
     window.rtpUrl=url;
     queueMicrotask(()=>{
      this.readyState=1;
-     this.onmessage({data:JSON.stringify({type:'ready',name:'Sessão de teste'})});
+     this.onopen?.();
     });
+    window.finishRtpHandshake=()=>{
+     this.onmessage({data:JSON.stringify({type:'ready',name:'Sessão de teste'})});
+    };
+    window.rejectRtpInvite=()=>{
+     this.onmessage({data:JSON.stringify({type:'error',message:'Convite expirado.'})});
+     this.close();
+    };
    }
    send(bytes){window.rtpMessages.push([...bytes]);}
    close(){this.readyState=3;window.rtpClosed=true;this.onclose?.();}
@@ -545,6 +552,8 @@ async function checkRtp(browser){
  assert.equal(await page.evaluate(()=>window.rtpUrl),undefined);
  await address.fill(new URL(invite).origin);
  await page.locator(midiId('rtp-connect')).click();
+ await waitText(page,midiId('state'),'Ponte aberta.');
+ await page.evaluate(()=>finishRtpHandshake());
  await waitText(page,midiId('state'),'RTP conectado à sessão');
  assert.equal(await page.evaluate(()=>rtpUrl),invite);
  await page.getByText('Diagnóstico MIDI',{exact:true}).click();
@@ -558,6 +567,10 @@ async function checkRtp(browser){
  const sent=await page.evaluate(()=>rtpMessages);
  assert.deepEqual(sent.slice(2),[[0x90,62,100],[0x80,62,0],[0xb0,64,0],[0xb0,123,0],[0xb0,120,0]]);
  assert.equal(await page.evaluate(()=>rtpClosed),true);
+ await page.locator(midiId('rtp-connect')).click();
+ await waitText(page,midiId('state'),'Ponte aberta.');
+ await page.evaluate(()=>rejectRtpInvite());
+ await waitText(page,midiId('state'),'Convite expirado.');
  assert.deepEqual(errors,[]);
  await context.close();
 }

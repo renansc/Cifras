@@ -111,12 +111,21 @@ class Handler(BaseHTTPRequestHandler):
 
     def handle_rtp(self, token):
         self.close_connection = True
-        if not rtp_target or not hmac.compare_digest(token.encode(), rtp_key.encode()):
-            self.send_error(404, "Ponte RTP indisponível ou endereço inválido.")
+        if not rtp_target:
+            self.send_error(404, "Ponte RTP desativada.")
             return
         if not self.upgrade_websocket():
             return
         sock = self.connection
+        peer = self.client_address[0]
+        if not hmac.compare_digest(token.encode(), rtp_key.encode()):
+            print(f"[CIFRAS RTP] Convite inválido recebido de {peer}.", flush=True)
+            ws_send(sock, json.dumps({
+                "type": "error",
+                "message": "A ponte respondeu, mas o convite expirou ou está incorreto. Abra o link atual do controlador.",
+            }))
+            return
+        print(f"[CIFRAS RTP] Controlador de {peer} chegou à ponte. Negociando RTP.", flush=True)
         if not rtp_slot.acquire(blocking=False):
             ws_send(sock, json.dumps({"type": "error", "message": "A ponte RTP está em uso por outro controlador."}))
             return
@@ -157,6 +166,20 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         request_url = urlsplit(self.path)
+        if rtp_target and request_url.path.startswith("/controlador/"):
+            token = request_url.path.split("/", 2)[2]
+            if not hmac.compare_digest(token.encode(), rtp_key.encode()):
+                self.send_error(403, "Convite expirado. Abra o link atual do controlador.")
+                return
+            bridge = f"wss://{ADVERTISE_IP}:{PORT}/rtp/{rtp_key}"
+            self.send_response(302)
+            self.send_header("Location", f"/cifras.html#rtp={quote(bridge, safe='')}")
+            self.send_header("Referrer-Policy", "no-referrer")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            print(f"[CIFRAS RTP] Link do controlador aberto por {self.client_address[0]}.", flush=True)
+            return
         if request_url.path.startswith("/rtp/"):
             self.handle_rtp(request_url.path.split("/", 2)[2])
             return
@@ -329,7 +352,7 @@ def main():
         print(f"Sessão RTP de destino: {rtp_target[0]}:{rtp_target[1]}")
         bridge = f"wss://{ip}:{PORT}/rtp/{rtp_key}"
         print(f"Endereço da ponte RTP para colar no Cifras: {bridge}")
-        print(f"Link do controlador para o tablet: https://{ip}:{PORT}/cifras.html#rtp={quote(bridge, safe='')}")
+        print(f"Link do controlador para o tablet: https://{ip}:{PORT}/controlador/{rtp_key}")
     print("Mantenha este terminal aberto durante a conexão. Ctrl+C encerra o serviço.", flush=True)
     server.serve_forever()
 

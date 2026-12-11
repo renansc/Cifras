@@ -254,6 +254,12 @@ produzirá o som. [Manual RTP do TouchDAW](https://xmmc.de/touchdaw/man_midi_rtp
 
 ### Teclado do Cifras no REAPER por RTP-MIDI
 
+No notebook testado com o Galaxy, abra o **Link do controlador da ponte
+em 192.168.200.10:8765**. Ele preenche o endereço e o convite da sessão.
+Toque em **Conectar RTP** e use a faixa do REAPER que recebe **Renan-Note**.
+Nesse fluxo, a ponte usa TCP 8765 e o rtpMIDI usa UDP 5004/5005. O link
+funciona enquanto a ponte estiver rodando e o convite estiver ativo.
+
 O teclado virtual do tablet envia notas à ponte do Cifras por WebSocket. A
 ponte entra na sessão do **rtpMIDI** como participante **Cifras** e entrega
 as notas ao REAPER pela porta MIDI da sessão. O áudio é gerado no REAPER.
@@ -283,7 +289,10 @@ as notas ao REAPER pela porta MIDI da sessão. O áudio é gerado no REAPER.
    ponte, com /rtp/ e a chave. Permita o acesso à rede local se solicitado.
    O Cifras guarda a chave apenas na sessão da aba e a usa somente com
    o endereço do convite. A chave padrão muda ao reiniciar a ponte.
-   Compartilhe o link apenas com o controlador.
+   Compartilhe o link apenas com o controlador. O painel MIDI mostra
+   quando o convite foi carregado e se a ponte respondeu antes de abrir
+   a sessão RTP. O terminal da ponte registra a chegada do tablet e a
+   abertura da sessão, sem exibir a chave no log de conexão.
 4. No REAPER, abra **Options > Preferences > Audio > MIDI Devices** e
    habilite a entrada com o nome da sessão do rtpMIDI. Use **Insert >
    Virtual instrument on new track**, selecione **ReaSynth** e escolha
