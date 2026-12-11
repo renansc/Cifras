@@ -1,284 +1,618 @@
-from pathlib import Path
+ÂÉEj)^vÚ-­©ì•«^f)İ¦¸œ›ÛH]Xˆ[\Ü]š[\Ü™B‚\™Ù]H]
+œØZYKÓ˜[›İXÚÛÙPÚYœ˜\Ëš[ŠBš[H\™Ù]œ™XYİ^
+[˜ÛÙ[™ÏH]‹NŠB‚“PT’ÈH“•ĞÒQ”T×Õ’T•PSÒS”Õ•SQS•ÕŒH‚šYˆPT’È[ˆ[[™“•ĞÒQ”T×ÒT“SÓ–WÕŒHˆ[ˆ[‚ˆš[
+’[œİ[Y[Èš\X[°èH\XØYËˆŠBˆ˜Z\ÙHŞ\İ[Q^]
+
+BšYˆPT’È[ˆ[‚ˆš[
+]X[^˜[™ÈÈ[œİ[Y[Èš\X[^\İ[K‹‹ˆŠBˆÜÜ×ÛX\šÙ\H‹Êˆ•ĞÒQ”T×Õ’T•PSÒS”Õ•SQS•ÕŒH8 %^[İ]XÛYÈ[™™\š[ÜˆL	H
+‹È‚ˆÜÜ×Ø]Z[™š[™
+ÜÜ×ÛX\šÙ\ŠBˆYˆÜÜ×Ø]L‚ˆİ[WØ]Z[œ™š[™
+İ[H‹ÜÜ×Ø]
+Bˆİ[WÙ[™Z[™š[™
+Üİ[Oˆ‹ÜÜ×Ø]
+BˆYˆİ[WØ]L[™İ[WÙ[™L‚ˆ[Z[Îœİ[WØ]JÚ[Üİ[WÙ[™
+Û[ŠÜİ[OˆŠN—Bˆ[™[Ø]Z[™š[™
+	Ï]ˆYH›]šK\[™[‰ÊBˆYˆ[™[Ø]L‚ˆ\Lˆ›ÜˆÚÙ[ˆ[ˆ™K™š[™]\Š‰Ï]—–×—JŸÙ]—Ê‰Ë[Ü[™[Ø]—K™K’JN‚ˆYˆÚÙ[‹™Ü›İ\
+
+K›İÙ\Š
+Kœİ\İÚ]
+Ù]ˆŠN‚ˆ\OLBˆ[ÙN‚ˆ\
+ÏLBˆYˆ\OL‚ˆ[™[Ù[™\[™[Ø]
+İÚÙ[‹™[™
 
-target = Path("saida/NanotechSoft-Cifras.html")
-html = target.read_text(encoding="utf-8")
+Bˆ[Z[Îœ[™[Ø]JÚ[Ü[™[Ù[™—Bˆœ™XZÂˆœ×Ø]Z[™š[™
+‹Êˆ•ĞÒQ”T×Õ’T•PSÒS”Õ•SQS•ÕŒH
+‹ÈŠBˆYˆœ×Ø]L‚ˆXZ[—Ø]Z[œ™š[™
+ØÜš\‹œ×Ø]
+Bˆ\—Ø]Z[œ™š[™
+ØÜš\‹XZ[—Ø]
+Bˆœ×Ù[™Z[™š[™
+ÜØÜš\ˆ‹œ×Ø]
+BˆYˆ\—Ø]L[™œ×Ù[™L‚ˆ[Z[Îœ\—Ø]JÚ[Úœ×Ù[™
+Û[ŠÜØÜš\ˆŠN—Bˆ[Z[œ™\XÙJ	È]Ûˆ\OH˜]ÛˆˆYH›Z[œİ[Y[[Ü[ˆˆ]OHXœš\ˆ[œİ[Y[Èš\X[¸¦jÈS”Õ•SQS•ÏØ]Û‰Ëˆ‹JB‚˜]Û—Ø[˜ÚÜˆH	Ï]Ûˆ\OH˜]ÛˆˆYH›[ZYK[Ü[ˆˆ]OH”™\›Ù^š\ˆ\œ]Z]›ÈRQH¸¦jÈRQOØ]Û‰ÂšYˆ]Û—Ø[˜ÚÜˆ›İ[ˆ[‚ˆ˜Z\ÙHŞ\İ[Q^]
+‘T”“Îˆ°èÛÈ[˜ÛÛ™ZHÈ›İ0èÛÈÈ^Y\ˆRQKˆŠBš[H[œ™\XÙJ]Û—Ø[˜ÚÜ‹]Û—Ø[˜ÚÜˆ
+È	×ˆ]Ûˆ\OH˜]ÛˆˆYH›Z[œİ[Y[[Ü[ˆˆ]OHXœš\ˆ[œİ[Y[Èš\X[¸¦jÈS”Õ•SQS•ÏØ]Û‰ËJB‚˜ÜÜÈHˆˆˆ‚‹Êˆ•ĞÒQ”T×Õ’T•PSÒS”Õ•SQS•ÕŒH8 %^[İ]XÛYÈ[™™\š[ÜˆL	H
+‹ÂˆÛ]šK\[™[Ù\Ü^N››Û™NÜÜÚ][Û™š^YÛYŒÜšYÚŒØ›İÛNŒİÜ˜]]ÎİÚYŒLÎÚZYÚLšÚZYÚLšŞ‹Z[™^ŒLŒØ˜XÚÙÜ›İ[™ˆÌÌLŒØÛÛÜˆÙŒ™ŒÙ›ÛŒM\šX[Ø[œË\Ù\šYÜY[™ÎŒÛİ™\™›İÎšY[İİXÚXXİ[Ûœ[‹^_BˆÛ]šK\[™[›Ü[Ù\Ü^N™›^Ø[YÛ‹Z][\Îœİ™]ÚÚ\İYKXÛÛ[™›^Y[™BˆÛ]šK\[™[˜ÛÛ›Û\‹Y[Ú[œÙ]ŒİÚYŒLÎÚZYÚŒLšÚZYÚŒLšØ›Ü™\‹\˜Y]\ÎŒŞ‹Z[™^ŒÌBˆÛ]šK\[™[˜ÛÛ›Û\‹Y[›šK\Ú[Ø›Ü™\‹\˜Y]\ÎŒÜY[™ÎŒLœMBˆÛ]šK\[™[˜ÛÛ›Û\‹Y[›šKZÙ^X›Ø\™]Ü˜\ÜY[™ÎÜLBˆÛ]šK\[™[›šK\Ú[Ø›Ş\Ú^š[™Î˜›Ü™\‹X›ŞİÚYŒL	NÚZYÚŒL	NÛZ[‹ZZYÚŒØ˜XÚÙÜ›İ[™›[™X\‹YÜ˜YY[
+MYYËÌXLÌŒËÌÌMÌLJNØ›Ü™\Œ\ÛÛYÍŒÍ˜Ø›Ü™\‹X›İÛNŒØ›Ü™\‹\˜Y]\ÎŒMMÜY[™ÎÜL\Ø›Ş\ÚYİÎŒNÌÌÙ\Ü^N™›^Ù›^Y\™Xİ[Û˜ÛÛ[[ÙØ\ŒÜBˆÛ]šK\[™[›šKZXYÙ\Ü^N™›^Ø[YÛ‹Z][\Î˜Ù[\ÙØ\Ù›^]Ü˜\››İÜ˜\ÛX\™Ú[ŒÛZ[‹ZZYÚŒBˆÛ]šK\[™[›šK]]^Ù›Û]ÙZYÚØÛÛÜˆØÍYXNÙ›Û\Ú^™NŒLÜÙ›^ŒNİÚ]K\ÜXÙN››İÜ˜\BˆÛ]šK\[™[]Û‹Û]šK\[™[Ù[XİØ˜XÚÙÜ›İ[™ˆÌŒØŒ˜ÎØ›Ü™\Œ\ÛÛYÍÍ˜ØÛÛÜˆÙ™™Ø›Ü™\‹\˜Y]\ÎÜÜY[™Îœ\Ù›Û\Ú^™NŒL\Ù›Û]ÙZYÚÌBˆÛ]šK\[™[]ÛØİ\œÛÜœÚ[\ŸBˆÛ]šK\[™[]Û˜Xİ]™^Ø˜XÚÙÜ›İ[™ˆØ™MØÛÛÜˆÌLŒLßBˆÛ]šK\[™[›šKXÛÛ›ÛŞÙ\Ü^N™›^Ø[YÛ‹Z][\Î˜Ù[\ÙØ\ÜÙ›^]Ü˜\››İÜ˜\ÛX\™Ú[ŒÛZ[‹ZZYÚŒÌBˆÛ]šK\[™[X™[Ù\Ü^N™›^Ø[YÛ‹Z][\Î˜Ù[\ÙØ\\ØÛÛÜˆÙÙM™Ù›Û\Ú^™NŒLİÚ]K\ÜXÙN››İÜ˜\BˆÛ]šK\[™[[œ]İ\O\˜[™ÙW^ØXØÙ[XÛÛÜˆØ™MİÚYÍ\BˆÛ]šK\[™[›šKYY™™XİÈ[œ]İÚYNBˆÛ]šK\[™[›šK[Øİ]™^Ù\Ü^N™›^Ø[YÛ‹Z][\Î˜Ù[\ÙØ\BˆÛ]šK\[™[›šK[Øİ]™Hİ›Û™ŞÛZ[‹]ÚYŒÍœİ^X[YÛ˜Ù[\ØÛÛÜˆØÍYXNÙ›Û\Ú^™NŒLBˆÛ]šK\[™[›šKZ\›[Û^Ù\Ü^N™›^Ø[YÛ‹Z][\Î˜Ù[\ÙØ\\ÛZ[‹]ÚYŒL\ÛX^]ÚYŒÌÙ›^ŒNÛİ™\™›İÎšY[ØÛÛÜˆÙÙM™Ù›Û\Ú^™N\BˆÛ]šK\[™[›šKZ\›[ÛHÜ[ØÛÛÜˆØXÙ˜Ù›Û\Ú^™NÙ›Û]ÙZYÚÌİÚ]K\ÜXÙN››İÜ˜\BˆÛ]šK\[™[›šKZ\›[ÛHİ›Û™ŞØÛÛÜˆÙ™YÙ›Û\Ú^™NŒL\İÚ]K\ÜXÙN››İÜ˜\Ûİ™\™›İÎšY[İ^[İ™\™›İÎ™[\Ú\ßBˆÛ]šK\[™[›šKZ\›[ÛHÛX[ØÛÛÜˆØXÙ˜Ù›Û\Ú^™N\İÚ]K\ÜXÙN››İÜ˜\Ûİ™\™›İÎšY[İ^[İ™\™›İÎ™[\Ú\ßBˆÛ]šK\[™[›šKYY™™XİŞÙ\Ü^N™›^Ø[YÛ‹Z][\Î˜Ù[\ÙØ\ŒLœÛZ[‹ZZYÚŒŒœBˆÛ]šK\[™[›šKYY™™XİÈX™[Ù\Ü^N™›^Ø[YÛ‹Z][\Î˜Ù[\ÙØ\ØÛÛÜˆÙÙM™Ù›Û\Ú^™N\İÚ]K\ÜXÙN››İÜ˜\BˆÛ]šK\[™[›šKYY™™XİÈ[œ]ØXØÙ[XÛÛÜˆØ™MİÚY\BˆÛ]šK\[™[›šK\İ]\ŞÙ\Ü^N››Û™_BˆÛ]šK\[™[›šK[™]ÛÜšŞÙ\Ü^N››Û™NÙ›^Y\™Xİ[Û˜ÛÛ[[ÙØ\\ÜY[™ÎœØ˜XÚÙÜ›İ[™ˆÌŒMÌLØ›Ü™\Œ\ÛÛYÍMMÌMXØ›Ü™\‹\˜Y]\ÎÛX^ZZYÚŒÍ	NÛİ™\™›İÎ˜]]ßBˆÛ]šK\[™[›šK[™]ÛÜšË›Ü[Ù\Ü^N™›^ÜÜÚ][Û˜XœÛÛ]NÚ[œÙ]œÍŞ‹Z[™^ŒÌÛX^ZZYÚ››Û™NÛİ™\™›İÎ˜]]ÎØ˜XÚÙÜ›İ[™ˆÌŒMÌLÎØ›Ş\ÚYİÎŒÌÜY[™ÎŒLBˆÛ]šK\[™[›šK[™]ÛÜšË\›İŞÙ\Ü^N™›^ÙØ\\Ø[YÛ‹Z][\Î˜Ù[\Ù›^]Ü˜\Ü˜\BˆÛ]šK\[™[›šK[™]ÛÜšÈ^\™X^Ø›Ş\Ú^š[™Î˜›Ü™\‹X›ŞİÚYŒL	NÚZYÚŒœÜ™\Ú^™N™\XØ[Ø˜XÚÙÜ›İ[™ˆÌÌLØÛÛÜˆÙ™YØ›Ü™\Œ\ÛÛYÍÍ˜Ø›Ü™\‹\˜Y]\ÎœÜY[™ÎœÙ›ÛŒL[Û›ÜÜXÙ_BˆÛ]šK\[™[›šK[™]ÛÜšÈ^\™X^Ù\Ü^N››Û™_BˆÛ]šK\[™[›šK[™]ÛÜšË›X[X[[[ÙH^\™X^Ù\Ü^N˜›ØÚßBˆÛ]šK\[™[›šK[™]ÛÜšÈÛX[ØÛÛÜˆØXÙ˜Ù›Û\Ú^™NŒLBˆÛ]šK\[™[›šK[™]\İ]^ØÛÛÜˆØÍYXNÙ›Û\Ú^™NŒLÙ›Û]ÙZYÚÌBˆÛ]šK\[™[›šKXÛÙX›ŞÙ\Ü^N™›^Ø[YÛ‹Z][\Î˜Ù[\ÙØ\Ù›^]Ü˜\Ü˜\ÜY[™ÎœØ˜XÚÙÜ›İ[™ˆÌMÌXNØ›Ü™\Œ\ÛÛYÍMMÌMXØ›Ü™\‹\˜Y]\ÎBˆÛ]šK\[™[›šKXÛÙX›ŞÜ[Ù›Û\Ú^™N\ØÛÛÜˆØXÙ˜Ù›Û]ÙZYÚÌBˆÛ]šK\[™[›šKXÛÙX›Şİ›Û™ŞÙ›ÛŒœ[Û›ÜÜXÙNÛ]\‹\ÜXÚ[™ÎŒÜØÛÛÜˆÙ™YBˆÛ]šK\[™[›šKXÛÙX›ŞÛX[Ù›Û\Ú^™N\ØÛÛÜˆØXÙ˜Ù›^ŒNÛZ[‹]ÚYŒMBˆÛ]šK\[™[›šK\\‹X\™X^Ù\Ü^N™›^Ø[YÛ‹Z][\Î˜Ù[\Ú\İYKXÛÛ[˜Ù[\ÙØ\ŒLÛZ[‹ZZYÚŒBˆÛ]šK\[™[ÛšK\\Ø˜XÚÙÜ›İ[™ˆÙ™™ÜY[™ÎÜØ›Ü™\‹\˜Y]\ÎÜÛZ[‹]ÚYŒBˆÛ]šK\[™[ÛšK\\ˆØ[˜\ËÛ]šK\[™[ÛšK\\ˆ[YŞÙ\Ü^N˜›ØÚÎÛX^]ÚY›Z[ŠŒLÊNÚZYÚ˜]]ßBˆÛ]šK\[™[ÛšK\\‹]šY[ŞÙ\Ü^N››Û™NİÚY›Z[ŠŒÌ]ÊNÛX^ZZYÚŒNLØ˜XÚÙÜ›İ[™ˆÌØ›Ü™\‹\˜Y]\ÎÜBˆÛ]šK\[™[ÛšK\\‹]šY[ËœØØ[›š[™ŞÙ\Ü^N˜›ØÚßBˆÛ]šK\[™[›šKZÙ^X›Ø\™]Ü˜\Ø›Ş\Ú^š[™Î˜›Ü™\‹X›ŞÙ›^ŒNÛZ[‹ZZYÚŒİÚYŒL	NÛİ™\™›İÎšY[ÜY[™ÎŒÜ\\İİXÚXXİ[Ûœ[‹^BˆÛ]šK\[™[›šKZÙ^X›Ø\™ÜÜÚ][Ûœ™[]]™NÙ\Ü^N™›^İÚYŒL	NÛZ[‹]ÚYŒÚZYÚŒL	Nİ\Ù\‹\Ù[Xİ››Û™NË]ÙXšÚ]]\Ù\‹\Ù[Xİ››Û™_BˆÛ]šK\[™[›šK]Ú]^ÜÜÚ][Ûœ™[]]™NÙ›^ŒNÛZ[‹]ÚYŒØ˜XÚÙÜ›İ[™›[™X\‹YÜ˜YY[
+NYËÙ™™‹Ù™M™ŠNØ›Ü™\Œ\ÛÛYÍÍM˜NØ›Ü™\‹\˜Y]\ÎŒœœŞ‹Z[™^ŒNÙ\Ü^N™›^Ø[YÛ‹Z][\Î™›^Y[™Ú\İYKXÛÛ[˜Ù[\ÜY[™ËX›İÛNÜØÛÛÜˆÌŒÍ˜NÙ›Û\Ú^™N\Ù›Û]ÙZYÚÌİİXÚXXİ[Û››Û™_BˆÛ]šK\[™[›šK]Ú]K˜Xİ]™^Ø˜XÚÙÜ›İ[™›[™X\‹YÜ˜YY[
+NYËØØY™‹Î˜ÎMJ_BˆÛ]šK\[™[›šKX›XÚŞÜÜÚ][Û˜XœÛÛ]NİÜŒÚZYÚŒ‰NİÚYINÛX\™Ú[‹[Y‹L‹ŒŒINØ˜XÚÙÜ›İ[™›[™X\‹YÜ˜YY[
+LLYËÌÍMÎKÌHIJNØ›Ü™\Œ\ÛÛYÌØ›Ü™\‹\˜Y]\ÎŒ\\Ş‹Z[™^ŒÎØ›Ş\ÚYİÎŒ\ÌİİXÚXXİ[Û››Û™_BˆÛ]šK\[™[›šKX›XÚË˜Xİ]™^Ø˜XÚÙÜ›İ[™›[™X\‹YÜ˜YY[
+LLYËØNËÍLØŒÎ
+_BˆÛ]šK\[™[›šKX›XÚÎ˜Y\ØÛÛ[ˆˆÜÜÚ][Û˜XœÛÛ]NØ›İÛN\ÛYŒŒ	NÜšYÚŒŒ	NÚZYÚŒÜØ›Ü™\‹\˜Y]\ÎŒÜØ˜XÚÙÜ›İ[™ˆÙ™™™™™ŒÍ_BˆÛ]šK\[™[›šKY›ÛİÙ\Ü^N™›^Ø[YÛ‹Z][\Î˜Ù[\Ú\İYKXÛÛ[œÜXÙKX™]ÙY[ÙØ\œÙ›^]Ü˜\››İÜ˜\ØÛÛÜˆØYX™˜ŒNÙ›Û\Ú^™N\ÛZ[‹ZZYÚŒMBYYXJX^]ÚYŒ
+^ÈÛ]šK\[™[›šK\Ú[ÜY[™Î\\ÜÙØ\ŒœHÛ]šK\[™[›šK]]^Ù›Û\Ú^™NŒL\HÛ]šK\[™[›šKZXYÛZ[‹ZZYÚŒ\HÛ]šK\[™[›šKXÛÛ›ÛŞÙØ\ÛZ[‹ZZYÚŒÙ›^]Ü˜\Ü˜\HÛ]šK\[™[›šKZ\›[Û^Ù›^ŒHHL\ÛX^]ÚY››Û™_HÛ]šK\[™[›šKYY™™XİŞÙØ\ÜÛZ[‹ZZYÚŒN\HÛ]šK\[™[›šKYY™™XİÈX™[Ù›Û\Ú^™NHÛ]šK\[™[›šKYY™™XİÈ[œ]İÚYHÛ]šK\[™[]Û‹Û]šK\[™[Ù[XİÜY[™Î\œÙ›Û\Ú^™N\HÛ]šK\[™[X™[Ù›Û\Ú^™N\ÙØ\ŒÜHÛ]šK\[™[[œ]İ\O\˜[™ÙW^İÚYHÛ]šK\[™[›šKY›ÛİÙ›Û\Ú^™N_BYYXJX^ZZYÚŒ
+^ÈÛ]šK\[™[›šKY›ÛİÙ\Ü^N››Û™_HÛ]šK\[™[›šKZXYÛZ[‹ZZYÚŒŒœHÛ]šK\[™[›šKXÛÛ›ÛŞÛZ[‹ZZYÚŒ_B˜›ÙK›šK[Ü[ˆÙ›Ø]Ø›İÛN˜Ø[ÊLš
+È
+NØ›İÛN˜Ø[ÊLš
+È
+_BYYXHš[ÈÛ]šK\[™[Ù\Ü^N››Û™HZ[\Ü[_Bˆˆˆ‚šYˆÚXYˆˆ›İ[ˆ[‚ˆ˜Z\ÙHŞ\İ[Q^]
+‘T”“Îˆ°èÛÈ[˜ÛÛ™ZHÚXY‹ˆŠBš[H[œ™\XÙJÚXYˆ‹İ[O—ˆˆ
+ÈÜÜÈ
+È—Üİ[O—ÚXYˆ‹JB‚œ[™[Hˆˆˆ‚]ˆYH›]šK\[™[ˆ\šXK[X™[H’[œİ[Y[Èš\X[‚ˆÙXİ[ÛˆÛ\ÜÏH›šK\Ú[‚ˆ]ˆÛ\ÜÏH›šKZXYÜ[ˆÛ\ÜÏH›šK]]H¸¦jÈÓÓ•“ÓQÔˆRQH8 %ÒQ”TÏÜÜ[]Ûˆ\OH˜]ÛˆˆYH›šKX]Y[ËY[˜X›HUUTˆ0àUQSÏØ]Û]Ûˆ\OH˜]ÛˆˆYH›šKY[ØÜ™Y[ˆ•SHÒRPOØ]Û]Ûˆ\OH˜]ÛˆˆYH›šKX]Y[Ë\™\Ù]UPSVTˆĞpãQOØ]Û]Ûˆ\OH˜]ÛˆˆYH›šK[™]ÛÜšË]ÙÙÛHÓÓ‘V0àÓÈÒKQ’OØ]Û]Ûˆ\OH˜]ÛˆˆYH›šKXÛÜÙH‘‘PÒTˆ8§%OØ]ÛÙ]‚ˆ]ˆÛ\ÜÏH›šKXÛÛ›ÛÈ‚ˆX™[•SP”‘BˆÙ[XİYH›šK\™\Ù]‚ˆÜ[Ûˆ˜[YOHœX[›È”X[›ÈİX]™OÛÜ[Û‚ˆÜ[Ûˆ˜[YOH™Ü˜[™”X[›ÈHØ]YH
+[Ù[YÊOÛÜ[Û‚ˆÜ[Ûˆ˜[YOHœšÙ\È”X[›È[0ê]šXÛÈšÙ\ÏÛÜ[Û‚ˆÜ[Ûˆ˜[YOHİ\›]™\ˆ”X[›È[0ê]šXÛÈİ\›]™\ÛÜ[Û‚ˆÜ[Ûˆ˜[YOH™[XİšXÈ”X[›È[0ê]šXÛÈÛ0è\ÜÚXÛÏÛÜ[Û‚ˆÜ[Ûˆ˜[YOH›Ü™Ø[ˆ°äÜ™ğèÛÈ˜]Ø˜\ÛÜ[Û‚ˆÜ[Ûˆ˜[YOHœİš[™ÜÈÛÜ™\ÏÛÜ[Û‚ˆÜ[Ûˆ˜[YOHœY”Ş[YÛÜ[Û‚ˆÜ[Ûˆ˜[YOH›XY”Ş[XYÛÜ[Û‚ˆÜ[Ûˆ˜[YOHœXÚÈ”XÚÏÛÜ[Û‚ˆÜÙ[Xİ‚ˆÛX™[‚ˆ]ˆÛ\ÜÏH›šK[Øİ]™H]Ûˆ\OH˜]ÛˆˆYH›šK[ØİYİÛˆ¸¢$ˆÒUUOØ]Ûİ›Û™ÈYH›šK[Øİ[X™[Ìø $ĞÜİ›Û™Ï]Ûˆ\OH˜]ÛˆˆYH›šK[Øİ]\ŠÈÒUUOØ]ÛÙ]‚ˆX™[•“ÓSQH[œ]\OHœ˜[™ÙHˆYH›šK]›Û[YHˆZ[HŒˆX^HŒLˆ˜[YOHÌÛX™[‚ˆ]ˆÛ\ÜÏH›šKZ\›[ÛHˆ\šXK[]™OHœÛ]Hˆ\šXKX]ÛZXÏHYHÜ[PÓÔ‘HÈS•T•SÏÜÜ[İ›Û™ÈYH›šKZ\›[ÛK[˜[YH¸ %Üİ›Û™ÏÛX[YH›šKZ\›[ÛKY]Z[•Ü]YH[XHİHXZ\È›İ\ÏÜÛX[Ù]‚ˆÙ]‚ˆ]ˆÛ\ÜÏH›šKYY™™XİÈ‚ˆX™[”‘U‘Tˆ[œ]\OHœ˜[™ÙHˆYH›šK\™]™\˜ˆˆZ[HŒˆX^HŒLˆ˜[YOHŒŒˆÛX™[‚ˆX™[ÒÔ•TÈ[œ]\OHœ˜[™ÙHˆYH›šKXÚÜ\ÈˆZ[HŒˆX^HŒLˆ˜[YOHŒLˆÛX™[‚ˆX™[‘SVH[œ]\OHœ˜[™ÙHˆYH›šKY[^HˆZ[HŒˆX^HŒLˆ˜[YOHÛX™[‚ˆÙ]‚ˆ]ˆÛ\ÜÏH›šK[™]ÛÜšÈˆYH›šK[™]ÛÜšÈ]ˆÛ\ÜÏH›šK[™]\İ]HˆYH›šK[™]\İ]H”Ù[HÛÛ™^0èÛÈ8 (ˆÚKQšHØØ[ÛÈHÛÏÙ]]ˆÛ\ÜÏH›šK[™]ÛÜšË\›İÈX™[‘S‘T‘páÓÈÈÑT•’páÓÈĞĞS[œ]YH›šK\ÚYÛ˜[]\›ˆ\OH\›ˆ˜[YOHÜÜÎ‹ËÌNL‹ŒMŒŒŒLÍˆˆİ[OH›Z[‹]ÚYŒŒLİÚYŒŒÛX™[]Ûˆ\OH˜]ÛˆˆYH›šK\Ø]™K\ÚYÛ˜[”ĞSTˆS‘T‘páÓÏØ]Û]Ûˆ\OH˜]ÛˆˆYH›šK[Ù™™\ˆ‘ÑTTˆTˆHÓÓ‘V0àÓÏØ]Û]Ûˆ\OH˜]ÛˆˆYH›šKY\ØÛÛ›™Xİ‘TĞÓÓ‘PÕTØ]ÛÙ]ÛX[“È[™\™péÛÈØ[›ÈšXØH™\İH\\™[ËˆHÛÛ™^0èÛÈ[HÙH™Xİ\\˜\ˆ[È›Û\ˆ0è0èYÚ[˜NÈ\ÙHTĞÓÓ‘PÕTˆ[H]X[]Y\ˆ\\™[È\˜H[˜Ù\œ˜\ˆ›ÜÈÚ\ËÜÛX[]ˆÛ\ÜÏH›šKXÛÙX›ŞÜ[ˆğäÑQÓÈHÑTÔğàÓÈÜÜ[İ›Û™ÈYH›šK\Ù\ÜÚ[Û‹XÛÙH‹KKKKKOÜİ›Û™ÏÛX[“ZXHÈTˆ›È\™X[Y[È[šXÚX[ˆ\Ú\ËHÙ\ÜğèÛÈØ[˜HÙHÙ\ˆ™]ÛXYHÙ[H\ˆİ]›ÈT‹ÜÛX[Ù]]ˆÛ\ÜÏH›šK\\‹X\™XH]ˆYH›šK\\ˆˆ\šXK[X™[H”TˆÛÙHH\™X[Y[ÈÙ]šY[ÈYH›šK\\‹]šY[Èˆ^\Ú[›[™H]]YİšY[ÏÙ]]ˆÛ\ÜÏH›šK[™]ÛÜšË\›İÈ]Ûˆ\OH˜]ÛˆˆYH›šK\ØØ[ˆ“TˆTˆÓÑOØ]Û]Ûˆ\OH˜]ÛˆˆYH›šK\İÜ\ØØ[ˆ”TTˆğà“QTOØ]Û]Ûˆ\OH˜]ÛˆˆYH›šK[X[X[]ÙÙÛH“SÔÕTˆĞSTÈPS•PSØ]Û]Ûˆ\OH˜]ÛˆˆYH›šKXÛÜHÓÔPTˆğäÑQÓÈÓÓTUÏØ]ÛÙ]^\™XHYH›šK\ÙˆÜ[ÚXÚÏH™˜[ÙHˆXÙZÛ\H[\›˜]]˜NˆÛÛH\]ZHÈğìÙYÛÈÛÛ\]È™XÙXšYË‹‹ˆİ^\™XO]ˆÛ\ÜÏH›šK[™]ÛÜšË\›İÈ]Ûˆ\OH˜]ÛˆˆYH›šK[ZYKZ[œ]UUTˆRQHTĞˆÈ“OØ]ÛX™[‘S•QHÙ[XİYH›šK[ZYKZ[œ]\ÜÜ[Ûˆ˜[YOHˆ”Ù[H[˜YHRQOÛÜ[ÛÜÙ[XİÛX™[X™[”ĞpãQHÙ[XİYH›šK[ZYK[İ]]\ÜÜ[Ûˆ˜[YOHˆ”Ù[HØpëYHRQOÛÜ[ÛÜÙ[XİÛX™[ÛX[YH›šK[ZYK\İ]H“RQHZ[™H°èÛÈ]]˜YÏÜÛX[Ù]Ù]‚ˆ]ˆÛ\ÜÏH›šK\İ]\ÈˆYH›šK\İ]\È•Ü]YH˜\ÈXÛ\È\˜Hİ]š\‹ˆÙH\Ø\ˆ›Û™H›Y]ÛİÙ[XÚ[Û™K[ÈÛÛ[ÈØpëYHHpëYXH›È[™›ÚYÙ]‚ˆ]ˆÛ\ÜÏH›šKZÙ^X›Ø\™]Ü˜\]ˆÛ\ÜÏH›šKZÙ^X›Ø\™ˆYH›šKZÙ^X›Ø\™ˆ›ÛOH™Ü›İ\ˆ\šXK[X™[H•XÛYÈHX\ÈÚ]]˜\ÈÙ]Ù]‚ˆ]ˆÛ\ÜÏH›šKY›ÛİÜ[•XÛYÈÙ[œğë]™[[ÈÜ]YH8 (ˆÛY›ÛšXH8 (ˆÙ[H[œİ[péğèÛÈHÚ[]^˜YÜˆ^\››ÏÜÜ[Ü[ˆYH›šK[›İH“›İNˆ8 %ÜÜ[Ù]‚ˆÜÙXİ[Û‚Ù]‚ˆˆˆ‚šYˆ	ÚYH›]šK\[™[‰È›İ[ˆ[‚ˆ[H[œ™\XÙJØ›ÙOˆ‹[™[
+È—Ø›ÙOˆ‹JB‚šœÈHˆˆˆ‚ØÜš\‚‹Êˆ•ĞÒQ”T×Õ’T•PSÒS”Õ•SQS•ÕŒH
+‹Â‹Êˆ•ĞÒQ”T×ÒT“SÓ–WÕŒH8 %[\˜[ÜÈHXÛÜ™\È]]›ÜÈ
+‹ÂŠ[˜İ[ÛŠ
+^ÂˆÛÛœİ	ZYO™Øİ[Y[™Ù][[Y[RY
+Y
+NÂˆÛÛœİ[™[I
+	Û]šK\[™[	ÊKÜ[I
+	ÛZ[œİ[Y[[Ü[‰ÊKÙ^X›Ø\™I
+	ÛšKZÙ^X›Ø\™	ÊNÂˆYŠ\[™[[Ü[ŸZÙ^X›Ø\™
+\™]\›Âˆ]]Y[Ï[[X\İ\[[™]™\˜•Ù][[ÚÜ\ÕÙ][[[^UÙ][[˜\ÙOMXİ]™O[™]ÈX\
 
-MARK = "NT_CIFRAS_VIRTUAL_INSTRUMENT_V1"
-if MARK in html:
-    print("Instrumento virtual jÃ¡ aplicado.")
-    raise SystemExit(0)
+KZYR[[™]ÈÙ]
 
-button_anchor = '<button type="button" id="ntp-midi-open" title="Reproduzir arquivo MIDI">â™« MIDI</button>'
-if button_anchor not in html:
-    raise SystemExit("ERRO: nÃ£o encontrei o botÃ£o do player MIDI.")
-html = html.replace(button_anchor, button_anchor + '\n  <button type="button" id="ntp-instrument-open" title="Abrir instrumento virtual">â™« INSTRUMENTO</button>', 1)
+K™\Ù]IÜX[›ÉË[™[™Ô™[^PXÚÏ[[Âˆ]Y\[[]PÚ[›™[[[ZYPXØÙ\ÜÏ[[ZYSİ]][[Ù\ÜÚ[ÛÛÙOHˆ‹\”İ™X[O[[\”ØØ[•[Y\[[ÚYÛ˜[ÛØÚÙ][[ÚYÛ˜[\›Hˆ‹Ù\ÜÚ[Û”›ÛOHˆ‹™XÛÛ›™Xİ[Y\[[™XÛÛ›™Xİ[^OLL™[™YÛİX][™ÏY˜[ÙK[[[Û˜[\ØÛÛ›™XİY˜[ÙNÂˆÛÛœİQUSÔÒQÓSÕT“IİÜÜÎ‹ËÌNL‹ŒMŒŒŒLÍ‰ËÑTÔÒSÓ—ÒÑVOIØÚYœ˜\Ë[ZYK\Ù\ÜÚ[Û‹]ŒIËÓQS•ÒÑVOIØÚYœ˜\Ë[ZYKXÛY[]ŒIËÒQÓSÒÑVOIØÚYœ˜\Ë[ZYK\ÚYÛ˜[]\›]ŒIÎÂˆ]ÛY[Y[ØØ[İÜ˜YÙK™Ù]][JÓQS•ÒÑVJNÚYŠXÛY[Y
+^ØÛY[YXÜ\Ëœ˜[™ÛUURQØÜ\Ëœ˜[™ÛUURQ
 
-css = r"""
-/* NT_CIFRAS_VIRTUAL_INSTRUMENT_V1 â€” layout teclado inferior 50% */
-#nt-vi-panel{display:none;position:fixed;left:0;right:0;bottom:0;top:auto;width:100vw;height:50vh;height:50dvh;z-index:1200;background:#07100df2;color:#f2f8f2;font:14px Arial,sans-serif;padding:0;overflow:hidden;touch-action:pan-y}
-#nt-vi-panel.open{display:flex;align-items:stretch;justify-content:flex-end}
-#nt-vi-panel.controller-full{inset:0;width:100vw;height:100vh;height:100dvh;border-radius:0;z-index:3000}
-#nt-vi-panel.controller-full .ntvi-shell{border-radius:0;padding:12px 14px 8px}
-#nt-vi-panel.controller-full .ntvi-keyboard-wrap{padding:8px 3px 10px}
-#nt-vi-panel .ntvi-shell{box-sizing:border-box;width:100%;height:100%;min-height:0;background:linear-gradient(145deg,#1a3023,#0c1711);border:1px solid #62836b;border-bottom:0;border-radius:14px 14px 0 0;padding:7px 10px 5px;box-shadow:0 -8px 30px #0008;display:flex;flex-direction:column;gap:3px}
-#nt-vi-panel .ntvi-head{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin:0;min-height:28px}
-#nt-vi-panel .ntvi-title{font-weight:800;color:#c4ef9a;font-size:13px;flex:1;white-space:nowrap}
-#nt-vi-panel button,#nt-vi-panel select{background:#263b2c;border:1px solid #66836b;color:#f4fff4;border-radius:7px;padding:6px 9px;font-size:11px;font-weight:700}
-#nt-vi-panel button{cursor:pointer}
-#nt-vi-panel button:active{background:#b8ff56;color:#102013}
-#nt-vi-panel .ntvi-controls{display:flex;align-items:center;gap:7px;flex-wrap:nowrap;margin:0;min-height:30px}
-#nt-vi-panel label{display:flex;align-items:center;gap:5px;color:#d7e6d8;font-size:10px;white-space:nowrap}
-#nt-vi-panel input[type=range]{accent-color:#b8ff56;width:75px}
-#nt-vi-panel .ntvi-effects input{width:58px}
-#nt-vi-panel .ntvi-octave{display:flex;align-items:center;gap:4px}
-#nt-vi-panel .ntvi-octave strong{min-width:36px;text-align:center;color:#c4ef9a;font-size:10px}
-#nt-vi-panel .ntvi-effects{display:flex;align-items:center;gap:12px;min-height:22px}
-#nt-vi-panel .ntvi-effects label{display:flex;align-items:center;gap:4px;color:#d7e6d8;font-size:9px;white-space:nowrap}
-#nt-vi-panel .ntvi-effects input{accent-color:#b8ff56;width:65px}
-#nt-vi-panel .ntvi-status{display:none}
-#nt-vi-panel .ntvi-network{display:none;flex-direction:column;gap:5px;padding:6px;background:#0b1710;border:1px solid #55715b;border-radius:8px;max-height:34%;overflow:auto}
-#nt-vi-panel .ntvi-network.open{display:flex;position:absolute;inset:42px 8px 34px;z-index:30;max-height:none;overflow:auto;background:#0b1710f7;box-shadow:0 8px 28px #000b;padding:10px}
-#nt-vi-panel .ntvi-network-row{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
-#nt-vi-panel .ntvi-network textarea{box-sizing:border-box;width:100%;height:62px;resize:vertical;background:#07100d;color:#dff5df;border:1px solid #66836b;border-radius:6px;padding:6px;font:10px monospace}
-#nt-vi-panel .ntvi-network textarea{display:none}
-#nt-vi-panel .ntvi-network.manual-mode textarea{display:block}
-#nt-vi-panel .ntvi-network small{color:#b9cdbb;font-size:10px}
-#nt-vi-panel .ntvi-net-state{color:#c4ef9a;font-size:10px;font-weight:700}
-#nt-vi-panel .ntvi-codebox{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px;background:#14271a;border:1px solid #55715b;border-radius:8px}
-#nt-vi-panel .ntvi-codebox span{font-size:9px;color:#b9cdbb;font-weight:700}
-#nt-vi-panel .ntvi-codebox strong{font:800 22px monospace;letter-spacing:3px;color:#d4ff9d}
-#nt-vi-panel .ntvi-codebox small{font-size:9px;color:#b9cdbb;flex:1;min-width:140px}
-#nt-vi-panel .ntvi-qr-area{display:flex;align-items:center;justify-content:center;gap:10px;min-height:0}
-#nt-vi-panel #ntvi-qr{background:#fff;padding:7px;border-radius:7px;min-width:0}
-#nt-vi-panel #ntvi-qr canvas,#nt-vi-panel #ntvi-qr img{display:block;max-width:min(210px,42vw);height:auto}
-#nt-vi-panel #ntvi-qr-video{display:none;width:min(230px,45vw);max-height:190px;background:#000;border-radius:7px}
-#nt-vi-panel #ntvi-qr-video.scanning{display:block}
-#nt-vi-panel .ntvi-keyboard-wrap{box-sizing:border-box;flex:1;min-height:0;width:100%;overflow:hidden;padding:3px 1px 5px;touch-action:pan-x}
-#nt-vi-panel .ntvi-keyboard{position:relative;display:flex;width:100%;min-width:0;height:100%;user-select:none;-webkit-user-select:none}
-#nt-vi-panel .ntvi-white{position:relative;flex:1;min-width:0;background:linear-gradient(180deg,#fff,#dfe6df);border:1px solid #66756a;border-radius:0 0 6px 6px;z-index:1;display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px;color:#26342a;font-size:9px;font-weight:700;touch-action:none}
-#nt-vi-panel .ntvi-white.active{background:linear-gradient(180deg,#caff8b,#82c94a)}
-#nt-vi-panel .ntvi-black{position:absolute;top:0;height:62%;width:4.45%;margin-left:-2.225%;background:linear-gradient(110deg,#354039,#080d0a 65%);border:1px solid #000;border-radius:0 0 5px 5px;z-index:3;box-shadow:0 4px 5px #0008;touch-action:none}
-#nt-vi-panel .ntvi-black.active{background:linear-gradient(110deg,#b8e88c,#527b38)}
-#nt-vi-panel .ntvi-black:after{content:"";position:absolute;bottom:5px;left:20%;right:20%;height:3px;border-radius:3px;background:#ffffff35}
-#nt-vi-panel .ntvi-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:nowrap;color:#aebfb1;font-size:9px;min-height:14px}
-@media(max-width:600px){#nt-vi-panel .ntvi-shell{padding:5px 5px 3px;gap:2px}#nt-vi-panel .ntvi-title{font-size:11px}#nt-vi-panel .ntvi-head{min-height:25px}#nt-vi-panel .ntvi-controls{gap:4px;min-height:28px}#nt-vi-panel .ntvi-effects{gap:7px;min-height:19px}#nt-vi-panel .ntvi-effects label{font-size:8px}#nt-vi-panel .ntvi-effects input{width:48px}#nt-vi-panel button,#nt-vi-panel select{padding:5px 6px;font-size:9px}#nt-vi-panel label{font-size:9px;gap:3px}#nt-vi-panel input[type=range]{width:48px}#nt-vi-panel .ntvi-foot{font-size:8px}}
-@media(max-height:420px){#nt-vi-panel .ntvi-foot{display:none}#nt-vi-panel .ntvi-head{min-height:22px}#nt-vi-panel .ntvi-controls{min-height:24px}}
-body.ntvi-open #float{bottom:calc(50vh + 4px);bottom:calc(50dvh + 4px)}
-@media print{#nt-vi-panel{display:none!important}}
-"""
-if "</head>" not in html:
-    raise SystemExit("ERRO: nÃ£o encontrei </head>.")
-html = html.replace("</head>", "<style>\n" + css + "\n</style>\n</head>", 1)
+N”İš[™Ê]K››İÊ
+JJÓX]œ˜[™ÛJ
+KÔİš[™ÊÍŠKœÛXÙJŠNÛØØ[İÜ˜YÙKœÙ]][JÓQS•ÒÑVKÛY[Y
+_BˆÛÛœİÚ]OVÌ‹KËKLKL‹MM‹MËNKŒKŒ×NÂˆÛÛœİ›XÚÏVÌKË‹LLËMKNŒŒ—NÂˆÛÛœİ˜[Y\ÏVÉĞÉË	Ğø¦kÉË	Ñ	Ë	Ñ8¦kÉË	ÑIË	Ñ‰Ë	Ñ¸¦kÉË	ÑÉË	Ñø¦kÉË	ĞIË	Ğx¦kÉË	Ğ‰×NÂˆ[˜İ[Ûˆİ]\Ê
+^É
+	ÛšK\İ]\ÉÊK^ÛÛ[]Bˆ[˜İ[Ûˆ›İS˜[YJŠ^Ü™]\›ˆ˜[Y\ÖÛ‰LL—JÊX]™›ÛÜŠ‹ÌLŠKLJ_BˆÛÛœİ\›[ÛT]Ú˜[Y\ÏVÉÑ0ìÉË	Ñ0ìø¦kÉË	Ô°êIË	Ô°êx¦kÉË	ÓZIË	Ñ°èIË	Ñ°èx¦kÉË	ÔÛÛ	Ë	ÔÛÛ8¦kÉË	Ó0èIË	Ó0èx¦kÉË	ÔÚI×NÂˆÛÛœİ[\˜[]X[]Y\ÏVÉÚ\İIË	ÛY[›Ü‰Ë	ÛXZ[Ü‰Ë	ÛY[›Ü‰Ë	ÛXZ[Ü‰Ë	Ú\İIË	Ø][Y[YHÈ[Z[]IË	Ú\İIË	ÛY[›Ü‰Ë	ÛXZ[Ü‰Ë	ÛY[›Ü‰Ë	ÛXZ[Ü‰×NÂˆÛÛœİ[\˜[YÜ™Y\ÏVÌK‹‹ËËK‹‹Ë×NÂˆÛÛœİÚÜ™Ú\\ÏVÂˆİÛ™\Î–Ì×KŞ[X›Û‰ÛXZ[Ü‰ËX™[‰İ°ëXYHXZ[Ü‰ßKİÛ™\Î–ÌË×KŞ[X›Û‰ÛY[›Ü‰ËX™[‰İ°ëXYHY[›Ü‰ßKˆİÛ™\Î–ÌË—KŞ[X›Û‰Ù[IËX™[‰ØXÛÜ™H[Z[]ÉßKİÛ™\Î–ÌKŞ[X›Û‰Ø][IËX™[‰ØXÛÜ™H][Y[YÉßKˆİÛ™\Î–Ì‹×KŞ[X›Û‰Üİ\Ì‰ËX™[‰ØXÛÜ™Hİ\Ü[œÛÈ‰ßKİÛ™\Î–ÌK×KŞ[X›Û‰Üİ\Í	ËX™[‰ØXÛÜ™Hİ\Ü[œÛÈ	ßKˆİÛ™\Î–ÌËLKŞ[X›Û‰ÍÉËX™[‰Üğê][XHÛZ[˜[IßKİÛ™\Î–ÌËLWKŞ[X›Û‰ÛXZÉËX™[‰Üğê][XHXZ[Ü‰ßKˆİÛ™\Î–ÌËËLKŞ[X›Û‰ÛMÉËX™[‰ÛY[›ÜˆÛÛHğê][XIßKİÛ™\Î–ÌË‹LKŞ[X›Û‰ÛMø¦kMIËX™[‰ÛYZ[ËY[Z[]ÉßKˆİÛ™\Î–ÌË‹WKŞ[X›Û‰Ù[MÉËX™[‰Ù[Z[]ÈÛÛHğê][XIßKİÛ™\Î–ÌËËLWKŞ[X›Û‰ÛJXZÊIËX™[‰ÛY[›ÜˆÛÛHğê][XHXZ[Ü‰ßKˆİÛ™\Î–ÌËWKŞ[X›Û‰Í‰ËX™[‰ÛXZ[ÜˆÛÛHÙ^IßKİÛ™\Î–ÌËËWKŞ[X›Û‰ÛM‰ËX™[‰ÛY[›ÜˆÛÛHÙ^IßKˆİÛ™\Î–Ì‹×KŞ[X›Û‰ØYIËX™[‰ÛXZ[ÜˆYIßKİÛ™\Î–Ì‹ËLKŞ[X›Û‰ÎIËX™[‰Û›Û˜HÛZ[˜[IßKˆİÛ™\Î–Ì‹ËLWKŞ[X›Û‰ÛXZIËX™[‰ÛXZ[ÜˆÛÛH›Û˜IßKİÛ™\Î–Ì‹ËËLKŞ[X›Û‰ÛNIËX™[‰ÛY[›ÜˆÛÛH›Û˜IßKˆİÛ™\Î–Ì‹KËLKŞ[X›Û‰ÌLIËX™[‰Ù0êXÚ[XHš[YZ\˜HÛZ[˜[IßKˆİÛ™\Î–Ì‹KËKLKŞ[X›Û‰ÌLÉËX™[‰Ù0êXÚ[XH\˜ÙZ\˜HÛZ[˜[IßKˆİÛ™\Î–Ì‹KËKLWKŞ[X›Û‰ÛXZŒLÉËX™[‰ÛXZ[ÜˆÛÛH0êXÚ[XH\˜ÙZ\˜IßBˆNÂˆ[˜İ[Ûˆ\›[ÛT]Ú
+Ê^Ü™]\›ˆ\›[ÛT]Ú˜[Y\ÖÊÊÌLŠILL—_Bˆ[˜İ[ÛˆZYT]Ú
+›İJ^Ü™]\›ˆ\›[ÛT]Ú
+›İILLŠJÊX]™›ÛÜŠ›İKÌLŠKLJ_Bˆ[˜İ[Ûˆ[\˜[˜[YJÙ[Z]Û™\Ê^ØÛÛœİØİ]™\ÏSX]™›ÛÜŠÙ[Z]Û™\ËÌLŠKÏ\Ù[Z]Û™\ÉLLÚYŠÙ[Z]Û™\ÏOOL
+\™]\›ˆ	İ[°ë\ÜÛÛ›ÉÎÜ™]\›ˆ
+[\˜[YÜ™Y\ÖÜ×JÛØİ]™\ÊÊJÉğªˆ	ÊÚ[\˜[]X[]Y\ÖÜ×_Bˆ[˜İ[ÛˆÚÜ™X]Ú\ÊÜÊ^ÂˆÛÛœİ›İ[™V×NÂˆ›ÜŠ]›ÛİLÜ›ÛİLÜ›Ûİ
+ÊÊ^ÂˆÛÛœİÙ™œÙ]Ï\ÜË›X\
+ÏOŠË\›Ûİ
+ÌLŠILLŠKœÛÜ
 
-panel = r"""
-<div id="nt-vi-panel" aria-label="Instrumento virtual">
- <section class="ntvi-shell">
-  <div class="ntvi-head"><span class="ntvi-title">â™« CONTROLADOR MIDI â€” CIFRAS</span><button type="button" id="ntvi-audio-enable">ATIVAR ÃUDIO</button><button type="button" id="ntvi-fullscreen">TELA CHEIA</button><button type="button" id="ntvi-audio-reset">ATUALIZAR SAÃDA</button><button type="button" id="ntvi-network-toggle">CONEXÃƒO WI-FI</button><button type="button" id="ntvi-close">FECHAR âœ•</button></div>
-  <div class="ntvi-controls">
-   <label>TIMBRE
-    <select id="ntvi-preset">
-     <option value="piano">Piano suave</option>
-     <option value="grand">Piano de cauda (modelado)</option>
-     <option value="rhodes">Piano elÃ©trico Rhodes</option>
-     <option value="wurlitzer">Piano elÃ©trico Wurlitzer</option>
-     <option value="electric">Piano elÃ©trico clÃ¡ssico</option>
-     <option value="organ">Ã“rgÃ£o drawbar</option>
-     <option value="strings">Cordas</option>
-     <option value="pad">Synth Pad</option>
-     <option value="lead">Synth Lead</option>
-     <option value="pluck">Pluck</option>
-    </select>
-   </label>
-   <div class="ntvi-octave"><button type="button" id="ntvi-oct-down">âˆ’ OITAVA</button><strong id="ntvi-oct-label">C3â€“B4</strong><button type="button" id="ntvi-oct-up">+ OITAVA</button></div>
-   <label>VOLUME <input type="range" id="ntvi-volume" min="0" max="100" value="70"></label>
-  </div>
-  <div class="ntvi-effects">
-   <label>REVERB <input type="range" id="ntvi-reverb" min="0" max="100" value="22"></label>
-   <label>CHORUS <input type="range" id="ntvi-chorus" min="0" max="100" value="12"></label>
-   <label>DELAY <input type="range" id="ntvi-delay" min="0" max="100" value="8"></label>
-  </div>
-  <div class="ntvi-network" id="ntvi-network"><div class="ntvi-net-state" id="ntvi-net-state">Sem conexÃ£o â€¢ Wi-Fi local ponto a ponto</div><div class="ntvi-network-row"><label>ENDEREÃ‡O DO SERVIÃ‡O LOCAL <input id="ntvi-signal-url" type="url" value="wss://192.168.200.10:8766" style="min-width:210px;width:260px"></label><button type="button" id="ntvi-save-signal">SALVAR ENDEREÃ‡O</button><button type="button" id="ntvi-offer">GERAR QR DE CONEXÃƒO</button><button type="button" id="ntvi-disconnect">DESCONECTAR</button></div><small>O endereÃ§o salvo fica neste aparelho. A conexÃ£o tenta se recuperar ao voltar Ã  pÃ¡gina; use DESCONECTAR em qualquer aparelho para encerrar nos dois.</small><div class="ntvi-codebox"><span> CÃ“DIGO DA SESSÃƒO </span><strong id="ntvi-session-code">------</strong><small>Leia o QR no pareamento inicial. Depois, a sessÃ£o salva pode ser retomada sem ler outro QR.</small></div><div class="ntvi-qr-area"><div id="ntvi-qr" aria-label="QR Code de pareamento"></div><video id="ntvi-qr-video" playsinline muted></video></div><div class="ntvi-network-row"><button type="button" id="ntvi-scan">LER QR CODE</button><button type="button" id="ntvi-stop-scan">PARAR CÃ‚MERA</button><button type="button" id="ntvi-manual-toggle">MOSTRAR CAMPO MANUAL</button><button type="button" id="ntvi-copy">COPIAR CÃ“DIGO COMPLETO</button></div><textarea id="ntvi-sdp" spellcheck="false" placeholder="Alternativa: cole aqui o cÃ³digo completo recebido..."></textarea><div class="ntvi-network-row"><button type="button" id="ntvi-midi-input">ATIVAR MIDI USB / BLE</button><label>ENTRADA <select id="ntvi-midi-input-port"><option value="">Sem entrada MIDI</option></select></label><label>SAÃDA <select id="ntvi-midi-output-port"><option value="">Sem saÃ­da MIDI</option></select></label><small id="ntvi-midi-state">MIDI ainda nÃ£o ativado</small></div></div>
-  <div class="ntvi-status" id="ntvi-status">Toque nas teclas para ouvir. Se usar fone Bluetooth, selecione-o como saÃ­da de mÃ­dia no Android.</div>
-  <div class="ntvi-keyboard-wrap"><div class="ntvi-keyboard" id="ntvi-keyboard" role="group" aria-label="Teclado de duas oitavas"></div></div>
-  <div class="ntvi-foot"><span>Teclado sensÃ­vel ao toque â€¢ Polifonia â€¢ Sem instalaÃ§Ã£o de sintetizador externo</span><span id="ntvi-note">Nota: â€”</span></div>
- </section>
-</div>
-"""
-if 'id="nt-vi-panel"' not in html:
-    html = html.replace("</body>", panel + "\n</body>", 1)
+KŠOO˜KXŠNÂˆ›ÜŠÛÛœİÚ\HÙˆÚÜ™Ú\\Ê^ÂˆÛÛœİ^Xİ[Ù™œÙ]Ë›[™İOO\Ú\KÛ™\Ë›[™İ	‰›Ù™œÙ]Ë™]™\J
+‹JOO›OO\Ú\KÛ™\ÖÚWJNÂˆÛÛœİ\X[HY^Xİ	‰œÜË›[™İLÉ‰ŠÙ™œÙ]Ëš[˜ÛY\ÊÊ_Ù™œÙ]Ëš[˜ÛY\Ê
+JI‰›Ù™œÙ]Ë™]™\JOœÚ\KÛ™\Ëš[˜ÛY\ÊŠJNÂˆYŠ^Xİ\X[
+Y›İ[™œ\Ú
+Ü›ÛİÚ\K^XİZ\ÜÚ[™ÎœÚ\KÛ™\Ë™š[\ŠOˆ[Ù™œÙ]Ëš[˜ÛY\ÊŠJ_JNÂˆBˆBˆ›İ[™œÛÜ
 
-js = r"""
-<script>
-/* NT_CIFRAS_VIRTUAL_INSTRUMENT_V1 */
-(function(){
- const $=id=>document.getElementById(id);
- const panel=$('nt-vi-panel'),open=$('ntp-instrument-open'),keyboard=$('ntvi-keyboard');
- if(!panel||!open||!keyboard)return;
- let audio=null,master=null,reverbWet=null,chorusWet=null,delayWet=null,base=48,active=new Map(),preset='piano',pendingRelayAck=null;
- let peer=null,dataChannel=null,midiAccess=null,midiOutput=null,sessionCode="",qrStream=null,qrScanTimer=null,signalSocket=null,signalUrl="",sessionRole="",reconnectTimer=null,reconnectDelay=1000,renegotiating=false,intentionalDisconnect=false;
- const DEFAULT_SIGNAL_URL='wss://192.168.200.10:8766',SESSION_KEY='cifras-midi-session-v1',CLIENT_KEY='cifras-midi-client-v1',SIGNAL_KEY='cifras-midi-signal-url-v1';
- let clientId=localStorage.getItem(CLIENT_KEY);if(!clientId){clientId=crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2);localStorage.setItem(CLIENT_KEY,clientId)}
- const white=[0,2,4,5,7,9,11,12,14,16,17,19,21,23];
- const black=[1,3,6,8,10,13,15,18,20,22];
- const names=['C','Câ™¯','D','Dâ™¯','E','F','Fâ™¯','G','Gâ™¯','A','Aâ™¯','B'];
- function status(t){$('ntvi-status').textContent=t}
- function noteName(n){return names[n%12]+(Math.floor(n/12)-1)}
- function ensureAudio(){
-  if(!audio){
-   const AC=window.AudioContext||window.webkitAudioContext;
-   if(!AC){status('Este navegador nÃ£o oferece suporte ao Ã¡udio Web Audio.');return false}
-   audio=new AC();master=audio.createGain();master.gain.value=Number($('ntvi-volume').value)/100;
-   const dry=audio.createGain();dry.gain.value=1;master.connect(dry);dry.connect(audio.destination);
-   const convolver=audio.createConvolver(),irLength=Math.floor(audio.sampleRate*2.1),ir=audio.createBuffer(2,irLength,audio.sampleRate);
-   for(let ch=0;ch<2;ch++){const data=ir.getChannelData(ch);for(let i=0;i<irLength;i++){const fade=Math.pow(1-i/irLength,2.7);data[i]=(Math.random()*2-1)*fade;}}
-   convolver.buffer=ir;reverbWet=audio.createGain();reverbWet.gain.value=0.22;master.connect(convolver);convolver.connect(reverbWet);reverbWet.connect(audio.destination);
-   const chorusDelay=audio.createDelay(0.06);chorusDelay.delayTime.value=0.018;chorusWet=audio.createGain();chorusWet.gain.value=0.12;
-   const lfo=audio.createOscillator(),depth=audio.createGain();lfo.frequency.value=0.75;depth.gain.value=0.006;lfo.connect(depth);depth.connect(chorusDelay.delayTime);lfo.start();master.connect(chorusDelay);chorusDelay.connect(chorusWet);chorusWet.connect(audio.destination);
-   const echo=audio.createDelay(1);echo.delayTime.value=0.28;const feedback=audio.createGain();feedback.gain.value=0.22;delayWet=audio.createGain();delayWet.gain.value=0.08;master.connect(echo);echo.connect(feedback);feedback.connect(echo);echo.connect(delayWet);delayWet.connect(audio.destination);
-  }
-  if(audio.state==='suspended')audio.resume();
-  return true;
- }
- function makeVoice(note){
-  const freq=440*Math.pow(2,(note-69)/12),now=audio.currentTime;
-  const gain=audio.createGain(),filter=audio.createBiquadFilter();
-  const cutoffs={piano:5200,grand:6800,rhodes:6200,wurlitzer:4800,electric:3800,organ:10500,strings:7200,pad:5200,lead:7600,pluck:6500};
-  filter.type='lowpass';filter.frequency.value=cutoffs[preset]||6000;filter.Q.value=preset==='wurlitzer'?1.8:0.7;
-  gain.gain.setValueAtTime(0.0001,now);
-  const attack={piano:0.012,grand:0.008,rhodes:0.006,wurlitzer:0.004,electric:0.012,organ:0.018,strings:0.16,pad:0.34,lead:0.012,pluck:0.004}[preset]||0.012;
-  const peak=preset==='organ'?0.19:0.21;
-  gain.gain.exponentialRampToValueAtTime(peak,now+attack);
-  const decay={piano:0.16,grand:0.11,rhodes:0.09,wurlitzer:0.075,electric:0.13,pluck:0.045}[preset];
-  if(decay)gain.gain.exponentialRampToValueAtTime(preset==='grand'?0.075:0.085,now+decay);
-  filter.connect(gain);gain.connect(master);
-  const oscillators=[];
-  function osc(type,f,level,detune=0){
-   const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=f;o.detune.value=detune;g.gain.value=level;o.connect(g);g.connect(filter);o.start();oscillators.push(o);
-  }
-  if(preset==='grand'){
-   // Modelo harmÃ´nico de piano acÃºstico: ataque brilhante e decaimento por parciais.
-   osc('sine',freq,0.72);osc('sine',freq*2.01,0.22);osc('sine',freq*3.98,0.075);osc('sine',freq*6.04,0.026);osc('triangle',freq*0.5,0.035);
-  }else if(preset==='piano'){
-   osc('triangle',freq,0.78);osc('sine',freq*2,0.16);osc('sine',freq*3,0.035);
-  }else if(preset==='rhodes'){
-   osc('sine',freq,0.7);osc('sine',freq*2.01,0.2);osc('sine',freq*3.9,0.075);osc('triangle',freq*0.5,0.035);
-  }else if(preset==='wurlitzer'){
-   osc('triangle',freq,0.62);osc('sine',freq*2.4,0.2);osc('square',freq*3.1,0.045);osc('sine',freq*0.5,0.08);
-  }else if(preset==='electric'){
-   osc('sine',freq,0.75);osc('triangle',freq*2,0.22);
-  }else if(preset==='organ'){
-   // HarmÃ´nicos aditivos inspirados nos drawbars de Ã³rgÃ£o.
-   osc('sine',freq,0.62);osc('sine',freq*2,0.25);osc('sine',freq*3,0.16);osc('sine',freq*4,0.10);osc('sine',freq*5,0.07);osc('sine',freq*6,0.045);osc('sine',freq*8,0.025);
-  }else if(preset==='strings'){
-   osc('sawtooth',freq,0.42,-7);osc('sawtooth',freq,0.42,7);osc('triangle',freq*2,0.12);
-  }else if(preset==='pad'){
-   osc('sawtooth',freq,0.34,-11);osc('sawtooth',freq,0.34,11);osc('triangle',freq*0.5,0.18);osc('sine',freq*2,0.07);
-  }else if(preset==='lead'){
-   osc('sawtooth',freq,0.55,-4);osc('square',freq*2,0.16,4);
-  }else{
-   osc('triangle',freq,0.68);osc('sine',freq*2.5,0.20);osc('sine',freq*4,0.045);
-  }
-  const release={grand:0.34,piano:0.24,rhodes:0.22,wurlitzer:0.18,electric:0.2,organ:0.12,strings:0.48,pad:0.85,lead:0.16,pluck:0.13}[preset]||0.18;
-  return {gain,filter,oscillators,release};
- }
- function down(note,el,remote=false){
-  if(active.has(note))return;
-  if(!ensureAudio())return;
-  const voice=makeVoice(note);active.set(note,voice);
-  if(el)el.classList.add('active');
-  if(!remote)sendMidi([0x90,note,100]);
-  $('ntvi-note').textContent='Nota: '+noteName(note);
- }
- function up(note,el,remote=false){
-  const voice=active.get(note);if(!voice)return;
-  active.delete(note);if(el)el.classList.remove('active');if(!remote)sendMidi([0x80,note,0]);
-  const now=audio.currentTime,g=voice.gain.gain,release=voice.release||0.18;
-  g.cancelScheduledValues(now);g.setValueAtTime(Math.max(g.value,0.0001),now);g.exponentialRampToValueAtTime(0.0001,now+release);
-  voice.oscillators.forEach(o=>{try{o.stop(now+release+0.02)}catch(e){}});
- }
- function releaseAll(){for(const [note,voice] of active){up(note,keyboard.querySelector('[data-note="'+note+'"]'))}}
- function render(){
-  releaseAll();keyboard.innerHTML='';
-  white.forEach((semi,i)=>{
-   const note=base+semi,el=document.createElement('div');el.className='ntvi-white';el.dataset.note=note;
-   if(semi%12===0)el.textContent=noteName(note);
-   keyboard.appendChild(el);wire(el,note);
-  });
-  black.forEach(semi=>{
-   const note=base+semi,before=white.filter(x=>x<semi).length,el=document.createElement('div');
-   el.className='ntvi-black';el.dataset.note=note;el.style.left=(before/14*100)+'%';
-   keyboard.appendChild(el);wire(el,note);
-  });
-  $('ntvi-oct-label').textContent=noteName(base)+'â€“'+noteName(base+23);
- }
- function wire(el,note){
-  el.addEventListener('pointerdown',e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(_){}down(note,el)});
-  const release=e=>{e.preventDefault();up(note,el)};
-  el.addEventListener('pointerup',release);el.addEventListener('pointercancel',release);el.addEventListener('lostpointercapture',()=>up(note,el));
- }
- function netState(t){$('ntvi-net-state').textContent=t}
- function newSessionCode(){return String(Math.floor(100000+Math.random()*900000))}
- function sessionPayload(desc){return JSON.stringify({app:"cifras-midi",code:sessionCode,description:desc,signalUrl:signalUrl})}
- function parsePayload(raw){const v=JSON.parse(raw);if(v&&v.app==="cifras-midi"&&v.description)return v;return {app:"cifras-midi",code:"",description:v}}
- function showSessionCode(code){sessionCode=code;$("ntvi-session-code").textContent=code||"------"}
- function savedSession(){try{return JSON.parse(localStorage.getItem(SESSION_KEY)||"null")}catch(_){return null}}
- function storeSession(connected){localStorage.setItem(SESSION_KEY,JSON.stringify({role:sessionRole,code:sessionCode,signalUrl,connected:!!connected}))}
- function signalWsUrl(url){const u=new URL(url);u.searchParams.set("client",clientId);return u.toString()}
- function clearPeer(){if(dataChannel){try{dataChannel.close()}catch(_){}dataChannel=null}if(peer){try{peer.close()}catch(_){}peer=null}}
- function stopLocalSession(notify=false){intentionalDisconnect=true;if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null}if(notify&&signalSocket&&signalSocket.readyState===WebSocket.OPEN){try{signalSocket.send(JSON.stringify({type:"disconnect",code:sessionCode}))}catch(_){}}clearPeer();if(signalSocket){try{signalSocket.close()}catch(_){}signalSocket=null}localStorage.removeItem(SESSION_KEY);sessionRole="";sessionCode="";signalUrl="";showSessionCode("");netState("Desconectado por solicitaÃ§Ã£o.")}
- function scheduleResume(){if(intentionalDisconnect||reconnectTimer||!savedSession())return;const wait=reconnectDelay;reconnectDelay=Math.min(10000,reconnectDelay*2);reconnectTimer=setTimeout(()=>{reconnectTimer=null;resumeSavedSession()},wait)}
- async function resumeSavedSession(){const saved=savedSession();if(!saved||intentionalDisconnect)return;sessionRole=saved.role;sessionCode=saved.code;signalUrl=saved.signalUrl;showSessionCode(sessionCode);if(sessionRole==="offer"&&!saved.connected){netState("SessÃ£o ainda nÃ£o pareada; gere um novo QR.");return}netState("Retomando conexÃ£o MIDI salva...");try{if(signalSocket&&signalSocket.readyState===WebSocket.OPEN){if(saved.connected&&sessionRole==="offer"&&peer&&peer.connectionState!=="connected")await createReconnectOffer();else if(saved.connected&&sessionRole==="answer"&&peer&&peer.connectionState!=="connected")signalSocket.send(JSON.stringify({type:"reconnect-request",code:sessionCode}));return}await connectSignal(signalUrl);reconnectDelay=1000}catch(e){netState("ReconexÃ£o pendente: "+e.message);scheduleResume()}}
- function initSignalSetting(){$('ntvi-signal-url').value=localStorage.getItem(SIGNAL_KEY)||DEFAULT_SIGNAL_URL}
- function disconnectSession(){if(signalSocket&&signalSocket.readyState===WebSocket.OPEN){try{signalSocket.send(JSON.stringify({type:'disconnect',code:sessionCode}))}catch(_){}}setTimeout(()=>stopLocalSession(false),250)}
- function saveSignalSetting(){const value=$("ntvi-signal-url").value.trim().replace(/\/$/,"");if(!/^wss:\/\//i.test(value)){netState("EndereÃ§o invÃ¡lido. Use wss://IP:8766");return false}try{new URL(value)}catch(_){netState("EndereÃ§o WSS invÃ¡lido.");return false}localStorage.setItem(SIGNAL_KEY,value);$("ntvi-signal-url").value=value;netState("EndereÃ§o WSS salvo neste aparelho.");return true}
- function signalAddress(){return (localStorage.getItem(SIGNAL_KEY)||DEFAULT_SIGNAL_URL).replace(/\/$/,"")}
- function waitRelay(expectedType){return new Promise((resolve,reject)=>{const timer=setTimeout(()=>{if(pendingRelayAck){pendingRelayAck=null;reject(new Error("O servidor nÃ£o confirmou "+expectedType+" em 8 segundos."))}},8000);pendingRelayAck={resolve,reject,timer,expectedType}})}
-  function renderQr(){const target=$("ntvi-qr");target.innerHTML="";target.style.display="block";try{const payload=$("ntvi-sdp").value;if(!payload)throw new Error("Os dados do convite ainda nÃ£o foram gerados.");if(typeof QRCode!=="function")throw new Error("O gerador QR local nÃ£o foi incorporado nesta versÃ£o.");new QRCode(target,{text:payload,width:340,height:340,colorDark:"#000000",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.L});netState("QR Code gerado localmente â€¢ mostre esta tela ao outro aparelho");}catch(e){target.textContent="Falha ao gerar QR Code: "+String(e.message);target.style.cssText="padding:14px;color:#111;background:#fff;font:12px Arial;overflow-wrap:anywhere";netState("Falha ao gerar QR Code: "+e.message)}}
- async function stopQrScan(){if(qrScanTimer){clearInterval(qrScanTimer);qrScanTimer=null}if(qrStream){qrStream.getTracks().forEach(t=>t.stop());qrStream=null}$("ntvi-qr-video").srcObject=null;$("ntvi-qr-video").classList.remove("scanning")}
- async function startQrScan(){try{if(!("BarcodeDetector" in window))throw new Error("Este navegador nÃ£o oferece leitura de QR pela cÃ¢mera integrada. Atualize o Chrome/Edge.");const detector=new BarcodeDetector({formats:["qr_code"]});qrStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});const video=$("ntvi-qr-video");video.srcObject=qrStream;video.classList.add("scanning");await video.play();netState("Aponte a cÃ¢mera para o QR Code do computador");qrScanTimer=setInterval(async()=>{try{const codes=await detector.detect(video);if(codes.length){$("ntvi-sdp").value=codes[0].rawValue;await stopQrScan();const p=parsePayload($("ntvi-sdp").value);if(p.code)showSessionCode(p.code);if(p.signalUrl&&p.description&&p.description.type==="offer"){netState("QR lido â€¢ iniciando resposta automÃ¡tica...");await makeAnswer()}else netState("QR invÃ¡lido: convite nÃ£o reconhecido");}}catch(_){}},350)}catch(e){netState("Leitura indisponÃ­vel: "+e.message)}}
- function connectSignal(url){return new Promise((resolve,reject)=>{if(signalSocket&&signalSocket.readyState===WebSocket.OPEN){resolve(signalSocket);return}const ws=new WebSocket(signalWsUrl(url));signalSocket=ws;const timeout=setTimeout(()=>{try{ws.close()}catch(_){}reject(new Error('Tempo esgotado ao conectar ao serviÃ§o local.'))},10000);ws.onopen=()=>{clearTimeout(timeout);resolve(ws)};ws.onerror=()=>{clearTimeout(timeout);reject(new Error('Falha no canal seguro. Abra primeiro https://192.168.200.10:8766/ e aceite o certificado local.'))};ws.onmessage=async e=>{try{const msg=JSON.parse(e.data);if(msg.type==='ready'){const saved=savedSession();if(msg.count===2&&saved&&saved.role==='offer'&&saved.connected)createReconnectOffer();else if(msg.count===1)netState('Aguardando o outro aparelho...')}else if(msg.type==='answer'&&peer&&msg.description){if(msg.code!==sessionCode)throw new Error('CÃ³digo de sessÃ£o diferente.');await peer.setRemoteDescription(msg.description)}else if(msg.type==='offer'&&sessionRole==='answer'&&msg.description){if(msg.code!==sessionCode)throw new Error('CÃ³digo de sessÃ£o diferente.');await answerIncomingOffer(msg.description)}else if(msg.type==='disconnect'){stopLocalSession(false)}else if(msg.type==='reconnect-request'&&sessionRole==='offer'){createReconnectOffer()}else if(msg.type==='relayed'&&pendingRelayAck){const ack=pendingRelayAck;pendingRelayAck=null;clearTimeout(ack.timer);if(msg.message_type===ack.expectedType&&msg.recipients===1)ack.resolve();else ack.reject(new Error('O servidor nÃ£o encaminhou '+ack.expectedType+' (destinatÃ¡rios: '+msg.recipients+').'))}else if(msg.type==='error')netState('ServiÃ§o local: '+msg.message)}catch(err){netState('Erro na sinalizaÃ§Ã£o: '+err.message)}};ws.onclose=()=>{if(pendingRelayAck){pendingRelayAck.reject(new Error('Canal WebSocket fechou antes da confirmaÃ§Ã£o.'));pendingRelayAck=null}if(signalSocket===ws){signalSocket=null;if(!intentionalDisconnect)netState('Canal interrompido â€¢ tentando retomar...');scheduleResume()}}})}
- function sendMidiOutput(bytes){if(midiOutput&&midiOutput.state==='connected'){try{midiOutput.send(Array.from(bytes))}catch(e){$('ntvi-midi-state').textContent='Falha na saÃ­da MIDI: '+e.message}}}
- function sendMidi(bytes){if(dataChannel&&dataChannel.readyState==='open')dataChannel.send(JSON.stringify({midi:Array.from(bytes)}));sendMidiOutput(bytes)}
- function forwardInputMidi(bytes){if(dataChannel&&dataChannel.readyState==='open')dataChannel.send(JSON.stringify({midi:Array.from(bytes)}))}
- function receiveMidi(bytes){if(!Array.isArray(bytes)||!bytes.length)return;sendMidiOutput(bytes);const status=bytes[0]&0xf0,note=bytes[1],velocity=bytes[2]||0;if(status===0x90&&velocity>0)down(note,null,true);else if(status===0x80||(status===0x90&&velocity===0))up(note,null,true)}
- function setupChannel(ch){dataChannel=ch;ch.onopen=()=>{storeSession(true);reconnectDelay=1000;netState('CONECTADO â€¢ MIDI pronto â€¢ sessÃ£o salva neste aparelho')};ch.onclose=()=>{if(!intentionalDisconnect)netState('Canal MIDI interrompido â€¢ retomando...')};ch.onerror=()=>netState('Erro no canal MIDI');ch.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.midi)receiveMidi(m.midi)}catch(_){}}}
- function waitIce(pc){return new Promise(resolve=>{if(pc.iceGatheringState==='complete')return resolve();const timer=setTimeout(()=>resolve(),12000);pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete'){clearTimeout(timer);resolve()}},{once:false})})}
- function createPeer(role){clearPeer();peer=new RTCPeerConnection({iceServers:[]});monitorPeer(peer);if(role==='offer')setupChannel(peer.createDataChannel('cifras-midi',{ordered:true}));else peer.ondatachannel=e=>setupChannel(e.channel);return peer}
- async function createReconnectOffer(){if(renegotiating||!signalSocket||signalSocket.readyState!==WebSocket.OPEN||sessionRole!=='offer')return;renegotiating=true;try{createPeer('offer');const offer=await peer.createOffer();await peer.setLocalDescription(offer);await waitIce(peer);const ack=waitRelay('offer');signalSocket.send(JSON.stringify({type:'offer',code:sessionCode,description:peer.localDescription}));await ack;netState('SessÃ£o retomada â€¢ MIDI pronto')}catch(e){netState('Retomando conexÃ£o: '+e.message);scheduleResume()}finally{renegotiating=false}}
- async function answerIncomingOffer(offer){if(!signalSocket||signalSocket.readyState!==WebSocket.OPEN)return;createPeer('answer');await peer.setRemoteDescription(offer);const answer=await peer.createAnswer();await peer.setLocalDescription(answer);await waitIce(peer);const ack=waitRelay('answer');signalSocket.send(JSON.stringify({type:'answer',code:sessionCode,description:peer.localDescription}));await ack}
- function monitorPeer(pc){pc.oniceconnectionstatechange=()=>{if(pc.iceConnectionState==='failed'||pc.iceConnectionState==='disconnected'){if(sessionRole==='answer'&&signalSocket&&signalSocket.readyState===WebSocket.OPEN)signalSocket.send(JSON.stringify({type:'reconnect-request',code:sessionCode}));else scheduleResume()}};pc.onconnectionstatechange=()=>{if(pc.connectionState==='connected'){storeSession(true);reconnectDelay=1000;netState('CONECTADO â€¢ MIDI pronto â€¢ sessÃ£o salva neste aparelho')}else if(pc.connectionState==='failed'||pc.connectionState==='disconnected')scheduleResume()};pc.onicegatheringstatechange=()=>{if(pc.iceGatheringState==='complete')netState('Candidatos de rede local preparados')};}
- async function makeOffer(){try{const existing=savedSession();if(existing&&existing.connected){await resumeSavedSession();netState('A sessÃ£o salva jÃ¡ estÃ¡ ativa; use DESCONECTAR para criar outro pareamento.');return}if(signalSocket&&signalSocket.readyState===WebSocket.OPEN){try{signalSocket.close()}catch(_){}signalSocket=null}intentionalDisconnect=false;sessionRole='offer';sessionCode=newSessionCode();const base=signalAddress();if(!/^wss:\/\//i.test(base))throw new Error('EndereÃ§o WSS invÃ¡lido. Salve o endereÃ§o antes de conectar.');signalUrl=base+'/signal/'+(crypto.randomUUID?crypto.randomUUID().replace(/-/g,''):sessionCode+Date.now());storeSession(false);await connectSignal(signalUrl);createPeer('offer');const offer=await peer.createOffer();await peer.setLocalDescription(offer);netState('Preparando convite pela rede local...');await waitIce(peer);$('ntvi-sdp').value=sessionPayload(peer.localDescription);await renderQr();netState('QR pronto â€¢ leia no outro aparelho apenas no pareamento inicial')}catch(e){netState('Erro ao gerar convite: '+e.message)}}
- async function makeAnswer(){try{const payload=parsePayload($('ntvi-sdp').value.trim()),offer=payload.description;if(!offer||offer.type!=='offer'||!payload.signalUrl)throw new Error('Convite invÃ¡lido ou sem endereÃ§o do serviÃ§o local.');intentionalDisconnect=false;sessionRole='answer';sessionCode=payload.code;signalUrl=payload.signalUrl;showSessionCode(sessionCode);storeSession(false);await connectSignal(signalUrl);createPeer('answer');await peer.setRemoteDescription(offer);const answer=await peer.createAnswer();await peer.setLocalDescription(answer);await waitIce(peer);if(!signalSocket||signalSocket.readyState!==WebSocket.OPEN)throw new Error('Canal WebSocket nÃ£o estÃ¡ aberto; resposta nÃ£o enviada.');const ack=waitRelay('answer');signalSocket.send(JSON.stringify({type:'answer',code:sessionCode,description:peer.localDescription}));netState('Resposta enviada â€¢ aguardando confirmaÃ§Ã£o do servidor...');await ack;}catch(e){netState('Falha ao responder: '+e.message)}}
- async function finishConnection(){stopLocalSession(true)}
- async function enableMidi(){try{if(!navigator.requestMIDIAccess)throw new Error('Este navegador nÃ£o disponibiliza Web MIDI. Use Chrome/Edge atualizado em HTTPS.');midiAccess=await navigator.requestMIDIAccess({sysex:false});const ins=$('ntvi-midi-input-port'),outs=$('ntvi-midi-output-port');function refresh(){const oldIn=localStorage.getItem('cifras-midi-input-id')||ins.value,oldOut=localStorage.getItem('cifras-midi-output-id')||outs.value;ins.innerHTML='<option value="">Sem entrada MIDI</option>';outs.innerHTML='<option value="">Sem saÃ­da MIDI</option>';midiAccess.inputs.forEach(port=>ins.add(new Option((port.name||'Dispositivo MIDI')+(port.state==='connected'?'':' (desconectado)'),port.id)));midiAccess.outputs.forEach(port=>outs.add(new Option((port.name||'SaÃ­da MIDI')+(port.state==='connected'?'':' (desconectado)'),port.id)));if([...ins.options].some(option=>option.value===oldIn))ins.value=oldIn;if([...outs.options].some(option=>option.value===oldOut))outs.value=oldOut;bindInput();bindOutput();$('ntvi-midi-state').textContent=midiAccess.inputs.size+' entrada(s) â€¢ '+midiAccess.outputs.size+' saÃ­da(s) MIDI'}function bindInput(){midiAccess.inputs.forEach(port=>port.onmidimessage=null);const selected=midiAccess.inputs.get(ins.value);if(selected)selected.onmidimessage=e=>forwardInputMidi(e.data);if(ins.value)localStorage.setItem('cifras-midi-input-id',ins.value)}function bindOutput(){midiOutput=outs.value?midiAccess.outputs.get(outs.value):null;if(outs.value)localStorage.setItem('cifras-midi-output-id',outs.value);$('ntvi-midi-state').textContent=midiOutput?'SaÃ­da ativa: '+(midiOutput.name||'MIDI')+' â€¢ teclado enviado para este dispositivo':midiAccess.inputs.size+' entrada(s) â€¢ selecione a saÃ­da MIDI'}ins.onchange=bindInput;outs.onchange=bindOutput;midiAccess.onstatechange=refresh;refresh()}catch(e){$('ntvi-midi-state').textContent=e.message}}
- function openController(full=false){panel.classList.add('open');document.body.classList.add('ntvi-open');panel.classList.toggle('controller-full',!!full);$('ntvi-fullscreen').textContent=full?'SAIR DA TELA CHEIA':'TELA CHEIA';}
- window.NTopenController=()=>openController(true);
- open.addEventListener('click',()=>openController(false));
- $('ntvi-network-toggle').addEventListener('click',()=>$('ntvi-network').classList.toggle('open'));
- $('ntvi-offer').addEventListener('click',makeOffer);$('ntvi-disconnect').addEventListener('click',disconnectSession);$('ntvi-save-signal').addEventListener('click',saveSignalSetting);
- $('ntvi-copy').addEventListener('click',()=>{const t=$('ntvi-sdp');t.select();if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t.value).then(()=>netState('CÃ³digo completo copiado')).catch(()=>netState('Selecione e copie o cÃ³digo manualmente'));else netState('Selecione e copie o cÃ³digo manualmente')});
- $('ntvi-scan').addEventListener('click',startQrScan);$('ntvi-stop-scan').addEventListener('click',stopQrScan);
- $('ntvi-manual-toggle').addEventListener('click',()=>{const box=$('ntvi-network');const on=box.classList.toggle('manual-mode');$('ntvi-manual-toggle').textContent=on?'OCULTAR CAMPO MANUAL':'MOSTRAR CAMPO MANUAL'});
- $('ntvi-midi-input').addEventListener('click',enableMidi);
- $('ntvi-audio-enable').addEventListener('click',()=>{if(ensureAudio())status('Ãudio ativado neste aparelho. Agora ele pode receber notas MIDI do tablet.');});
- $('ntvi-fullscreen').addEventListener('click',()=>openController(!panel.classList.contains('controller-full')));
- $('ntvi-audio-reset').addEventListener('click',()=>{releaseAll();if(audio){const old=audio;audio=null;master=null;reverbWet=null;chorusWet=null;delayWet=null;old.close().catch(()=>{});}status('SaÃ­da de Ã¡udio atualizada. Confira no Android se o fone estÃ¡ selecionado como saÃ­da de mÃ­dia e toque numa tecla para reiniciar o Ã¡udio.');});
- $('ntvi-close').addEventListener('click',()=>{releaseAll();stopQrScan();panel.classList.remove('open','controller-full');document.body.classList.remove('ntvi-open')});
- $('ntvi-oct-down').addEventListener('click',()=>{base=Math.max(24,base-12);render()});
- $('ntvi-oct-up').addEventListener('click',()=>{base=Math.min(84,base+12);render()});
- $('ntvi-preset').addEventListener('change',e=>{preset=e.target.value;status('Timbre selecionado: '+e.target.options[e.target.selectedIndex].text)});
- $('ntvi-volume').addEventListener('input',e=>{if(master)master.gain.setTargetAtTime(Number(e.target.value)/100,audio.currentTime,0.015)});
- $('ntvi-reverb').addEventListener('input',e=>{if(reverbWet)reverbWet.gain.setTargetAtTime(Number(e.target.value)/100*0.65,audio.currentTime,0.02)});
- $('ntvi-chorus').addEventListener('input',e=>{if(chorusWet)chorusWet.gain.setTargetAtTime(Number(e.target.value)/100*0.45,audio.currentTime,0.02)});
- $('ntvi-delay').addEventListener('input',e=>{if(delayWet)delayWet.gain.setTargetAtTime(Number(e.target.value)/100*0.4,audio.currentTime,0.02)});
- window.addEventListener('blur',releaseAll);
- if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)navigator.mediaDevices.addEventListener('devicechange',()=>{if(audio&&audio.state==='running')audio.suspend().then(()=>audio.resume()).catch(()=>{});});
- document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAll();else if(savedSession()){if(!signalSocket||signalSocket.readyState!==WebSocket.OPEN)resumeSavedSession();else if(sessionRole==='offer'&&peer&&peer.connectionState!=='connected')createReconnectOffer();else if(sessionRole==='answer'&&peer&&peer.connectionState!=='connected')signalSocket.send(JSON.stringify({type:'reconnect-request',code:sessionCode}))}});
- initSignalSetting();render();setTimeout(resumeSavedSession,500);
-})();
-</script>
-"""
-qr_library = Path("app/qrcode.js").read_text(encoding="utf-8")
-html = html.replace("</body>", "<script>\n" + qr_library + "\n</script>\n" + js + "\n</body>", 1)
-target.write_text(html, encoding="utf-8")
-print("Instrumento virtual integrado ao HTML gerado.")
+KŠOO“[X™\Š‹™^Xİ
+KS[X™\ŠK™^Xİ
+_KœÚ\KÛ™\Ë›[™İX‹œÚ\KÛ™\Ë›[™İ
+NÜ™]\›ˆ›İ[™ÂˆBˆ[˜İ[Ûˆ\]R\›[ÛJ
+^ÂˆÛÛœİ]OI
+	ÛšKZ\›[ÛK[˜[YIÊK]Z[I
+	ÛšKZ\›[ÛKY]Z[	ÊNÚYŠ]]_Y]Z[
+\™]\›ÂˆÛÛœİ›İ\ÏVË‹‹›™]ÈÙ]
+Ë‹‹˜Xİ]™KšÙ^\Ê
+K‹‹›ZYR[JWKœÛÜ
+
+KŠOO˜KXŠK˜[Y\Ï[›İ\Ë›X\
+ZYT]Ú
+KÜÏVË‹‹›™]ÈÙ]
+›İ\Ë›X\
+O›‰LLŠJWKœÛÜ
+
+KŠOO˜KXŠNÂˆYŠ[›İ\Ë›[™İ
+^İ]K^ÛÛ[Iø %	ÎÙ]Z[^ÛÛ[IÕÜ]YH[XHİHXZ\È›İ\ÉÎİ]K]OY]Z[]OIÉÎÜ™]\›ŸBˆYŠ›İ\Ë›[™İOOLJ^İ]K^ÛÛ[[˜[Y\ÖÌNÙ]Z[^ÛÛ[IÕÜ]YHİ]˜H›İH\˜H™\ˆÈ[\˜[ÉÎİ]K]OY]Z[]O[˜[Y\ÖÌNÜ™]\›ŸBˆYŠÜË›[™İOOLJ^İ]K^ÛÛ[Z[\˜[˜[YJ›İ\ÖÛ›İ\Ë›[™İLWK[›İ\ÖÌJNÙ]Z[^ÛÛ[[˜[Y\Ëš›Ú[Š	ø $ÉÊNİ]K]OY]Z[]O[˜[Y\Ëš›Ú[Š	È8 (ˆ	ÊNÜ™]\›ŸBˆYŠÜË›[™İOOLŠ^ÂˆÛÛœİ\İ[˜ÙO[›İ\ÖÛ›İ\Ë›[™İLWK[›İ\ÖÌK›Ûİ[›İ\ÖÌILL‹]X[]OY\İ[˜ÙILLÂˆÛÛœİİY\ÜÏ\]X[]OOOMÚ\›[ÛT]Ú
+›Ûİ
+JÉÈXZ[Üˆ›İ°è]™[	Îœ]X[]OOOLÏÚ\›[ÛT]Ú
+›Ûİ
+JÉÈY[›Üˆ›İ°è]™[	Î‰ÉÎÂˆ]K^ÛÛ[YİY\Üß[\˜[˜[YJ\İ[˜ÙJNÙ]Z[^ÛÛ[JİY\ÜÏÉÚ[˜ÛÛ\]È8 (ˆ	Î‰ÉÊJÚ[\˜[˜[YJ\İ[˜ÙJJÉÈ8 (ˆ	ÊÛ˜[Y\Ëš›Ú[Š	ø $ÉÊNÂˆ]K]OY]Z[]OIÓ›İ\Îˆ	ÊÛ˜[Y\Ëš›Ú[Š	Ë	ÊJÊİY\ÜÏÉÈ8 (ˆXÛÜ™HİYÙ\šYËÙ[HH]Z[IÎ‰ÉÊNÜ™]\›ÂˆBˆÛÛœİ›İ[™XÚÜ™X]Ú\ÊÜÊK^XİY›İ[™™š[\ŠOO›K™^Xİ
+KÚÜÙ[Y^Xİ›[™İÙ^Xİ™›İ[™ÂˆYŠÚÜÙ[‹›[™İ
+^ÂˆÛÛœİX]Ú\ÏXÚÜÙ[‹™š[\Š
+KKJOO˜K™š[™[™^
+Oœ›ÛİOO[Kœ›Ûİ	‰œÚ\KœŞ[X›ÛOO[KœÚ\KœŞ[X›Û
+OOOZJKœÛXÙJŠKš\œİ[X]Ú\ÖÌNÂˆÛÛœİÚÜ™[X]Ú\Ë›X\
+OOš\›[ÛT]Ú
+Kœ›Ûİ
+JÉÈ	ÊÛKœÚ\KœŞ[X›Û
+Kš›Ú[Š	ÈÈ	ÊK˜\ÜÏ[›İ\ÖÌILL‹[™\œÚ[ÛX˜\ÜÈOOYš\œİœ›ÛİÉÈ8 (ˆ˜Z^È	ÊÚ\›[ÛT]Ú
+˜\ÜÊN‰ÉÎÂˆ]K^ÛÛ[XÚÜ™
+Êš\œİ™^XİÉÉÎ‰È
+[˜ÛÛ\]ÊIÊJÚ[™\œÚ[ÛÂˆÛÛœİ[\˜[Ï\ÜË›X\
+ÏOŠËYš\œİœ›Ûİ
+ÌLŠILLŠK™š[\ŠO›ˆOOL
+KœÛÜ
+
+KŠOO˜KXŠK›X\
+[\˜[˜[YJNÂˆ]Z[^ÛÛ[J[\˜[Ë›[™İÉÚ[\˜[ÜÎˆ	ÊÚ[\˜[Ëš›Ú[Š	È
+È	ÊN™š\œİœÚ\K›X™[
+JÊš\œİ›Z\ÜÚ[™Ë›[™İ	‰ˆYš\œİ™^XİÉÈ8 (ˆ˜[[H	ÊÙš\œİ›Z\ÜÚ[™Ë›X\
+Oš\›[ÛT]Ú
+
+š\œİœ›Ûİ
+ÛŠILLŠJKš›Ú[Š	Ë	ÊN‰ÉÊNÂˆ]K]OY]Z[]OYš\œİœÚ\K›X™[
+ÉÈ8 (ˆ›İ\Îˆ	ÊÛ˜[Y\Ëš›Ú[Š	Ë	ÊJÊ[™\œÚ[ÛÉÈ8 (ˆ[™\œğèÛÉÊÚ[™\œÚ[Û‹œ™\XÙJ	È8 (ˆ˜Z^ÉË	ÉÊN‰ÉÊNÜ™]\›ÂˆBˆÛÛœİ[\˜[Ï\ÜË›X\
+ÏOŠË\ÜÖÌJÌLŠILLŠK™š[\ŠO›ˆOOL
+KœÛÜ
+
+KŠOO˜KXŠK›X\
+[\˜[˜[YJNÂˆ]K^ÛÛ[IĞÛÛXš[˜péğèÛÈH›İ\ÉÎÙ]Z[^ÛÛ[Z[\˜[Ëš›Ú[Š	È
+È	ÊJÉÈ8 (ˆ	ÊÛ˜[Y\Ëš›Ú[Š	ø $ÉÊNÂˆ]K]OY]Z[]OIÓ°èÛÈ›ÚHY[YšXØYÈ[HXÛÜ™HÛÛ][H8 (ˆ›İ\Îˆ	ÊÛ˜[Y\Ëš›Ú[Š	Ë	ÊNÂˆBˆ[˜İ[Ûˆ[œİ\™P]Y[Ê
+^ÂˆYŠX]Y[Ê^ÂˆÛÛœİPÏ]Ú[™İË]Y[ĞÛÛ^Ú[™İËÙXšÚ]]Y[ĞÛÛ^ÂˆYŠPPÊ^Üİ]\Ê	Ñ\İH˜]™YØYÜˆ°èÛÈÙ™\™XÙHİ\ÜH[È0è]Y[ÈÙXˆ]Y[Ë‰ÊNÜ™]\›ˆ˜[Ù_Bˆ]Y[Ï[™]ÈPÊ
+NÛX\İ\X]Y[Ë˜Ü™X]QØZ[Š
+NÛX\İ\‹™ØZ[‹˜[YOS[X™\Š	
+	ÛšK]›Û[YIÊK˜[YJKÌLÂˆÛÛœİOX]Y[Ë˜Ü™X]QØZ[Š
+NÙK™ØZ[‹˜[YOLNÛX\İ\‹˜ÛÛ›™Xİ
+JNÙK˜ÛÛ›™Xİ
+]Y[Ë™\İ[˜][ÛŠNÂˆÛÛœİÛÛ›Û™\X]Y[Ë˜Ü™X]PÛÛ›Û™\Š
+K\“[™İSX]™›ÛÜŠ]Y[ËœØ[\T˜]JŒ‹ŒJK\X]Y[Ë˜Ü™X]PY™™\Š‹\“[™İ]Y[ËœØ[\T˜]JNÂˆ›ÜŠ]ÚLØÚØÚ
+ÊÊ^ØÛÛœİ]OZ\‹™Ù]Ú[›™[]JÚ
+NÙ›ÜŠ]OLÚO\“[™İÚJÊÊ^ØÛÛœİ˜YOSX]œİÊKZKÚ\“[™İ‹ÊNÙ]VÚWOJX]œ˜[™ÛJ
+JŒ‹LJJ™˜YNß_BˆÛÛ›Û™\‹˜Y™™\Z\Ü™]™\˜•Ù]X]Y[Ë˜Ü™X]QØZ[Š
+NÜ™]™\˜•Ù]™ØZ[‹˜[YOLŒŒÛX\İ\‹˜ÛÛ›™Xİ
+ÛÛ›Û™\ŠNØÛÛ›Û™\‹˜ÛÛ›™Xİ
+™]™\˜•Ù]
+NÜ™]™\˜•Ù]˜ÛÛ›™Xİ
+]Y[Ë™\İ[˜][ÛŠNÂˆÛÛœİÚÜ\Ñ[^OX]Y[Ë˜Ü™X]Q[^JŒŠNØÚÜ\Ñ[^K™[^U[YK˜[YOLŒNØÚÜ\ÕÙ]X]Y[Ë˜Ü™X]QØZ[Š
+NØÚÜ\ÕÙ]™ØZ[‹˜[YOLŒLÂˆÛÛœİ›ÏX]Y[Ë˜Ü™X]SÜØÚ[]ÜŠ
+K\X]Y[Ë˜Ü™X]QØZ[Š
+NÛ›Ë™œ™\]Y[˜ŞK˜[YOLÍNÙ\™ØZ[‹˜[YOLŒÛ›Ë˜ÛÛ›™Xİ
+\
+NÙ\˜ÛÛ›™Xİ
+ÚÜ\Ñ[^K™[^U[YJNÛ›Ëœİ\
+
+NÛX\İ\‹˜ÛÛ›™Xİ
+ÚÜ\Ñ[^JNØÚÜ\Ñ[^K˜ÛÛ›™Xİ
+ÚÜ\ÕÙ]
+NØÚÜ\ÕÙ]˜ÛÛ›™Xİ
+]Y[Ë™\İ[˜][ÛŠNÂˆÛÛœİXÚÏX]Y[Ë˜Ü™X]Q[^JJNÙXÚË™[^U[YK˜[YOLŒØÛÛœİ™YY˜XÚÏX]Y[Ë˜Ü™X]QØZ[Š
+NÙ™YY˜XÚË™ØZ[‹˜[YOLŒŒÙ[^UÙ]X]Y[Ë˜Ü™X]QØZ[Š
+NÙ[^UÙ]™ØZ[‹˜[YOLŒÛX\İ\‹˜ÛÛ›™Xİ
+XÚÊNÙXÚË˜ÛÛ›™Xİ
+™YY˜XÚÊNÙ™YY˜XÚË˜ÛÛ›™Xİ
+XÚÊNÙXÚË˜ÛÛ›™Xİ
+[^UÙ]
+NÙ[^UÙ]˜ÛÛ›™Xİ
+]Y[Ë™\İ[˜][ÛŠNÂˆBˆYŠ]Y[Ëœİ]OOOIÜİ\Ü[™Y	ÊX]Y[Ëœ™\İ[YJ
+NÂˆ™]\›ˆYNÂˆBˆ[˜İ[ÛˆXZÙU›ÚXÙJ›İJ^ÂˆÛÛœİœ™\OM
+“X]œİÊ‹
+›İKMJKÌLŠK›İÏX]Y[Ë˜İ\œ™[[YNÂˆÛÛœİØZ[X]Y[Ë˜Ü™X]QØZ[Š
+Kš[\X]Y[Ë˜Ü™X]Pš\]XYš[\Š
+NÂˆÛÛœİİ]Ù™œÏ^ÜX[›ÎLŒÜ˜[™šÙ\ÎŒŒİ\›]™\[XİšXÎŒÎÜ™Ø[ŒLLİš[™ÜÎÌŒYLŒXYÍŒXÚÎLNÂˆš[\‹\OIÛİÜ\ÜÉÎÙš[\‹™œ™\]Y[˜ŞK˜[YOXİ]Ù™œÖÜ™\Ù]_ŒÙš[\‹”K˜[YO\™\Ù]OOIİİ\›]™\‰ÏÌKŒÎÂˆØZ[‹™ØZ[‹œÙ]˜[YP][YJŒK›İÊNÂˆÛÛœİ]XÚÏ^ÜX[›ÎŒŒL‹Ü˜[™ŒŒšÙ\ÎŒŒ‹İ\›]™\ŒŒ[XİšXÎŒŒL‹Ü™Ø[ŒŒNİš[™ÜÎŒŒM‹YŒŒÍXYŒŒL‹XÚÎŒŒVÜ™\Ù]_ŒLÂˆÛÛœİXZÏ\™\Ù]OOIÛÜ™Ø[‰ÏÌŒNNŒŒŒNÂˆØZ[‹™ØZ[‹™^Û™[X[˜[\Õ˜[YP][YJXZË›İÊØ]XÚÊNÂˆÛÛœİXØ^O^ÜX[›ÎŒŒM‹Ü˜[™ŒŒLKšÙ\ÎŒŒKİ\›]™\ŒŒÍK[XİšXÎŒŒLËXÚÎŒŒ_VÜ™\Ù]NÂˆYŠXØ^JYØZ[‹™ØZ[‹™^Û™[X[˜[\Õ˜[YP][YJ™\Ù]OOIÙÜ˜[™	ÏÌŒÍNŒŒK›İÊÙXØ^JNÂˆš[\‹˜ÛÛ›™Xİ
+ØZ[ŠNÙØZ[‹˜ÛÛ›™Xİ
+X\İ\ŠNÂˆÛÛœİÜØÚ[]ÜœÏV×NÂˆ[˜İ[ÛˆÜØÊ\K‹]™[][™OL
+^ÂˆÛÛœİÏX]Y[Ë˜Ü™X]SÜØÚ[]ÜŠ
+KÏX]Y[Ë˜Ü™X]QØZ[Š
+NÛË\O]\NÛË™œ™\]Y[˜ŞK˜[YOYÛË™][™K˜[YOY][™NÙË™ØZ[‹˜[YO[]™[ÛË˜ÛÛ›™Xİ
+ÊNÙË˜ÛÛ›™Xİ
+š[\ŠNÛËœİ\
+
+NÛÜØÚ[]ÜœËœ\Ú
+ÊNÂˆBˆYŠ™\Ù]OOIÙÜ˜[™	Ê^ÂˆËÈ[Ù[È\›píšXÛÈHX[›ÈXğîœİXÛÎˆ]\]YHœš[[HHXØZ[Y[ÈÜˆ\˜ÚXZ\Ë‚ˆÜØÊ	ÜÚ[™IËœ™\KÌŠNÛÜØÊ	ÜÚ[™IËœ™\JŒ‹ŒKŒŒŠNÛÜØÊ	ÜÚ[™IËœ™\JŒËNŒÍJNÛÜØÊ	ÜÚ[™IËœ™\J‹ŒŒŠNÛÜØÊ	İšX[™ÛIËœ™\JŒKŒÍJNÂˆY[ÙHYŠ™\Ù]OOIÜX[›ÉÊ^ÂˆÜØÊ	İšX[™ÛIËœ™\KÎ
+NÛÜØÊ	ÜÚ[™IËœ™\JŒ‹ŒMŠNÛÜØÊ	ÜÚ[™IËœ™\JŒËŒÍJNÂˆY[ÙHYŠ™\Ù]OOIÜšÙ\ÉÊ^ÂˆÜØÊ	ÜÚ[™IËœ™\KÊNÛÜØÊ	ÜÚ[™IËœ™\JŒ‹ŒKŒŠNÛÜØÊ	ÜÚ[™IËœ™\JŒËKŒÍJNÛÜØÊ	İšX[™ÛIËœ™\JŒKŒÍJNÂˆY[ÙHYŠ™\Ù]OOIİİ\›]™\‰Ê^ÂˆÜØÊ	İšX[™ÛIËœ™\KŒŠNÛÜØÊ	ÜÚ[™IËœ™\JŒ‹ŒŠNÛÜØÊ	ÜÜ]X\™IËœ™\JŒËŒKŒJNÛÜØÊ	ÜÚ[™IËœ™\JŒKŒ
+NÂˆY[ÙHYŠ™\Ù]OOIÙ[XİšXÉÊ^ÂˆÜØÊ	ÜÚ[™IËœ™\KÍJNÛÜØÊ	İšX[™ÛIËœ™\JŒ‹ŒŒŠNÂˆY[ÙHYŠ™\Ù]OOIÛÜ™Ø[‰Ê^ÂˆËÈ\›píšXÛÜÈY]]›ÜÈ[œÜ\˜YÜÈ›ÜÈ˜]Ø˜\œÈH0ìÜ™ğèÛË‚ˆÜØÊ	ÜÚ[™IËœ™\KŒŠNÛÜØÊ	ÜÚ[™IËœ™\JŒ‹ŒJNÛÜØÊ	ÜÚ[™IËœ™\JŒËŒMŠNÛÜØÊ	ÜÚ[™IËœ™\JŒL
+NÛÜØÊ	ÜÚ[™IËœ™\JKŒÊNÛÜØÊ	ÜÚ[™IËœ™\J‹ŒJNÛÜØÊ	ÜÚ[™IËœ™\JŒJNÂˆY[ÙHYŠ™\Ù]OOIÜİš[™ÜÉÊ^ÂˆÜØÊ	ÜØ]İÛİ	Ëœ™\K‹MÊNÛÜØÊ	ÜØ]İÛİ	Ëœ™\K‹ÊNÛÜØÊ	İšX[™ÛIËœ™\JŒ‹ŒLŠNÂˆY[ÙHYŠ™\Ù]OOIÜY	Ê^ÂˆÜØÊ	ÜØ]İÛİ	Ëœ™\KŒÍLLJNÛÜØÊ	ÜØ]İÛİ	Ëœ™\KŒÍLJNÛÜØÊ	İšX[™ÛIËœ™\JŒKŒN
+NÛÜØÊ	ÜÚ[™IËœ™\JŒ‹ŒÊNÂˆY[ÙHYŠ™\Ù]OOIÛXY	Ê^ÂˆÜØÊ	ÜØ]İÛİ	Ëœ™\KMKM
+NÛÜØÊ	ÜÜ]X\™IËœ™\JŒ‹ŒM‹
+NÂˆY[Ù^ÂˆÜØÊ	İšX[™ÛIËœ™\K
+NÛÜØÊ	ÜÚ[™IËœ™\JŒ‹KŒŒ
+NÛÜØÊ	ÜÚ[™IËœ™\JŒJNÂˆBˆÛÛœİ™[X\ÙO^ÙÜ˜[™ŒŒÍX[›ÎŒŒšÙ\ÎŒŒŒ‹İ\›]™\ŒŒN[XİšXÎŒŒ‹Ü™Ø[ŒŒL‹İš[™ÜÎŒYŒKXYŒŒM‹XÚÎŒŒLßVÜ™\Ù]_ŒNÂˆ™]\›ˆÙØZ[‹š[\‹ÜØÚ[]ÜœË™[X\Ù_NÂˆBˆ[˜İ[ÛˆİÛŠ›İK[™[[İOY˜[ÙJ^ÂˆYŠXİ]™Kš\Ê›İJJ\™]\›ÂˆYŠY[œİ\™P]Y[Ê
+J\™]\›ÂˆÛÛœİ›ÚXÙO[XZÙU›ÚXÙJ›İJNØXİ]™KœÙ]
+›İK›ÚXÙJNÂˆYŠ[
+Y[˜Û\ÜÓ\İ˜Y
+	ØXİ]™IÊNÂˆ\]R\›[ÛJ
+NÂˆYŠ\™[[İJ\Ù[™ZYJÌL›İKLJNÂˆ	
+	ÛšK[›İIÊK^ÛÛ[IÓ›İNˆ	ÊÛ›İS˜[YJ›İJNÂˆBˆ[˜İ[Ûˆ\
+›İK[™[[İOY˜[ÙJ^ÂˆÛÛœİ›ÚXÙOXXİ]™K™Ù]
+›İJNÚYŠ]›ÚXÙJ\™]\›ÂˆXİ]™K™[]J›İJNÚYŠ[
+Y[˜Û\ÜÓ\İœ™[[İ™J	ØXİ]™IÊNİ\]R\›[ÛJ
+NÚYŠ\™[[İJ\Ù[™ZYJÌ›İKJNÂˆÛÛœİ›İÏX]Y[Ë˜İ\œ™[[YKÏ]›ÚXÙK™ØZ[‹™ØZ[‹™[X\ÙO]›ÚXÙKœ™[X\Ù_ŒNÂˆË˜Ø[˜Ù[ØÚY[Y˜[Y\Ê›İÊNÙËœÙ]˜[YP][YJX]›X^
+Ë˜[YKŒJK›İÊNÙË™^Û™[X[˜[\Õ˜[YP][YJŒK›İÊÜ™[X\ÙJNÂˆ›ÚXÙK›ÜØÚ[]ÜœË™›Ü‘XXÚ
+ÏOİ^ÛËœİÜ
+›İÊÜ™[X\ÙJÌŒŠ_XØ]Ú
+J^ß_JNÂˆBˆ[˜İ[Ûˆ™[X\ÙP[
+
+^Ù›ÜŠÛÛœİÛ›İK›ÚXÙWHÙˆXİ]™J^İ\
+›İKÙ^X›Ø\™œ]Y\TÙ[XİÜŠ	ÖÙ]K[›İOH‰ÊÛ›İJÉÈ—IÊJ_Y›ÜŠÛÛœİ›İHÙˆZYR[
+\Ù[™ZYJÌ›İKJNÛZYR[˜ÛX\Š
+Nİ\]R\›[ÛJ
+_Bˆ[˜İ[Ûˆ™[™\Š
+^Âˆ™[X\ÙP[
+
+NÚÙ^X›Ø\™š[›™\’SIÉÎÂˆÚ]K™›Ü‘XXÚ
+
+Ù[ZKJOOÂˆÛÛœİ›İOX˜\ÙJÜÙ[ZK[YØİ[Y[˜Ü™X]Q[[Y[
+	Ù]‰ÊNÙ[˜Û\ÜÓ˜[YOIÛšK]Ú]IÎÙ[™]\Ù]››İO[›İNÂˆYŠÙ[ZILLOOL
+Y[^ÛÛ[[›İS˜[YJ›İJNÂˆÙ^X›Ø\™˜\[™Ú[
+[
+NİÚ\™J[›İJNÂˆJNÂˆ›XÚË™›Ü‘XXÚ
+Ù[ZOOÂˆÛÛœİ›İOX˜\ÙJÜÙ[ZK™Y›Ü™O]Ú]K™š[\ŠOÙ[ZJK›[™İ[YØİ[Y[˜Ü™X]Q[[Y[
+	Ù]‰ÊNÂˆ[˜Û\ÜÓ˜[YOIÛšKX›XÚÉÎÙ[™]\Ù]››İO[›İNÙ[œİ[K›YJ™Y›Ü™KÌM
+ŒL
+JÉÉIÎÂˆÙ^X›Ø\™˜\[™Ú[
+[
+NİÚ\™J[›İJNÂˆJNÂˆ	
+	ÛšK[Øİ[X™[	ÊK^ÛÛ[[›İS˜[YJ˜\ÙJJÉø $ÉÊÛ›İS˜[YJ˜\ÙJÌŒÊNÂˆBˆ[˜İ[ÛˆÚ\™J[›İJ^Âˆ[˜Y]™[\İ[™\Š	ÜÚ[\™İÛ‰ËOOÙKœ™]™[Y˜][
+
+Nİ^Ù[œÙ]Ú[\Ø\\™JKœÚ[\’Y
+_XØ]Ú
+Ê^ßYİÛŠ›İK[
+_JNÂˆÛÛœİ™[X\ÙOYOOÙKœ™]™[Y˜][
+
+Nİ\
+›İK[
+_NÂˆ[˜Y]™[\İ[™\Š	ÜÚ[\\	Ë™[X\ÙJNÙ[˜Y]™[\İ[™\Š	ÜÚ[\˜Ø[˜Ù[	Ë™[X\ÙJNÙ[˜Y]™[\İ[™\Š	ÛÜİÚ[\˜Ø\\™IË
+
+OO\
+›İK[
+JNÂˆBˆ[˜İ[Ûˆ™]İ]J
+^É
+	ÛšK[™]\İ]IÊK^ÛÛ[]Bˆ[˜İ[Ûˆ™]ÔÙ\ÜÚ[ÛÛÙJ
+^Ü™]\›ˆİš[™ÊX]™›ÛÜŠL
+ÓX]œ˜[™ÛJ
+JL
+J_Bˆ[˜İ[ÛˆÙ\ÜÚ[Û”^[ØY
+\ØÊ^Ü™]\›ˆ”ÓÓ‹œİš[™ÚYJØ\ˆ˜ÚYœ˜\Ë[ZYH‹ÛÙNœÙ\ÜÚ[ÛÛÙK\ØÜš\[Û™\ØËÚYÛ˜[\›œÚYÛ˜[\›J_Bˆ[˜İ[Ûˆ\œÙT^[ØY
+˜]Ê^ØÛÛœİR”ÓÓ‹œ\œÙJ˜]ÊNÚYŠ‰‰‹˜\OOH˜ÚYœ˜\Ë[ZYH‰‰‹™\ØÜš\[ÛŠ\™]\›ˆÜ™]\›ˆØ\ˆ˜ÚYœ˜\Ë[ZYH‹ÛÙNˆˆ‹\ØÜš\[ÛŸ_Bˆ[˜İ[ÛˆÚİÔÙ\ÜÚ[ÛÛÙJÛÙJ^ÜÙ\ÜÚ[ÛÛÙOXÛÙNÉ
+›šK\Ù\ÜÚ[Û‹XÛÙHŠK^ÛÛ[XÛÙ_‹KKKKKHŸBˆ[˜İ[ÛˆØ]™YÙ\ÜÚ[ÛŠ
+^İ^Ü™]\›ˆ”ÓÓ‹œ\œÙJØØ[İÜ˜YÙK™Ù]][JÑTÔÒSÓ—ÒÑVJ_›[Š_XØ]Ú
+Ê^Ü™]\›ˆ[_Bˆ[˜İ[ÛˆİÜ™TÙ\ÜÚ[ÛŠÛÛ›™XİY
+^ÛØØ[İÜ˜YÙKœÙ]][JÑTÔÒSÓ—ÒÑVK”ÓÓ‹œİš[™ÚYJÜ›ÛNœÙ\ÜÚ[Û”›ÛKÛÙNœÙ\ÜÚ[ÛÛÙKÚYÛ˜[\›ÛÛ›™XİYˆHXÛÛ›™XİYJJ_Bˆ[˜İ[ÛˆÚYÛ˜[ÜÕ\›
+\›
+^ØÛÛœİO[™]ÈT“
+\›
+NİKœÙX\˜Ú\˜[\ËœÙ]
+˜ÛY[‹ÛY[Y
+NÜ™]\›ˆKÔİš[™Ê
+_Bˆ[˜İ[ÛˆÛX\”Y\Š
+^ÚYŠ]PÚ[›™[
+^İ^Ù]PÚ[›™[˜ÛÜÙJ
+_XØ]Ú
+Ê^ßY]PÚ[›™[[[ZYŠY\Š^İ^ÜY\‹˜ÛÜÙJ
+_XØ]Ú
+Ê^ß\Y\[[_Bˆ[˜İ[ÛˆİÜØØ[Ù\ÜÚ[ÛŠ›İYOY˜[ÙJ^Ú[[[Û˜[\ØÛÛ›™Xİ]YNÚYŠ™XÛÛ›™Xİ[Y\Š^ØÛX\•[Y[İ]
+™XÛÛ›™Xİ[Y\ŠNÜ™XÛÛ›™Xİ[Y\[[ZYŠ›İYI‰œÚYÛ˜[ÛØÚÙ]	‰œÚYÛ˜[ÛØÚÙ]œ™XYTİ]OOOUÙX”ÛØÚÙ]“ÔSŠ^İ^ÜÚYÛ˜[ÛØÚÙ]œÙ[™
+”ÓÓ‹œİš[™ÚYJİ\Nˆ™\ØÛÛ›™Xİ‹ÛÙNœÙ\ÜÚ[ÛÛÙ_JJ_XØ]Ú
+Ê^ß_XÛX\”Y\Š
+NÚYŠÚYÛ˜[ÛØÚÙ]
+^İ^ÜÚYÛ˜[ÛØÚÙ]˜ÛÜÙJ
+_XØ]Ú
+Ê^ß\ÚYÛ˜[ÛØÚÙ][[[ØØ[İÜ˜YÙKœ™[[İ™R][JÑTÔÒSÓ—ÒÑVJNÜÙ\ÜÚ[Û”›ÛOHˆÜÙ\ÜÚ[ÛÛÙOHˆÜÚYÛ˜[\›HˆÜÚİÔÙ\ÜÚ[ÛÛÙJˆŠNÛ™]İ]J‘\ØÛÛ™XİYÈÜˆÛÛXÚ]péğèÛËˆŠ_Bˆ[˜İ[ÛˆØÚY[T™\İ[YJ
+^ÚYŠ[[[Û˜[\ØÛÛ›™Xİ™XÛÛ›™Xİ[Y\Ÿ\Ø]™YÙ\ÜÚ[ÛŠ
+J\™]\›ØÛÛœİØZ]\™XÛÛ›™Xİ[^NÜ™XÛÛ›™Xİ[^OSX]›Z[ŠL™XÛÛ›™Xİ[^JŒŠNÜ™XÛÛ›™Xİ[Y\\Ù][Y[İ]
+
+
+OOÜ™XÛÛ›™Xİ[Y\[[Ü™\İ[YTØ]™YÙ\ÜÚ[ÛŠ
+_KØZ]
+_Bˆ\Ş[˜È[˜İ[Ûˆ™\İ[YTØ]™YÙ\ÜÚ[ÛŠ
+^ØÛÛœİØ]™Y\Ø]™YÙ\ÜÚ[ÛŠ
+NÚYŠ\Ø]™Y[[[Û˜[\ØÛÛ›™Xİ
+\™]\›ÜÙ\ÜÚ[Û”›ÛO\Ø]™Yœ›ÛNÜÙ\ÜÚ[ÛÛÙO\Ø]™Y˜ÛÙNÜÚYÛ˜[\›\Ø]™YœÚYÛ˜[\›ÜÚİÔÙ\ÜÚ[ÛÛÙJÙ\ÜÚ[ÛÛÙJNÚYŠÙ\ÜÚ[Û”›ÛOOOH›Ù™™\ˆ‰‰ˆ\Ø]™Y˜ÛÛ›™XİY
+^Û™]İ]J”Ù\ÜğèÛÈZ[™H°èÛÈ\™XYNÈÙ\™H[H›İ›ÈT‹ˆŠNÜ™]\›Ÿ[™]İ]J”™]ÛX[™ÈÛÛ™^0èÛÈRQHØ[˜K‹‹ˆŠNİ^ÚYŠÚYÛ˜[ÛØÚÙ]	‰œÚYÛ˜[ÛØÚÙ]œ™XYTİ]OOOUÙX”ÛØÚÙ]“ÔSŠ^ÚYŠØ]™Y˜ÛÛ›™XİY	‰œÙ\ÜÚ[Û”›ÛOOOH›Ù™™\ˆ‰‰œY\‰‰œY\‹˜ÛÛ›™Xİ[Û”İ]HOOH˜ÛÛ›™XİYŠX]ØZ]Ü™X]T™XÛÛ›™XİÙ™™\Š
+NÙ[ÙHYŠØ]™Y˜ÛÛ›™XİY	‰œÙ\ÜÚ[Û”›ÛOOOH˜[œİÙ\ˆ‰‰œY\‰‰œY\‹˜ÛÛ›™Xİ[Û”İ]HOOH˜ÛÛ›™XİYŠ\ÚYÛ˜[ÛØÚÙ]œÙ[™
+”ÓÓ‹œİš[™ÚYJİ\Nˆœ™XÛÛ›™Xİ\™\]Y\İ‹ÛÙNœÙ\ÜÚ[ÛÛÙ_JJNÜ™]\›ŸX]ØZ]ÛÛ›™XİÚYÛ˜[
+ÚYÛ˜[\›
+NÜ™XÛÛ›™Xİ[^OLLXØ]Ú
+J^Û™]İ]J”™XÛÛ™^0èÛÈ[™[NˆŠÙK›Y\ÜØYÙJNÜØÚY[T™\İ[YJ
+__Bˆ[˜İ[Ûˆ[š]ÚYÛ˜[Ù][™Ê
+^É
+	ÛšK\ÚYÛ˜[]\›	ÊK˜[YO[ØØ[İÜ˜YÙK™Ù]][JÒQÓSÒÑVJ_QUSÔÒQÓSÕT“Bˆ[˜İ[Ûˆ\ØÛÛ›™XİÙ\ÜÚ[ÛŠ
+^ÚYŠÚYÛ˜[ÛØÚÙ]	‰œÚYÛ˜[ÛØÚÙ]œ™XYTİ]OOOUÙX”ÛØÚÙ]“ÔSŠ^İ^ÜÚYÛ˜[ÛØÚÙ]œÙ[™
+”ÓÓ‹œİš[™ÚYJİ\N‰Ù\ØÛÛ›™Xİ	ËÛÙNœÙ\ÜÚ[ÛÛÙ_JJ_XØ]Ú
+Ê^ß_\Ù][Y[İ]
+
+
+OOœİÜØØ[Ù\ÜÚ[ÛŠ˜[ÙJKL
+_Bˆ[˜İ[ÛˆØ]™TÚYÛ˜[Ù][™Ê
+^ØÛÛœİ˜[YOI
+›šK\ÚYÛ˜[]\›ŠK˜[YKš[J
+Kœ™\XÙJ×ÉËˆŠNÚYŠK×ÜÜÎ—×ËÚK\İ
+˜[YJJ^Û™]İ]J‘[™\™péÛÈ[°è[YËˆ\ÙHÜÜÎ‹ËÒTÍˆŠNÜ™]\›ˆ˜[Ù_]^Û™]ÈT“
+˜[YJ_XØ]Ú
+Ê^Û™]İ]J‘[™\™péÛÈÔÔÈ[°è[YËˆŠNÜ™]\›ˆ˜[Ù_[ØØ[İÜ˜YÙKœÙ]][JÒQÓSÒÑVK˜[YJNÉ
+›šK\ÚYÛ˜[]\›ŠK˜[YO]˜[YNÛ™]İ]J‘[™\™péÛÈÔÔÈØ[›È™\İH\\™[ËˆŠNÜ™]\›ˆY_Bˆ[˜İ[ÛˆÚYÛ˜[Y™\ÜÊ
+^Ü™]\›ˆ
+ØØ[İÜ˜YÙK™Ù]][JÒQÓSÒÑVJ_QUSÔÒQÓSÕT“
+Kœ™\XÙJ×ÉËˆŠ_Bˆ[˜İ[ÛˆØZ]™[^J^XİY\J^Ü™]\›ˆ™]È›ÛZ\ÙJ
+™\ÛÛ™K™Z™Xİ
+OOØÛÛœİ[Y\\Ù][Y[İ]
+
+
+OOÚYŠ[™[™Ô™[^PXÚÊ^Ü[™[™Ô™[^PXÚÏ[[Ü™Z™Xİ
+™]È\œ›ÜŠ“ÈÙ\šYÜˆ°èÛÈÛÛ™š\›[İHŠÙ^XİY\JÈˆ[HÙYİ[™ÜËˆŠJ__K
+NÜ[™[™Ô™[^PXÚÏ^Ü™\ÛÛ™K™Z™Xİ[Y\‹^XİY\__J_Bˆ[˜İ[Ûˆ™[™\”\Š
+^ØÛÛœİ\™Ù]I
+›šK\\ˆŠNİ\™Ù]š[›™\’SHˆİ\™Ù]œİ[K™\Ü^OH˜›ØÚÈİ^ØÛÛœİ^[ØYI
+›šK\ÙŠK˜[YNÚYŠ\^[ØY
+]›İÈ™]È\œ›ÜŠ“ÜÈYÜÈÈÛÛš]HZ[™H°èÛÈ›Ü˜[HÙ\˜YÜËˆŠNÚYŠ\[ÙˆTÛÙHOOH™[˜İ[ÛˆŠ]›İÈ™]È\œ›ÜŠ“ÈÙ\˜YÜˆTˆØØ[°èÛÈ›ÚH[˜ÛÜœÜ˜YÈ™\İH™\œğèÛËˆŠNÛ™]ÈTÛÙJ\™Ù]İ^œ^[ØYÚYŒÍZYÚŒÍÛÛÜ‘\šÎˆˆÌ‹ÛÛÜ“YÚˆˆÙ™™™™™ˆ‹ÛÜœ™Xİ]™[”TÛÙKÛÜœ™Xİ]™[“JNÛ™]İ]J”TˆÛÙHÙ\˜YÈØØ[Y[H8 (ˆ[Üİ™H\İH[H[Èİ]›È\\™[ÈŠNßXØ]Ú
+J^İ\™Ù]^ÛÛ[H‘˜[H[ÈÙ\˜\ˆTˆÛÙNˆŠÔİš[™ÊK›Y\ÜØYÙJNİ\™Ù]œİ[K˜ÜÜÕ^HœY[™ÎŒMØÛÛÜˆÌLLNØ˜XÚÙÜ›İ[™ˆÙ™™Ù›ÛŒLœ\šX[Ûİ™\™›İË]Ü˜\˜[]Ú\™HÛ™]İ]J‘˜[H[ÈÙ\˜\ˆTˆÛÙNˆŠÙK›Y\ÜØYÙJ__Bˆ\Ş[˜È[˜İ[ÛˆİÜ\”ØØ[Š
+^ÚYŠ\”ØØ[•[Y\Š^ØÛX\’[\˜[
+\”ØØ[•[Y\ŠNÜ\”ØØ[•[Y\[[ZYŠ\”İ™X[J^Ü\”İ™X[K™Ù]˜XÚÜÊ
+K™›Ü‘XXÚ
+OœİÜ
+
+JNÜ\”İ™X[O[[I
+›šK\\‹]šY[ÈŠKœÜ˜ÓØš™Xİ[[É
+›šK\\‹]šY[ÈŠK˜Û\ÜÓ\İœ™[[İ™JœØØ[›š[™ÈŠ_Bˆ\Ş[˜È[˜İ[Ûˆİ\\”ØØ[Š
+^İ^ÚYŠJ˜\˜ÛÙQ]XİÜˆˆ[ˆÚ[™İÊJ]›İÈ™]È\œ›ÜŠ‘\İH˜]™YØYÜˆ°èÛÈÙ™\™XÙHZ]\˜HHTˆ[Hğè›Y\˜H[YÜ˜YKˆ]X[^™HÈÚ›ÛYKÑYÙKˆŠNØÛÛœİ]XİÜ[™]È˜\˜ÛÙQ]XİÜŠÙ›Ü›X]Î–Èœ\—ØÛÙH—_JNÜ\”İ™X[OX]ØZ]˜]šYØ]Ü‹›YYXQ]šXÙ\Ë™Ù]\Ù\“YYXJİšY[ÎÙ˜XÚ[™Ó[ÙNÚYX[ˆ™[š\›Û›Y[Ÿ_K]Y[Î™˜[Ù_JNØÛÛœİšY[ÏI
+›šK\\‹]šY[ÈŠNİšY[ËœÜ˜ÓØš™Xİ\\”İ™X[NİšY[Ë˜Û\ÜÓ\İ˜Y
+œØØ[›š[™ÈŠNØ]ØZ]šY[Ëœ^J
+NÛ™]İ]J\ÛHHğè›Y\˜H\˜HÈTˆÛÙHÈÛÛ\]YÜˆŠNÜ\”ØØ[•[Y\\Ù][\˜[
+\Ş[˜Ê
+OOİ^ØÛÛœİÛÙ\ÏX]ØZ]]XİÜ‹™]Xİ
+šY[ÊNÚYŠÛÙ\Ë›[™İ
+^É
+›šK\ÙŠK˜[YOXÛÙ\ÖÌKœ˜]Õ˜[YNØ]ØZ]İÜ\”ØØ[Š
+NØÛÛœİ\\œÙT^[ØY
+	
+›šK\ÙŠK˜[YJNÚYŠ˜ÛÙJ\ÚİÔÙ\ÜÚ[ÛÛÙJ˜ÛÙJNÚYŠœÚYÛ˜[\›	‰œ™\ØÜš\[Û‰‰œ™\ØÜš\[Û‹\OOOH›Ù™™\ˆŠ^Û™]İ]J”TˆYÈ8 (ˆ[šXÚX[™È™\ÜÜİH]]Ûpè]XØK‹‹ˆŠNØ]ØZ]XZÙP[œİÙ\Š
+_Y[ÙH™]İ]J”Tˆ[°è[YÎˆÛÛš]H°èÛÈ™XÛÛšXÚYÈŠNß_XØ]Ú
+Ê^ß_KÍL
+_XØ]Ú
+J^Û™]İ]J“Z]\˜H[™\ÜÛ°ë]™[ˆŠÙK›Y\ÜØYÙJ__Bˆ[˜İ[ÛˆÛÛ›™XİÚYÛ˜[
+\›
+^Ü™]\›ˆ™]È›ÛZ\ÙJ
+™\ÛÛ™K™Z™Xİ
+OOÚYŠÚYÛ˜[ÛØÚÙ]	‰œÚYÛ˜[ÛØÚÙ]œ™XYTİ]OOOUÙX”ÛØÚÙ]“ÔSŠ^Ü™\ÛÛ™JÚYÛ˜[ÛØÚÙ]
+NÜ™]\›ŸXÛÛœİÜÏ[™]ÈÙX”ÛØÚÙ]
+ÚYÛ˜[ÜÕ\›
+\›
+JNÜÚYÛ˜[ÛØÚÙ]]ÜÎØÛÛœİ[Y[İ]\Ù][Y[İ]
+
+
+OOİ^İÜË˜ÛÜÙJ
+_XØ]Ú
+Ê^ß\™Z™Xİ
+™]È\œ›ÜŠ	Õ[\È\ÙÛİYÈ[ÈÛÛ™Xİ\ˆ[ÈÙ\špéÛÈØØ[‰ÊJ_KL
+NİÜË›Û›Ü[J
+OOØÛX\•[Y[İ]
+[Y[İ]
+NÜ™\ÛÛ™JÜÊ_NİÜË›Û™\œ›ÜJ
+OOØÛX\•[Y[İ]
+[Y[İ]
+NÜ™Z™Xİ
+™]È\œ›ÜŠ	Ñ˜[H›ÈØ[˜[ÙYİ\›ËˆXœ˜Hš[YZ\›ÈÎ‹ËÌNL‹ŒMŒŒŒLÍ‹ÈHXÙZ]HÈÙ\YšXØYÈØØ[‰ÊJ_NİÜË›Û›Y\ÜØYÙOX\Ş[˜ÈOOİ^ØÛÛœİ\ÙÏR”ÓÓ‹œ\œÙJK™]JNÚYŠ\ÙË\OOOIÜ™XYIÊ^ØÛÛœİØ]™Y\Ø]™YÙ\ÜÚ[ÛŠ
+NÚYŠ\ÙË˜Ûİ[OOL‰‰œØ]™Y	‰œØ]™Yœ›ÛOOOIÛÙ™™\‰É‰œØ]™Y˜ÛÛ›™XİY
+XÜ™X]T™XÛÛ›™XİÙ™™\Š
+NÙ[ÙHYŠ\ÙË˜Ûİ[OOLJ[™]İ]J	ĞYİX\™[™ÈÈİ]›È\\™[Ë‹‹‰Ê_Y[ÙHYŠ\ÙË\OOOIØ[œİÙ\‰É‰œY\‰‰›\ÙË™\ØÜš\[ÛŠ^ÚYŠ\ÙË˜ÛÙHOO\Ù\ÜÚ[ÛÛÙJ]›İÈ™]È\œ›ÜŠ	ĞğìÙYÛÈHÙ\ÜğèÛÈY™\™[K‰ÊNØ]ØZ]Y\‹œÙ]™[[İQ\ØÜš\[ÛŠ\ÙË™\ØÜš\[ÛŠ_Y[ÙHYŠ\ÙË\OOOIÛÙ™™\‰É‰œÙ\ÜÚ[Û”›ÛOOOIØ[œİÙ\‰É‰›\ÙË™\ØÜš\[ÛŠ^ÚYŠ\ÙË˜ÛÙHOO\Ù\ÜÚ[ÛÛÙJ]›İÈ™]È\œ›ÜŠ	ĞğìÙYÛÈHÙ\ÜğèÛÈY™\™[K‰ÊNØ]ØZ][œİÙ\’[˜ÛÛZ[™ÓÙ™™\Š\ÙË™\ØÜš\[ÛŠ_Y[ÙHYŠ\ÙË\OOOIÙ\ØÛÛ›™Xİ	Ê^ÜİÜØØ[Ù\ÜÚ[ÛŠ˜[ÙJ_Y[ÙHYŠ\ÙË\OOOIÜ™XÛÛ›™Xİ\™\]Y\İ	É‰œÙ\ÜÚ[Û”›ÛOOOIÛÙ™™\‰Ê^ØÜ™X]T™XÛÛ›™XİÙ™™\Š
+_Y[ÙHYŠ\ÙË\OOOIÜ™[^YY	É‰œ[™[™Ô™[^PXÚÊ^ØÛÛœİXÚÏ\[™[™Ô™[^PXÚÎÜ[™[™Ô™[^PXÚÏ[[ØÛX\•[Y[İ]
+XÚË[Y\ŠNÚYŠ\ÙË›Y\ÜØYÙWİ\OOOXXÚË™^XİY\I‰›\ÙËœ™XÚ\Y[ÏOOLJXXÚËœ™\ÛÛ™J
+NÙ[ÙHXÚËœ™Z™Xİ
+™]È\œ›ÜŠ	ÓÈÙ\šYÜˆ°èÛÈ[˜Ø[Z[šİH	ÊØXÚË™^XİY\JÉÈ
+\İ[˜]0è\š[ÜÎˆ	ÊÛ\ÙËœ™XÚ\Y[ÊÉÊK‰ÊJ_Y[ÙHYŠ\ÙË\OOOIÙ\œ›Ü‰Ê[™]İ]J	ÔÙ\špéÛÈØØ[ˆ	ÊÛ\ÙË›Y\ÜØYÙJ_XØ]Ú
+\œŠ^Û™]İ]J	Ñ\œ›È˜HÚ[˜[^˜péğèÛÎˆ	ÊÙ\œ‹›Y\ÜØYÙJ__NİÜË›Û˜ÛÜÙOJ
+OOÚYŠ[™[™Ô™[^PXÚÊ^Ü[™[™Ô™[^PXÚËœ™Z™Xİ
+™]È\œ›ÜŠ	ĞØ[˜[ÙX”ÛØÚÙ]™XÚİH[\ÈHÛÛ™š\›XpéğèÛË‰ÊJNÜ[™[™Ô™[^PXÚÏ[[ZYŠÚYÛ˜[ÛØÚÙ]OO]ÜÊ^ÜÚYÛ˜[ÛØÚÙ][[ÚYŠZ[[[Û˜[\ØÛÛ›™Xİ
+[™]İ]J	ĞØ[˜[[\œ›Û\YÈ8 (ˆ[[™È™]ÛX\‹‹‹‰ÊNÜØÚY[T™\İ[YJ
+___J_Bˆ[˜İ[ÛˆÙ[™ZYSİ]]
+]\Ê^ÚYŠZYSİ]]	‰›ZYSİ]]œİ]OOOIØÛÛ›™XİY	Ê^İ^ÛZYSİ]]œÙ[™
+\œ˜^K™œ›ÛJ]\ÊJ_XØ]Ú
+J^É
+	ÛšK[ZYK\İ]IÊK^ÛÛ[IÑ˜[H˜HØpëYHRQNˆ	ÊÙK›Y\ÜØYÙ___Bˆ[˜İ[ÛˆÙ[™ZYJ]\Ê^ÚYŠ]PÚ[›™[	‰™]PÚ[›™[œ™XYTİ]OOOIÛÜ[‰ÊY]PÚ[›™[œÙ[™
+”ÓÓ‹œİš[™ÚYJÛZYN\œ˜^K™œ›ÛJ]\Ê_JJNÜÙ[™ZYSİ]]
+]\Ê_Bˆ[˜İ[Ûˆ›ÜØ\™[œ]ZYJ]\Ê^ØÛÛœİİ]\ÏX]\ÖÌIŒŒ›İOX]\ÖÌWK™[ØÚ]OX]\ÖÌ—_ÚYŠİ]\ÏOOLL	‰™[ØÚ]OŒ
+[ZYR[˜Y
+›İJNÙ[ÙHYŠİ]\ÏOOL
+İ]\ÏOOLL	‰™[ØÚ]OOOL
+J[ZYR[™[]J›İJNİ\]R\›[ÛJ
+NÚYŠ]PÚ[›™[	‰™]PÚ[›™[œ™XYTİ]OOOIÛÜ[‰ÊY]PÚ[›™[œÙ[™
+”ÓÓ‹œİš[™ÚYJÛZYN\œ˜^K™œ›ÛJ]\Ê_JJ_Bˆ[˜İ[Ûˆ™XÙZ]™SZYJ]\Ê^ÚYŠP\œ˜^Kš\Ğ\œ˜^J]\Ê_X]\Ë›[™İ
+\™]\›ÜÙ[™ZYSİ]]
+]\ÊNØÛÛœİİ]\ÏX]\ÖÌIŒŒ›İOX]\ÖÌWK™[ØÚ]OX]\ÖÌ—_ÚYŠİ]\ÏOOLL	‰™[ØÚ]OŒ
+YİÛŠ›İK[YJNÙ[ÙHYŠİ]\ÏOOL
+İ]\ÏOOLL	‰™[ØÚ]OOOL
+J]\
+›İK[YJ_Bˆ[˜İ[ÛˆÙ]\Ú[›™[
+Ú
+^Ù]PÚ[›™[XÚØÚ›Û›Ü[J
+OOÜİÜ™TÙ\ÜÚ[ÛŠYJNÜ™XÛÛ›™Xİ[^OLLÛ™]İ]J	ĞÓÓ‘PÕQÈ8 (ˆRQH›ÛÈ8 (ˆÙ\ÜğèÛÈØ[˜H™\İH\\™[ÉÊ_NØÚ›Û˜ÛÜÙOJ
+OOÚYŠZ[[[Û˜[\ØÛÛ›™Xİ
+[™]İ]J	ĞØ[˜[RQH[\œ›Û\YÈ8 (ˆ™]ÛX[™Ë‹‹‰Ê_NØÚ›Û™\œ›ÜJ
+OO›™]İ]J	Ñ\œ›È›ÈØ[˜[RQIÊNØÚ›Û›Y\ÜØYÙOYOOİ^ØÛÛœİOR”ÓÓ‹œ\œÙJK™]JNÚYŠK›ZYJ\™XÙZ]™SZYJK›ZYJ_XØ]Ú
+Ê^ß__Bˆ[˜İ[ÛˆØZ]XÙJÊ^Ü™]\›ˆ™]È›ÛZ\ÙJ™\ÛÛ™OOÚYŠËšXÙQØ]\š[™Ôİ]OOOIØÛÛ\]IÊ\™]\›ˆ™\ÛÛ™J
+NØÛÛœİ[Y\\Ù][Y[İ]
+
+
+OOœ™\ÛÛ™J
+KLŒ
+NÜË˜Y]™[\İ[™\Š	ÚXÙYØ]\š[™Üİ]XÚ[™ÙIË
+
+OOÚYŠËšXÙQØ]\š[™Ôİ]OOOIØÛÛ\]IÊ^ØÛX\•[Y[İ]
+[Y\ŠNÜ™\ÛÛ™J
+__KÛÛ˜ÙN™˜[Ù_J_J_Bˆ[˜İ[ÛˆÜ™X]TY\Š›ÛJ^ØÛX\”Y\Š
+NÜY\[™]È•ÔY\ÛÛ›™Xİ[ÛŠÚXÙTÙ\™\œÎ–×_JNÛ[Ûš]Ü”Y\ŠY\ŠNÚYŠ›ÛOOOIÛÙ™™\‰Ê\Ù]\Ú[›™[
+Y\‹˜Ü™X]Q]PÚ[›™[
+	ØÚYœ˜\Ë[ZYIËÛÜ™\™YY_JJNÙ[ÙHY\‹›Û™]XÚ[›™[YOOœÙ]\Ú[›™[
+K˜Ú[›™[
+NÜ™]\›ˆY\ŸBˆ\Ş[˜È[˜İ[ÛˆÜ™X]T™XÛÛ›™XİÙ™™\Š
+^ÚYŠ™[™YÛİX][™ß\ÚYÛ˜[ÛØÚÙ]ÚYÛ˜[ÛØÚÙ]œ™XYTİ]HOOUÙX”ÛØÚÙ]“ÔSŸÙ\ÜÚ[Û”›ÛHOOIÛÙ™™\‰Ê\™]\›Ü™[™YÛİX][™Ï]YNİ^ØÜ™X]TY\Š	ÛÙ™™\‰ÊNØÛÛœİÙ™™\X]ØZ]Y\‹˜Ü™X]SÙ™™\Š
+NØ]ØZ]Y\‹œÙ]ØØ[\ØÜš\[ÛŠÙ™™\ŠNØ]ØZ]ØZ]XÙJY\ŠNØÛÛœİXÚÏ]ØZ]™[^J	ÛÙ™™\‰ÊNÜÚYÛ˜[ÛØÚÙ]œÙ[™
+”ÓÓ‹œİš[™ÚYJİ\N‰ÛÙ™™\‰ËÛÙNœÙ\ÜÚ[ÛÛÙK\ØÜš\[ÛœY\‹›ØØ[\ØÜš\[ÛŸJJNØ]ØZ]XÚÎÛ™]İ]J	ÔÙ\ÜğèÛÈ™]ÛXYH8 (ˆRQH›ÛÉÊ_XØ]Ú
+J^Û™]İ]J	Ô™]ÛX[™ÈÛÛ™^0èÛÎˆ	ÊÙK›Y\ÜØYÙJNÜØÚY[T™\İ[YJ
+_Yš[˜[^Ü™[™YÛİX][™ÏY˜[Ù__Bˆ\Ş[˜È[˜İ[Ûˆ[œİÙ\’[˜ÛÛZ[™ÓÙ™™\ŠÙ™™\Š^ÚYŠ\ÚYÛ˜[ÛØÚÙ]ÚYÛ˜[ÛØÚÙ]œ™XYTİ]HOOUÙX”ÛØÚÙ]“ÔSŠ\™]\›ØÜ™X]TY\Š	Ø[œİÙ\‰ÊNØ]ØZ]Y\‹œÙ]™[[İQ\ØÜš\[ÛŠÙ™™\ŠNØÛÛœİ[œİÙ\X]ØZ]Y\‹˜Ü™X]P[œİÙ\Š
+NØ]ØZ]Y\‹œÙ]ØØ[\ØÜš\[ÛŠ[œİÙ\ŠNØ]ØZ]ØZ]XÙJY\ŠNØÛÛœİXÚÏ]ØZ]™[^J	Ø[œİÙ\‰ÊNÜÚYÛ˜[ÛØÚÙ]œÙ[™
+”ÓÓ‹œİš[™ÚYJİ\N‰Ø[œİÙ\‰ËÛÙNœÙ\ÜÚ[ÛÛÙK\ØÜš\[ÛœY\‹›ØØ[\ØÜš\[ÛŸJJNØ]ØZ]XÚßBˆ[˜İ[Ûˆ[Ûš]Ü”Y\ŠÊ^ÜË›ÛšXÙXÛÛ›™Xİ[Ûœİ]XÚ[™ÙOJ
+OOÚYŠËšXÙPÛÛ›™Xİ[Û”İ]OOOIÙ˜Z[Y	ßËšXÙPÛÛ›™Xİ[Û”İ]OOOIÙ\ØÛÛ›™XİY	Ê^ÚYŠÙ\ÜÚ[Û”›ÛOOOIØ[œİÙ\‰É‰œÚYÛ˜[ÛØÚÙ]	‰œÚYÛ˜[ÛØÚÙ]œ™XYTİ]OOOUÙX”ÛØÚÙ]“ÔSŠ\ÚYÛ˜[ÛØÚÙ]œÙ[™
+”ÓÓ‹œİš[™ÚYJİ\N‰Ü™XÛÛ›™Xİ\™\]Y\İ	ËÛÙNœÙ\ÜÚ[ÛÛÙ_JJNÙ[ÙHØÚY[T™\İ[YJ
+__NÜË›Û˜ÛÛ›™Xİ[Ûœİ]XÚ[™ÙOJ
+OOÚYŠË˜ÛÛ›™Xİ[Û”İ]OOOIØÛÛ›™XİY	Ê^ÜİÜ™TÙ\ÜÚ[ÛŠYJNÜ™XÛÛ›™Xİ[^OLLÛ™]İ]J	ĞÓÓ‘PÕQÈ8 (ˆRQH›ÛÈ8 (ˆÙ\ÜğèÛÈØ[˜H™\İH\\™[ÉÊ_Y[ÙHYŠË˜ÛÛ›™Xİ[Û”İ]OOOIÙ˜Z[Y	ßË˜ÛÛ›™Xİ[Û”İ]OOOIÙ\ØÛÛ›™XİY	Ê\ØÚY[T™\İ[YJ
+_NÜË›ÛšXÙYØ]\š[™Üİ]XÚ[™ÙOJ
+OOÚYŠËšXÙQØ]\š[™Ôİ]OOOIØÛÛ\]IÊ[™]İ]J	ĞØ[™Y]ÜÈH™YHØØ[™\\˜YÜÉÊ_NßBˆ\Ş[˜È[˜İ[ÛˆXZÙSÙ™™\Š
+^İ^ØÛÛœİ^\İ[™Ï\Ø]™YÙ\ÜÚ[ÛŠ
+NÚYŠ^\İ[™É‰™^\İ[™Ë˜ÛÛ›™XİY
+^Ø]ØZ]™\İ[YTØ]™YÙ\ÜÚ[ÛŠ
+NÛ™]İ]J	ĞHÙ\ÜğèÛÈØ[˜H°èH\İ0èH]]˜NÈ\ÙHTĞÓÓ‘PÕTˆ\˜HÜšX\ˆİ]›È\™X[Y[Ë‰ÊNÜ™]\›ŸZYŠÚYÛ˜[ÛØÚÙ]	‰œÚYÛ˜[ÛØÚÙ]œ™XYTİ]OOOUÙX”ÛØÚÙ]“ÔSŠ^İ^ÜÚYÛ˜[ÛØÚÙ]˜ÛÜÙJ
+_XØ]Ú
+Ê^ß\ÚYÛ˜[ÛØÚÙ][[Z[[[Û˜[\ØÛÛ›™XİY˜[ÙNÜÙ\ÜÚ[Û”›ÛOIÛÙ™™\‰ÎÜÙ\ÜÚ[ÛÛÙO[™]ÔÙ\ÜÚ[ÛÛÙJ
+NØÛÛœİ˜\ÙO\ÚYÛ˜[Y™\ÜÊ
+NÚYŠK×ÜÜÎ—×ËÚK\İ
+˜\ÙJJ]›İÈ™]È\œ›ÜŠ	Ñ[™\™péÛÈÔÔÈ[°è[YËˆØ[™HÈ[™\™péÛÈ[\ÈHÛÛ™Xİ\‹‰ÊNÜÚYÛ˜[\›X˜\ÙJÉËÜÚYÛ˜[ÉÊÊÜ\Ëœ˜[™ÛUURQØÜ\Ëœ˜[™ÛUURQ
+
+Kœ™\XÙJËKÙË	ÉÊNœÙ\ÜÚ[ÛÛÙJÑ]K››İÊ
+JNÜİÜ™TÙ\ÜÚ[ÛŠ˜[ÙJNØ]ØZ]ÛÛ›™XİÚYÛ˜[
+ÚYÛ˜[\›
+NØÜ™X]TY\Š	ÛÙ™™\‰ÊNØÛÛœİÙ™™\X]ØZ]Y\‹˜Ü™X]SÙ™™\Š
+NØ]ØZ]Y\‹œÙ]ØØ[\ØÜš\[ÛŠÙ™™\ŠNÛ™]İ]J	Ô™\\˜[™ÈÛÛš]H[H™YHØØ[‹‹‰ÊNØ]ØZ]ØZ]XÙJY\ŠNÉ
+	ÛšK\Ù	ÊK˜[YO\Ù\ÜÚ[Û”^[ØY
+Y\‹›ØØ[\ØÜš\[ÛŠNØ]ØZ]™[™\”\Š
+NÛ™]İ]J	ÔTˆ›ÛÈ8 (ˆZXH›Èİ]›È\\™[È\[˜\È›È\™X[Y[È[šXÚX[	Ê_XØ]Ú
+J^Û™]İ]J	Ñ\œ›È[ÈÙ\˜\ˆÛÛš]Nˆ	ÊÙK›Y\ÜØYÙJ__Bˆ\Ş[˜È[˜İ[ÛˆXZÙP[œİÙ\Š
+^İ^ØÛÛœİ^[ØY\\œÙT^[ØY
+	
+	ÛšK\Ù	ÊK˜[YKš[J
+JKÙ™™\\^[ØY™\ØÜš\[ÛÚYŠ[Ù™™\ŸÙ™™\‹\HOOIÛÙ™™\‰ß\^[ØYœÚYÛ˜[\›
+]›İÈ™]È\œ›ÜŠ	ĞÛÛš]H[°è[YÈİHÙ[H[™\™péÛÈÈÙ\špéÛÈØØ[‰ÊNÚ[[[Û˜[\ØÛÛ›™XİY˜[ÙNÜÙ\ÜÚ[Û”›ÛOIØ[œİÙ\‰ÎÜÙ\ÜÚ[ÛÛÙO\^[ØY˜ÛÙNÜÚYÛ˜[\›\^[ØYœÚYÛ˜[\›ÜÚİÔÙ\ÜÚ[ÛÛÙJÙ\ÜÚ[ÛÛÙJNÜİÜ™TÙ\ÜÚ[ÛŠ˜[ÙJNØ]ØZ]ÛÛ›™XİÚYÛ˜[
+ÚYÛ˜[\›
+NØÜ™X]TY\Š	Ø[œİÙ\‰ÊNØ]ØZ]Y\‹œÙ]™[[İQ\ØÜš\[ÛŠÙ™™\ŠNØÛÛœİ[œİÙ\X]ØZ]Y\‹˜Ü™X]P[œİÙ\Š
+NØ]ØZ]Y\‹œÙ]ØØ[\ØÜš\[ÛŠ[œİÙ\ŠNØ]ØZ]ØZ]XÙJY\ŠNÚYŠ\ÚYÛ˜[ÛØÚÙ]ÚYÛ˜[ÛØÚÙ]œ™XYTİ]HOOUÙX”ÛØÚÙ]“ÔSŠ]›İÈ™]È\œ›ÜŠ	ĞØ[˜[ÙX”ÛØÚÙ]°èÛÈ\İ0èHX™\ÎÈ™\ÜÜİH°èÛÈ[šXYK‰ÊNØÛÛœİXÚÏ]ØZ]™[^J	Ø[œİÙ\‰ÊNÜÚYÛ˜[ÛØÚÙ]œÙ[™
+”ÓÓ‹œİš[™ÚYJİ\N‰Ø[œİÙ\‰ËÛÙNœÙ\ÜÚ[ÛÛÙK\ØÜš\[ÛœY\‹›ØØ[\ØÜš\[ÛŸJJNÛ™]İ]J	Ô™\ÜÜİH[šXYH8 (ˆYİX\™[™ÈÛÛ™š\›XpéğèÛÈÈÙ\šYÜ‹‹‹‰ÊNØ]ØZ]XÚÎßXØ]Ú
+J^Û™]İ]J	Ñ˜[H[È™\ÜÛ™\ˆ	ÊÙK›Y\ÜØYÙJ__Bˆ\Ş[˜È[˜İ[Ûˆš[š\ÚÛÛ›™Xİ[ÛŠ
+^ÜİÜØØ[Ù\ÜÚ[ÛŠYJ_Bˆ\Ş[˜È[˜İ[Ûˆ[˜X›SZYJ
+^İ^ÚYŠ[˜]šYØ]Ü‹œ™\]Y\İRQPXØÙ\ÜÊ]›İÈ™]È\œ›ÜŠ	Ñ\İH˜]™YØYÜˆ°èÛÈ\ÜÛšXš[^˜HÙXˆRQKˆ\ÙHÚ›ÛYKÑYÙH]X[^˜YÈ[HË‰ÊNÛZYPXØÙ\ÜÏX]ØZ]˜]šYØ]Ü‹œ™\]Y\İRQPXØÙ\ÜÊÜŞ\Ù^™˜[Ù_JNØÛÛœİ[œÏI
+	ÛšK[ZYKZ[œ]\Ü	ÊKİ]ÏI
+	ÛšK[ZYK[İ]]\Ü	ÊNÙ[˜İ[Ûˆ™Yœ™\Ú
+
+^ØÛÛœİÛ[[ØØ[İÜ˜YÙK™Ù]][J	ØÚYœ˜\Ë[ZYKZ[œ]ZY	Ê_[œË˜[YKÛİ][ØØ[İÜ˜YÙK™Ù]][J	ØÚYœ˜\Ë[ZYK[İ]]ZY	Ê_İ]Ë˜[YNÚ[œËš[›™\’SIÏÜ[Ûˆ˜[YOHˆ”Ù[H[˜YHRQOÛÜ[Û‰ÎÛİ]Ëš[›™\’SIÏÜ[Ûˆ˜[YOHˆ”Ù[HØpëYHRQOÛÜ[Û‰ÎÛZYPXØÙ\ÜËš[œ]Ë™›Ü‘XXÚ
+ÜOš[œË˜Y
+™]ÈÜ[ÛŠ
+Ü›˜[Y_	Ñ\ÜÜÚ]]›ÈRQIÊJÊÜœİ]OOOIØÛÛ›™XİY	ÏÉÉÎ‰È
+\ØÛÛ™XİYÊIÊKÜšY
+JJNÛZYPXØÙ\ÜË›İ]]Ë™›Ü‘XXÚ
+ÜO›İ]Ë˜Y
+™]ÈÜ[ÛŠ
+Ü›˜[Y_	ÔØpëYHRQIÊJÊÜœİ]OOOIØÛÛ›™XİY	ÏÉÉÎ‰È
+\ØÛÛ™XİYÊIÊKÜšY
+JJNÚYŠË‹‹š[œË›Ü[Ûœ×KœÛÛYJÜ[ÛO›Ü[Û‹˜[YOOO[Û[ŠJZ[œË˜[YO[Û[ÚYŠË‹‹›İ]Ë›Ü[Ûœ×KœÛÛYJÜ[ÛO›Ü[Û‹˜[YOOO[Ûİ]
+J[İ]Ë˜[YO[Ûİ]Øš[™[œ]
+
+NØš[™İ]]
+
+NÉ
+	ÛšK[ZYK\İ]IÊK^ÛÛ[[ZYPXØÙ\ÜËš[œ]ËœÚ^™JÉÈ[˜YJÊH8 (ˆ	ÊÛZYPXØÙ\ÜË›İ]]ËœÚ^™JÉÈØpëYJÊHRQIßY[˜İ[Ûˆš[™[œ]
+
+^ÛZYPXØÙ\ÜËš[œ]Ë™›Ü‘XXÚ
+ÜOœÜ›Û›ZY[Y\ÜØYÙO[[
+NØÛÛœİÙ[XİY[ZYPXØÙ\ÜËš[œ]Ë™Ù]
+[œË˜[YJNÚYŠÙ[XİY
+\Ù[XİY›Û›ZY[Y\ÜØYÙOYOO™›ÜØ\™[œ]ZYJK™]JNÚYŠ[œË˜[YJ[ØØ[İÜ˜YÙKœÙ]][J	ØÚYœ˜\Ë[ZYKZ[œ]ZY	Ë[œË˜[YJ_Y[˜İ[Ûˆš[™İ]]
+
+^ÛZYSİ]][İ]Ë˜[YOÛZYPXØÙ\ÜË›İ]]Ë™Ù]
+İ]Ë˜[YJN›[ÚYŠİ]Ë˜[YJ[ØØ[İÜ˜YÙKœÙ]][J	ØÚYœ˜\Ë[ZYK[İ]]ZY	Ëİ]Ë˜[YJNÉ
+	ÛšK[ZYK\İ]IÊK^ÛÛ[[ZYSİ]]ÉÔØpëYH]]˜Nˆ	ÊÊZYSİ]]›˜[Y_	ÓRQIÊJÉÈ8 (ˆXÛYÈ[šXYÈ\˜H\İH\ÜÜÚ]]›ÉÎ›ZYPXØÙ\ÜËš[œ]ËœÚ^™JÉÈ[˜YJÊH8 (ˆÙ[XÚ[Û™HHØpëYHRQIßZ[œË›Û˜Ú[™ÙOXš[™[œ]Ûİ]Ë›Û˜Ú[™ÙOXš[™İ]]ÛZYPXØÙ\ÜË›Ûœİ]XÚ[™ÙO\™Yœ™\ÚÜ™Yœ™\Ú
+
+_XØ]Ú
+J^É
+	ÛšK[ZYK\İ]IÊK^ÛÛ[YK›Y\ÜØYÙ__Bˆ[˜İ[ÛˆÜ[ÛÛ›Û\Š[Y˜[ÙJ^Ü[™[˜Û\ÜÓ\İ˜Y
+	ÛÜ[‰ÊNÙØİ[Y[˜›ÙK˜Û\ÜÓ\İ˜Y
+	ÛšK[Ü[‰ÊNÜ[™[˜Û\ÜÓ\İÙÙÛJ	ØÛÛ›Û\‹Y[	ËHY[
+NÉ
+	ÛšKY[ØÜ™Y[‰ÊK^ÛÛ[Y[ÉÔĞRTˆHSHÒRPIÎ‰ÕSHÒRPIÎßBˆÚ[™İË“•Ü[ÛÛ›Û\J
+OO›Ü[ÛÛ›Û\ŠYJNÂˆÜ[‹˜Y]™[\İ[™\Š	ØÛXÚÉË
+
+OO›Ü[ÛÛ›Û\Š˜[ÙJJNÂˆ	
+	ÛšK[™]ÛÜšË]ÙÙÛIÊK˜Y]™[\İ[™\Š	ØÛXÚÉË
+
+OO‰
+	ÛšK[™]ÛÜšÉÊK˜Û\ÜÓ\İÙÙÛJ	ÛÜ[‰ÊJNÂˆ	
+	ÛšK[Ù™™\‰ÊK˜Y]™[\İ[™\Š	ØÛXÚÉËXZÙSÙ™™\ŠNÉ
+	ÛšKY\ØÛÛ›™Xİ	ÊK˜Y]™[\İ[™\Š	ØÛXÚÉË\ØÛÛ›™XİÙ\ÜÚ[ÛŠNÉ
+	ÛšK\Ø]™K\ÚYÛ˜[	ÊK˜Y]™[\İ[™\Š	ØÛXÚÉËØ]™TÚYÛ˜[Ù][™ÊNÂˆ	
+	ÛšKXÛÜIÊK˜Y]™[\İ[™\Š	ØÛXÚÉË
+
+OOØÛÛœİI
+	ÛšK\Ù	ÊNİœÙ[Xİ
+
+NÚYŠ˜]šYØ]Ü‹˜Û\›Ø\™	‰Ú[™İËš\ÔÙXİ\™PÛÛ^
+[˜]šYØ]Ü‹˜Û\›Ø\™Üš]U^
+˜[YJK[Š
+
+OO›™]İ]J	ĞğìÙYÛÈÛÛ\]ÈÛÜXYÉÊJK˜Ø]Ú
+
+
+OO›™]İ]J	ÔÙ[XÚ[Û™HHÛÜYHÈğìÙYÛÈX[X[Y[IÊJNÙ[ÙH™]İ]J	ÔÙ[XÚ[Û™HHÛÜYHÈğìÙYÛÈX[X[Y[IÊ_JNÂˆ	
+	ÛšK\ØØ[‰ÊK˜Y]™[\İ[™\Š	ØÛXÚÉËİ\\”ØØ[ŠNÉ
+	ÛšK\İÜ\ØØ[‰ÊK˜Y]™[\İ[™\Š	ØÛXÚÉËİÜ\”ØØ[ŠNÂˆ	
+	ÛšK[X[X[]ÙÙÛIÊK˜Y]™[\İ[™\Š	ØÛXÚÉË
+
+OOØÛÛœİ›ŞI
+	ÛšK[™]ÛÜšÉÊNØÛÛœİÛX›Ş˜Û\ÜÓ\İÙÙÛJ	ÛX[X[[[ÙIÊNÉ
+	ÛšK[X[X[]ÙÙÛIÊK^ÛÛ[[ÛÉÓĞÕSTˆĞSTÈPS•PS	Î‰ÓSÔÕTˆĞSTÈPS•PS	ßJNÂˆ	
+	ÛšK[ZYKZ[œ]	ÊK˜Y]™[\İ[™\Š	ØÛXÚÉË[˜X›SZYJNÂˆ	
+	ÛšKX]Y[ËY[˜X›IÊK˜Y]™[\İ[™\Š	ØÛXÚÉË
+
+OOÚYŠ[œİ\™P]Y[Ê
+J\İ]\Ê	ğà]Y[È]]˜YÈ™\İH\\™[ËˆYÛÜ˜H[HÙH™XÙX™\ˆ›İ\ÈRQHÈX›]‰ÊNßJNÂˆ	
+	ÛšKY[ØÜ™Y[‰ÊK˜Y]™[\İ[™\Š	ØÛXÚÉË
+
+OO›Ü[ÛÛ›Û\Š\[™[˜Û\ÜÓ\İ˜ÛÛZ[œÊ	ØÛÛ›Û\‹Y[	ÊJJNÂˆ	
+	ÛšKX]Y[Ë\™\Ù]	ÊK˜Y]™[\İ[™\Š	ØÛXÚÉË
+
+OOÜ™[X\ÙP[
+
+NÚYŠ]Y[Ê^ØÛÛœİÛX]Y[ÎØ]Y[Ï[[ÛX\İ\[[Ü™]™\˜•Ù][[ØÚÜ\ÕÙ][[Ù[^UÙ][[ÛÛ˜ÛÜÙJ
+K˜Ø]Ú
+
+
+OOßJNß\İ]\Ê	ÔØpëYHH0è]Y[È]X[^˜YKˆÛÛ™š\˜H›È[™›ÚYÙHÈ›Û™H\İ0èHÙ[XÚ[Û˜YÈÛÛ[ÈØpëYHHpëYXHHÜ]YH[XHXÛH\˜H™Z[šXÚX\ˆÈ0è]Y[Ë‰ÊNßJNÂˆ	
+	ÛšKXÛÜÙIÊK˜Y]™[\İ[™\Š	ØÛXÚÉË
+
+OOÜ™[X\ÙP[
+
+NÜİÜ\”ØØ[Š
+NÜ[™[˜Û\ÜÓ\İœ™[[İ™J	ÛÜ[‰Ë	ØÛÛ›Û\‹Y[	ÊNÙØİ[Y[˜›ÙK˜Û\ÜÓ\İœ™[[İ™J	ÛšK[Ü[‰Ê_JNÂˆ	
+	ÛšK[ØİYİÛ‰ÊK˜Y]™[\İ[™\Š	ØÛXÚÉË
+
+OOØ˜\ÙOSX]›X^
+˜\ÙKLLŠNÜ™[™\Š
+_JNÂˆ	
+	ÛšK[Øİ]\	ÊK˜Y]™[\İ[™\Š	ØÛXÚÉË
+
+OOØ˜\ÙOSX]›Z[Š˜\ÙJÌLŠNÜ™[™\Š
+_JNÂˆ	
+	ÛšK\™\Ù]	ÊK˜Y]™[\İ[™\Š	ØÚ[™ÙIËOOÜ™\Ù]YK\™Ù]˜[YNÜİ]\Ê	Õ[Xœ™HÙ[XÚ[Û˜YÎˆ	ÊÙK\™Ù]›Ü[ÛœÖÙK\™Ù]œÙ[XİY[™^K^
+_JNÂˆ	
+	ÛšK]›Û[YIÊK˜Y]™[\İ[™\Š	Ú[œ]	ËOOÚYŠX\İ\Š[X\İ\‹™ØZ[‹œÙ]\™Ù]][YJ[X™\ŠK\™Ù]˜[YJKÌL]Y[Ë˜İ\œ™[[YKŒMJ_JNÂˆ	
+	ÛšK\™]™\˜‰ÊK˜Y]™[\İ[™\Š	Ú[œ]	ËOOÚYŠ™]™\˜•Ù]
+\™]™\˜•Ù]™ØZ[‹œÙ]\™Ù]][YJ[X™\ŠK\™Ù]˜[YJKÌL
+ŒK]Y[Ë˜İ\œ™[[YKŒŠ_JNÂˆ	
+	ÛšKXÚÜ\ÉÊK˜Y]™[\İ[™\Š	Ú[œ]	ËOOÚYŠÚÜ\ÕÙ]
+XÚÜ\ÕÙ]™ØZ[‹œÙ]\™Ù]][YJ[X™\ŠK\™Ù]˜[YJKÌL
+ŒK]Y[Ë˜İ\œ™[[YKŒŠ_JNÂˆ	
+	ÛšKY[^IÊK˜Y]™[\İ[™\Š	Ú[œ]	ËOOÚYŠ[^UÙ]
+Y[^UÙ]™ØZ[‹œÙ]\™Ù]][YJ[X™\ŠK\™Ù]˜[YJKÌL
+Œ]Y[Ë˜İ\œ™[[YKŒŠ_JNÂˆÚ[™İË˜Y]™[\İ[™\Š	Ø›\‰Ë™[X\ÙP[
+NÂˆYŠ˜]šYØ]Ü‹›YYXQ]šXÙ\É‰›˜]šYØ]Ü‹›YYXQ]šXÙ\Ë˜Y]™[\İ[™\Š[˜]šYØ]Ü‹›YYXQ]šXÙ\Ë˜Y]™[\İ[™\Š	Ù]šXÙXÚ[™ÙIË
+
+OOÚYŠ]Y[É‰˜]Y[Ëœİ]OOOIÜ[›š[™ÉÊX]Y[Ëœİ\Ü[™
+
+K[Š
+
+OO˜]Y[Ëœ™\İ[YJ
+JK˜Ø]Ú
+
+
+OOßJNßJNÂˆØİ[Y[˜Y]™[\İ[™\Š	İš\ÚXš[]XÚ[™ÙIË
+
+OOÚYŠØİ[Y[šY[Š\™[X\ÙP[
+
+NÙ[ÙHYŠØ]™YÙ\ÜÚ[ÛŠ
+J^ÚYŠ\ÚYÛ˜[ÛØÚÙ]ÚYÛ˜[ÛØÚÙ]œ™XYTİ]HOOUÙX”ÛØÚÙ]“ÔSŠ\™\İ[YTØ]™YÙ\ÜÚ[ÛŠ
+NÙ[ÙHYŠÙ\ÜÚ[Û”›ÛOOOIÛÙ™™\‰É‰œY\‰‰œY\‹˜ÛÛ›™Xİ[Û”İ]HOOIØÛÛ›™XİY	ÊXÜ™X]T™XÛÛ›™XİÙ™™\Š
+NÙ[ÙHYŠÙ\ÜÚ[Û”›ÛOOOIØ[œİÙ\‰É‰œY\‰‰œY\‹˜ÛÛ›™Xİ[Û”İ]HOOIØÛÛ›™XİY	Ê\ÚYÛ˜[ÛØÚÙ]œÙ[™
+”ÓÓ‹œİš[™ÚYJİ\N‰Ü™XÛÛ›™Xİ\™\]Y\İ	ËÛÙNœÙ\ÜÚ[ÛÛÙ_JJ__JNÂˆ[š]ÚYÛ˜[Ù][™Ê
+NÜ™[™\Š
+Nİ\]R\›[ÛJ
+NÜÙ][Y[İ]
+™\İ[YTØ]™YÙ\ÜÚ[Û‹L
+NÂŸJJ
+NÂÜØÜš\‚ˆˆˆ‚œ\—ÛXœ˜\HH]
+˜\Ü\˜ÛÙKšœÈŠKœ™XYİ^
+[˜ÛÙ[™ÏH]‹NŠBš[H[œ™\XÙJØ›ÙOˆ‹ØÜš\—ˆˆ
+È\—ÛXœ˜\H
+È—ÜØÜš\—ˆˆ
+ÈœÈ
+È—Ø›ÙOˆ‹JB\™Ù]Üš]Wİ^
+[[˜ÛÙ[™ÏH]‹NŠBœš[
+’[œİ[Y[Èš\X[[YÜ˜YÈ[ÈSÙ\˜YËˆŠB
