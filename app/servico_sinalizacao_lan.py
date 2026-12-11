@@ -290,7 +290,7 @@ class Handler(BaseHTTPRequestHandler):
             except OSError: pass
 
 def main():
-    global ADVERTISE_IP, rtp_target, rtp_key
+    global ADVERTISE_IP, PORT, rtp_target, rtp_key
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rtp-host", help="IPv4 da sessão rtpMIDI. Use 127.0.0.1 se ela rodar neste computador.")
     parser.add_argument("--rtp-port", type=int, default=5004, help="Porta de controle da sessão rtpMIDI.")
@@ -305,6 +305,8 @@ def main():
         if not 1 <= args.rtp_port <= 65534:
             parser.error("A porta de controle RTP deve estar entre 1 e 65534.")
         rtp_target = (str(target), args.rtp_port)
+        if "CIFRAS_LAN_PORT" not in os.environ:
+            PORT = 5004
         rtp_key = os.environ.get("CIFRAS_RTP_KEY") or secrets.token_urlsafe(24)
         if len(rtp_key) < 24 or not rtp_key.isascii() or not all(c.isalnum() or c in "-_" for c in rtp_key):
             parser.error("CIFRAS_RTP_KEY deve usar pelo menos 24 letras, números, hífens ou sublinhados.")

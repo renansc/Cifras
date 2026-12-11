@@ -271,15 +271,19 @@ as notas ao REAPER pela porta MIDI da sessão. O áudio é gerado no REAPER.
 
        bash iniciar_conexao_lan.sh --rtp-host 192.168.200.10 --rtp-port 5004
 
-   A configuração da porta HTTPS da ponte vem de CIFRAS_LAN_PORT. A
-   sessão RTP usa duas portas UDP consecutivas, a de controle e a seguinte.
+   A ponte WebSocket usa TCP 5004 por padrão no modo RTP. Use
+   CIFRAS_LAN_PORT para escolher outra porta TCP. A sessão rtpMIDI usa UDP
+   na porta de controle e na seguinte. TCP 5004 e UDP 5004 podem coexistir.
 3. No tablet, abra o **Link do controlador** exibido no terminal e confirme
    o certificado HTTPS local se o navegador solicitar. O link abre **Instrumento
-   MIDI > MIDI > RTP-MIDI (REAPER)** com o endereço da ponte preenchido. Toque
-   em **Conectar RTP**. Se preferir usar o Cifras do GitHub Pages, selecione
-   o mesmo destino, cole o endereço completo da ponte e permita o acesso
-   à rede local se o navegador solicitar. A chave de sessão muda ao
-   reiniciar a ponte. Compartilhe o link apenas com o controlador.
+   MIDI > MIDI > RTP-MIDI (REAPER)** com o endereço visível e a chave da
+   sessão preenchida. Toque em **Conectar RTP**. O campo traz
+   **wss://192.168.200.10:5004** por padrão e guarda o endereço editado.
+   No GitHub Pages, abra o mesmo destino e cole o endereço completo da
+   ponte, com /rtp/ e a chave. Permita o acesso à rede local se solicitado.
+   O Cifras guarda a chave apenas na sessão da aba e a usa somente com
+   o endereço do convite. A chave padrão muda ao reiniciar a ponte.
+   Compartilhe o link apenas com o controlador.
 4. No REAPER, abra **Options > Preferences > Audio > MIDI Devices** e
    habilite a entrada com o nome da sessão do rtpMIDI. Use **Insert >
    Virtual instrument on new track**, selecione **ReaSynth** e escolha

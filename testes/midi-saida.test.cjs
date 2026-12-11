@@ -504,6 +504,18 @@ async function checkRtp(browser){
  const {page,context,errors}=await scenario(browser,'unavailable');
  const prefix='wss://192.168.200.10:8765/rtp/';
  const invite=prefix+'ponte-exemplo-com-24-caracteres';
+ const address=page.locator(midiId('rtp-address'));
+ await page.locator('#ntvi-midi-toggle').click();
+ await page.locator(midiId('destination')).selectOption('rtp');
+ assert.equal(await address.getAttribute('type'),'url');
+ assert.equal(await address.inputValue(),'wss://192.168.200.10:5004');
+ await address.fill('wss://192.168.200.11:5004');
+ await address.press('Tab');
+ await page.reload();
+ await page.getByRole('button',{name:'Instrumento MIDI',exact:true}).click();
+ await page.locator('#ntvi-midi-toggle').click();
+ assert.equal(await address.inputValue(),'wss://192.168.200.11:5004');
+ await page.locator(midiId('destination')).selectOption('internal');
  await context.addInitScript(()=>{
   window.rtpMessages=[];
   window.rtpClosed=false;
@@ -525,8 +537,13 @@ async function checkRtp(browser){
  await page.reload();
  assert.equal(await page.locator(midiId('destination')).inputValue(),'rtp');
  assert.equal(await page.locator(midiId('monitor')).isChecked(),false);
- assert.equal(await page.locator(midiId('rtp-address')).inputValue(),invite);
+ assert.equal(await address.inputValue(),new URL(invite).origin);
  assert.equal(new URL(page.url()).hash,'');
+ await address.fill('wss://192.168.200.11:5004');
+ await page.locator(midiId('rtp-connect')).click();
+ await waitText(page,midiId('state'),'para autorizar a conexão');
+ assert.equal(await page.evaluate(()=>window.rtpUrl),undefined);
+ await address.fill(new URL(invite).origin);
  await page.locator(midiId('rtp-connect')).click();
  await waitText(page,midiId('state'),'RTP conectado à sessão');
  assert.equal(await page.evaluate(()=>rtpUrl),invite);
