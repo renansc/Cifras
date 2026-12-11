@@ -1,34 +1,174 @@
-¬…Ej)^v⁄-≠©Ïï´^f)›¶∏»ò[õ›X⁄€ŸùP⁄Yúò\»éåÇÇëŸ\òY‹àHô\\ù0Ï‹ö[»Ÿôõ[ôH\òH[€ÀÇÇë[ùòYNàô\\ù‹ö[ÀùÇëõ‹õX]ŒÇòù[Y\õﬂ]\⁄Xÿ_\ù\›_€_TìŸ[Z]€úÿÇë^[\ŒÇòÕôZ]»ÿ\ö[ö‹€ﬂ]öpÌY\»»õ‹ú∞Ïﬂ[_Tì—W–“Qîê_LÿÇà»»[ú›[\Çòò\⁄ú›Y»\\]Bú›Y»\[ú›[]€å»]€åÀXúÕòÇà»»Ÿ\ò\Çòò\⁄ò⁄[Ÿ
-ﬁŸ\ò\ãú⁄€€\X›\ó‹ÿZYKú⁄ããŸŸ\ò\ãú⁄ûÀ[‹[àÿZYK”ò[õ›X⁄€ŸùP⁄Yúò\Àö[òÇì»\ú]Z]õ»⁄Yúò\Àö[HòZ^àH[XH€‹XHõ€ùHHY\€XH\XÿXÿ[Àà\⁄\»BôŸ\ò\àõ›ò[Y[ùK\ŸHŸ[\ôHÿZYK”ò[õ›X⁄€ŸùP⁄Yúò\Àö[€€[»ô\›[Y¬úö[ò⁄\[ÇÇà»»^€Z\à⁄Yúò\»Hô\\ù‹ö[‹¬Çìõ»Y[ùH—XúòH
-äë—TëSê“PTà“QîêT äãàÿYH⁄YúòH‹‹›ZHHXÿ[»
-äëV”RTääãà\òH\Yÿ\Çùò\öX\»H[XHô^ãX\ú]YH\»ÿZ^\À\ŸH
-äî—SP“S”êTàíT“UëRT äàŸHôXŸ\‹ÿ\ö[¬ôH€\]YH[H
-äëV”RTà—SP“S”êQT äãàHù\ÿÿH[Z]H]XZ\»⁄Yúò\»»õ›[»BúŸ[Xÿ[»X\òÿKàH^€\ÿ[»[Xô[Hô]\òH\»⁄Yúò\»‹»ô\\ù‹ö[‹»Hô[[›ôH›X\¬ò[õ›X€Ÿ\»ÿÿZ\ÀŸ[\ôH\⁄\»H€€ôö\õXXÿ[ÀÇÇë[H
-äë—TëSê“PTàëTTï‘íS‘ äãÿYHô\\ù‹ö[»‹‹›ZH
-äëV”RTääãà\òH^€\ÿ[»[H›KõX\ú]YH\»ÿZ^\»H€\]YH[H
-äëV”RTà—SP“S”êQ‘ äãà\»⁄Yúò\»\õX[ôXŸ[HòBòöXõ[›XÿH‹àYò[Œ»[XHŸY›[ôH€€ôö\õXXÿ[»\õZ]Hô[[›ô\à€€Y[ùH\»]YBôöXÿ\ô[HŸ[Hô[ö[Hô\\ù‹ö[ÀÇÇì»õ›[»
-äìSTTà‘ëêT äàô[[›ôH⁄Yúò\»]YHòHò[»\ù[òŸ[HHô\\ù‹ö[»[›[KÇëòXÿHòX⁄›\[ù\»H^€\€Ÿ\»[H›K⁄\»[\»ò[»Ÿ[HŸ\à\ŸôZ]\ÀÇÇà»»Ÿ\ò\àíT»ô\\ù0Ï‹ö[»õ€ù¬òò\⁄ããÿ€€\X›\ó‹ÿZYKú⁄òÇêHÿpÎYH[Hù\ÿÿK[ù\ö[‹ã‹∞Ïﬁ[XK[Ÿ»€\õÀŸ\ÿ›\õÀKK–JÀ[õ›pÈÌY\»‹à[öHH^‹ùpÈË€À⁄[\‹ùpÈË€»\»[õ›pÈÌY\ÀÇÇêHpÓú⁄XÿHŸ[HTì›H›Zõ»⁄]Hõ‹]YX\à›€õÿY\\ôXŸH€€[»SëSïKà»õŸ‹ò[XH∞Ë€»[ùH€€ù‹õò\àÀ–T“H›HŸ⁄[ãÇÇî\òHXõ]€‹YKŸ\ÿ€€\X›HH\›HHÿpÎYHÿÿ[Y[ùHHXúòH[ô^ö[à\òH⁄›À\‹€»0ÍHXZ\»€€ôöpË]ô[]YH\[ô\àHXúö\à‹»S\ô][Y[ùHHù]ô[KÇÇê\»[õ›pÈÌY\»öXÿ[Hõ»\õX^ô[ò[Y[ù»ÿÿ[»ò]ôYÿY‹ãà\ŸH^‹ù\ã“[\‹ù\àõ›\»\òHòX⁄›\Hò[úŸô\∞Íõò⁄XKÇÇÇà»»òX⁄›\åÇÇìòH[Hö[ò⁄\[
-[ô^ö[
-H^\›[H∞Íú»õ›õ‹»€€ùõ€\ŒÇÇãH
-äº'‰ØàêP“’T
-äéàŸ\òHòX⁄›\ÿ\ÿ⁄YúòW÷VVVKSSKQöú€€òÇãH
-ä∏¶n»ëT’UTêTääéà[\‹ùH[HòX⁄›\[H›]õ»ò]ôYÿY‹ãŸ\‹‹⁄]]õÀÇãH
-äº'Â‰HSTTàì’T äéà\YÿH€€Y[ùH\»[õ›pÈÌY\»ÿÿZ\»\0Ï‹»€€ôö\õXpÈË€ÀÇÇì»òX⁄›\€€ù0Í[NÇãHŸ\»\»[õ›pÈÌY\»HŸ\»\»pÓú⁄Xÿ\Œ¬ãH[X[ö»Hõ€ùN¬ãH[XH€\õÀŸ\ÿ›\õŒ¬ãH]K⁄‹òN¬ãHô\úË€»»õ‹õX]ÀÇÇà»»»õ›Xõ€⁄»OàXõ]ÇåKàõ»õ›Xõ€⁄ÀXúòH[ô^ö[H€\]YH
-äêêP“’T
-äãÇåãà€‹YHH\›K÷íT»ô\\ù0Ï‹ö[»H»î””àHòX⁄›\\òH»€€Ÿ€Hö]ôKÇåÀàõ»Xõ]Z^H»ô\\ù0Ï‹ö[»\‹€∞Î]ô[ÿÿ[Y[ùK€Ÿôõ[ôKÇçàXúòH[ô^ö[ÇçKà€\]YH
-äîëT’UTêTääàHŸ[X⁄[€ôH»î””ãÇçãà\»[õ›pÈÌY\Àÿ€€ôöY›\òpÈÌY\»\‹ÿ[HHò[\àô\‹ŸHò]ôYÿY‹à»Xõ]ÇÇì»òX⁄›\∞Ë€»€€ù0Í[H\»]ò\Àÿ⁄Yúò\Œ»[\»€€ù[ùX[Hõ‹»SŸ\òY‹»[HÿZYKÿÇÇÇà»»å»8†%X\»õ‹õX\»H\€¬ÇòãŸŸ\ò\ãú⁄õŸ^à⁄[][[ôX[Y[ùNÇÇåKàÿZYK⁄[ô^ö[
-»0ËY⁄[ò\»[ô]öYXZ\»8†%ô\úË€»òYX⁄[€ò[ÇåãàÿZYK”ò[õ›X⁄€ŸùP⁄Yúò\Àö[8†%ô\úË€»H\ú]Z]õ»0ÓõöX€À[ôXÿYH\òH€€Ÿ€Hö]ôK›Xõ]ÇÇì»\ú]Z]õ»0ÓõöX€»[ò€‹ú‹òHHŸ€»ò[õ›X⁄€ŸùHŸ\»\»pÓú⁄Xÿ\»Ÿ\òY\Àà[ù\ö[‹ã‘∞Ïﬁ[XK‘ô\\ù0Ï‹ö[»ù[ò⁄[€ò[H[ù\õò[Y[ùKŸ[H\[ô\àH[ö‹»\òH›]õ‹»\ú]Z]õ‹ÀÇÇî\òHŸ\ò\àX€›\»Hò[ú‹‹ùNÇÇòò\⁄ããÿ€€\X›\ó‹ÿZYKú⁄òÇîË€»‹öXY‹ŒÇãHò[õ›X⁄€ŸùP⁄Yúò\◊ÿ€€\]Àûö\ãHò[õ›X⁄€ŸùP⁄Yúò\◊›[öX€Àûö\Çî\òH€€Ÿ€Hö]ôK›Xõ]ôYö\òHò[õ›X⁄€ŸùP⁄Yúò\Àö[›H»íTò[õ›X⁄€ŸùP⁄Yúò\◊›[öX€Àûö\ÇÇÇà»»€€ô^0Ë€»RQH[ùôH\\ô[‹»[HôYHÿÿ[ÇêH€€ô^0Ë€»⁄KQöH»[ú›ù[Y[ù»ö\ùX[\ÿHŸXîï»\ô]»[ùôH‹»\\ô[‹Àà»\]Y[õ»Ÿ\ùöpÈ€»]^[X\àXòZ^»Ÿ\ùôH\[ò\»\òHõÿÿ\àHŸô\ùK‹ô\‹‹›HH€€ô^0Ë€Œ»[H
-äõ∞Ë€»ò[ú€Z]H0Ë]Y[»ô[HRQJäàH∞Ë€»\ÿHŸ\ùöY‹à0ÓòõX€ÀÇÇà»»»[öX⁄X\àõ»€€\]Y‹à]YHõŸ^ö\∞ËH»€€BÇåKàõ»€€\]Y‹ãXúòH[H\õZ[ò[òH\›H»õ⁄ô]ÀÇåãà^X›]NÇàò\⁄àò\⁄[öX⁄X\óÿ€€ô^[◊€[ãú⁄àåÀà»\õZ[ò[[‹›ò\∞ËH»[ô\ôpÈ€»»ÿÿ[H»[ô\ôpÈ€»‘‘ÀàX[ù[öH»Ÿ\ùöpÈ€»Xô\ù»\ò[ùH»\€ÀÇçàŸH»ö\ô]ÿ[õ‹]YX\àH‹ùHÕçã\õZ]H\‹ÿH‹ùH€€Y[ùHòHôYHö]òYK€ÿÿ[ÇÇà»»»\ôX\à€€H[H0ÓõöX€»TÇÇåKàXúòH»⁄Yúò\»õ»€€\]Y‹àHõ»Xõ]ÿŸ[[\ã[Xõ‹»€€ôX›Y‹»0ËY\€XHôYH⁄KQöK”SãÇåãàõ»€€\]Y‹ãXúòH
-äíSî’ïSQSï»à””ëV0‡”»“KQíJäãÇåÀà[ôõ‹õYHõ»ÿ[\»
-äëSëTëp·”»»—Tïíp·”»––S
-äà»[ô\ôpÈ€»‘‘»[‹›òY»õ»\õZ[ò[Ÿ[HX‹ô\ÿŸ[ù\à‹⁄Y€ò[Ççàõ»ö[YZ\õ»XŸ\‹€»HÿYH\\ô[ÀXúòHŒãÀ“TQÀP””TUQ‘ééÕçãÿõ»ò]ôYÿY‹àH€€ôö\õYH»Ÿ\ùYöXÿY»ÿÿ[à\⁄\»õ€H[»⁄Yúò\ÀÇçKàõ»€€\]Y‹ã€\]YH
-äë—TêTàTàH””ëV0‡” äãÇçãàõ»›]õ»\\ô[ÀXúòH
-äê””ëV0‡”»“KQíJäã‹]YH[H
-äìTàTà”—JäàH\õZ]H»\€»HËõY\òKàHô\‹‹›H0ÍH[ùöXYH]]€X]Xÿ[Y[ùN»∞Ë€»0ËHŸY›[ô»Tàô[Hõ›0Ë€»íSêSVêTãÇÇì‹»⁄\»\\ô[‹»ôX⁄\ÿ[H\›\àòHY\€XHôYHH»õ›XY‹à∞Ë€»ŸHõ‹]YX\àH€€][öXÿpÈË€»[ùôH€Y[ù\»⁄KQöKà»Ÿ\ùöpÈ€»\ÿH»ÿÿ[€€HŸ\ùYöXÿY»]]ÿ\‹⁄[òYŒ»H€€ôö\õXpÈË€»»Ÿ\ùYöXÿY»0ÍH[XH]\H[öX⁄X[HŸY›\ò[∞ÈÿH»ò]ôYÿY‹ãà»Ÿ\ùYöXÿY»öXÿH[H\ÿŸ\ùÀÿH∞Ë€»]ôHŸ\àXõXÿY»õ»⁄]XãÇÇêH⁄[ò[^òpÈË€»\ÿHH‹ùH‘ÕçãàHpÎYXHRQHŸY›YH[»ŸXîï»€€Hÿ[ôY]‹»ÿÿZ\»
-XŸTŸ\ùô\úŒà◊X
-KŸ[HTìà›Hô[^HH[ù\õô]àôX⁄H»\õZ[ò[\òH[òŸ\úò\à»Ÿ\ùöpÈ€ÀÇÇì»Ÿ\ùöpÈ€»‹ò]òH]ô[ù‹»H€€ô^0Ë€Àñ€€ôö\õXpÈË€»ô[^YYH\ÿ€€ô^0Ë€»[Bò\‹ù[ù[YK‹⁄[ò[^òXÿ[À[[ãöú€€õ
-[HôY⁄\›õ»î””à‹à[öKŸ[H‹ò]ò\à»—
-KÇì»\ú]Z]õ»\ú⁄\›H[ùôHôZ[öX⁄X[^òpÈÌY\»H∞Ë€»]ôHŸ\àXõXÿYÀàHò\öpË]ô[ê“QîêT◊”Só”—»ŸH\€ù\à\òH›]õ»\ú]Z]õ»ÿÿ[àõ»Xõ]H[HÏ»[ôõ‹õXBú]YHHô\‹‹›Hõ⁄HôXŸXöYH[»Ÿ\ùöY‹à\0Ï‹»ôXŸXô\àH€€ôö\õXpÈË€»ŸXî€ÿ⁄Ÿ]¬úŸH[H∞Ë€»⁄Yÿ\à[HŸY›[ô‹À€€ôö\òHõ»Ÿ»‹»]ô[ù‹»û[ú›Ÿ\ãHX⁄¬ú\òHHŸ\‹Ë€Àà€€ôö\õXH[ùôYÿH[»€ÿ⁄Ÿ]»õ›Xõ€⁄À∞Ë€»H€€ò€\Ë€»BõôY€ÿ⁄XpÈË€»ŸXîïÀÇÇÇà»»»ô]€XYHH€€ô^0Ë€»H‹ù\»RQBÇë\⁄\»]YH»ÿ[ò[RQHöXÿH€€ôX›YÀÿYH\\ô[»ÿ[òHÿÿ[Y[ùH»\[H»Y[ùYöXÿY‹àHŸ\‹Ë€Àà[»ôXÿ\úôYÿ\àH0ËY⁄[òH›Hõ€\àHŸY›[ô»[õÀ»ŸXî€ÿ⁄Ÿ]ŸHôX€€ôX›HH‹»\\ô[‹»ôY€ÿ⁄X[H[Hõ›õ»ÿ[ò[ŸXîï»\ÿ[ô»HŸ\‹Ë€»ÿ[òKà»õ›0Ë€»T–””ëP’Tà[H]X[]Y\à\\ô[»[òŸ\úòHHŸ\‹Ë€»õ‹»⁄\ÀàH€€ô^0Ë€»Ï»ŸHŸ\àô]€XYHõ»Y\€[»\ôö[€‹öYŸ[H»ò]ôYÿY‹à]YHô^à»\ôX[Y[ù»[öX⁄X[ÇÇì»[ô\ôpÈ€»Y∞Ë€»0ÍH‹‹ŒãÀÃNLãåMéåååLéÕçãà\òH\ÿ\à›]õ»Ÿ\ùöpÈ€ÀY]H»ÿ[\»H€\]YH–SêTàSëTëp·”Œ»»ò[‹à0ÍH›X\ôY»ô\‹ŸH\\ô[»HŸ\∞ËH\ÿY»õ»∞Ïﬁ[[»\ôX[Y[ùÀÇÇêUUêTàRQHT–à»ìHYHH\õZ\‹Ë€»ŸXàRQH»ò]ôYÿY‹àH\›H\»[ùòY\»HÿpÎY\»]YH»⁄\›[XH‹\òX⁄[€ò[\‹€öXö[^òKà\ÿ€€H[XH[ùòYH\òH[òÿ[Z[ö\à[H€€ùõ€Y‹à∞Î\⁄X€»[»›]õ»\\ô[Àà\ÿ€€H[XHÿpÎYH\òH[ùöX\à»X€Y»ö\ùX[H\»õ›\»ôXŸXöY\»[»\‹‹⁄]]õ»Ÿ[X⁄[€òYÀà€€ùõ€Y‹ô\»õY]€›\\ôXŸ[H\[ò\»]X[ô»»⁄\›[XH‹\òX⁄[€ò[H»ò]ôYÿY‹à‹»^0ÌY[H€€[»‹ù\»RQN»HTH^YŸH»H\õZ\‹Ë€»^0ÎX⁄]H»\›pË\ö[ÀÇÇî\òH\ÿ\à»X€Y»õ»ëPTTã\ÿ€€HòH\›HHÿpÎYH[XH‹ùHRQH]YH»ëPTTà[X∞Í[H€€ú⁄YÿHôXŸXô\ãàõ»ëPTTãXö[]H\‹ÿH‹ùH[HôYô\ô[òŸ\»à]Y[»àRQH]öXŸ\»H\õYH[XHòZ^H\òH[ùòYHRQH€€H[€ö]‹à[ú]YÿY»H»î’òHÿYZXHñàŸH∞Ë€»^\›\à[XH‹ùHHÿpÎYH€€\\ù[YH[ùôH»ò]ôYÿY‹àH»ëPTTãŸ\∞ËHôXŸ\‹Ë\öXH[XH‹ùHRQHö\ùX[õ»⁄\›[XKà»\∞Ë€»[ú›[Hô[H‹öXHö]ô\úÀÇÇà»»»Z]\òHH[ù\ùò[‹»HX€‹ô\»õ»X€Y»ö\ùX[Çê[»ÿÿ\àõ›\»ù[ù\À»[ú›ù[Y[ù»[‹›òH[»Y»»õ€[YH»[ù\ùò[»›H»X€‹ôHY[ùYöXÿYÀà[H\à€€[»0Ï¯†$”ZH\\ôXŸH€€[»
-äå™àXZ[‹ääàH›YŸ\ôH
-äë0Ï»XZ[‹àõ›∞Ë]ô[
-[ò€€\] Jäã⁄\»X\»õ›\»∞Ë€»€€ôö\õX[H€ﬁö[ö\»Ÿ\»\»õ›\»»X€‹ôKà€€H∞Íú»›HXZ\»õ›\À»X€Y»ôX€€öXŸH∞ÎXY\»HX€‹ô\»€€][ú»€€HÍ][X\Àõ€ò\»H0ÍX⁄[X\»\òŸZ\ò\Œ»[ùô\úÌY\»[ôXÿ[HHõ›H»òZ^Ààõ›\»ôXŸXöY\»[»€€ùõ€Y‹àRQH›H[»›]õ»\\ô[»[X∞Í[H]X[^ò[HHZ]\òKàHY[ùYöXÿpÈË€»X€€\[öH\»X€\»ô\‹⁄[€òY\»HŸH[\H[»€€0ËK[\ÀÇÇà»»XõXÿ\àõ»⁄]XÇÇë^X›]Hò\⁄XõXÿ\ã[õÀY⁄]Xãú⁄ô\›H\›Kà»ÿ‹ö\XõXÿH‹»\ú]Z]õ‹»õ»ô\‹⁄]0Ï‹ö[»ô[ò[úÿÀ–⁄Yúò\ÿH^€ZHòX⁄›\»î””àÿÿZ\À\òH∞Ë€»^‹àY‹»[H[Hô\‹⁄]0Ï‹ö[»0ÓòõX€ÀÇÇÇà»»Y‹»XõXÿY‹»H⁄[ò‹õ€ö^òpÈË€¬Çì»\ú]Z]õ»Y‹◊–\–⁄Yúò\Àöú€€òòHòZ^à0ÍHHõ€ùHHY‹»XõXÿYKÇì»⁄]XàX›[€ú»€‹XH\‹ŸHî””à\òH»⁄]XàYŸ\Àà[»Xúö\àH\XÿpÈË€Àõ»ò]ôYÿY‹à€€ú›[H»î””àXZ\»ôXŸ[ùHH⁄[ò‹õ€ö^òH‹»ô\\ù0Ï‹ö[‹Œ»»õ›0Ë€¬ääêUPSVêTääà\õZ]Hô\]\àH€€ú›[HŸ[HôX⁄\àH0ËY⁄[òKÇêH⁄[ò‹õ€ö^òpÈË€»]]€pË]XÿH[ùHô\Ÿ\ùò\à[XHÏ‹XHÿÿ[[ù\»H›Xú›]Z\Çõ‹»Y‹»^\›[ù\ÀàY]H»î””àõ»⁄]XãY›X\ôH»\ﬁHHôXÿ\úôY›YH»⁄]KÇÇë\›H0ÍH»0ÓõöX€»ëPQQHX[ùYŒ»‹»ëPQQ\»ô\ú⁄[€òY‹»[ùY€‹»õ‹ò[Hô[[›öY‹ÀÇ
+# NanotechSoft-Cifras v8.2
+
+Gerador de repert√≥rio offline para palco.
+
+Entrada: `repertorio.txt`
+
+Formato:
+`Numero|Musica|Artista|Tom|URL|Semitons`
+
+Exemplo:
+`34|Jeito Carinhoso|Avi√µes do Forr√≥|Em|URL_DA_CIFRA|-3`
+
+## Instalar
+```bash
+sudo apt update
+sudo apt install python3 python3-bs4
+```
+
+## Gerar
+```bash
+chmod +x gerar.sh compactar_saida.sh
+./gerar.sh
+xdg-open saida/NanotechSoft-Cifras.html
+```
+
+O arquivo `cifras.html` da raiz e uma copia pronta da mesma aplicacao. Depois de
+gerar novamente, use sempre `saida/NanotechSoft-Cifras.html` como resultado
+principal.
+
+## Excluir cifras e repertorios
+
+No menu 3D, abra **GERENCIAR CIFRAS**. Cada cifra possui a acao **EXCLUIR**. Para apagar
+varias de uma vez, marque as caixas, use **SELECIONAR VISIVEIS** se necessario
+e clique em **EXCLUIR SELECIONADAS**. A busca limita quais cifras o botao de
+selecao marca. A exclusao tambem retira as cifras dos repertorios e remove suas
+anotacoes locais, sempre depois de confirmacao.
+
+Em **GERENCIAR REPERTORIOS**, cada repertorio possui **EXCLUIR**. Para exclusao em lote,
+marque as caixas e clique em **EXCLUIR SELECIONADOS**. As cifras permanecem na
+biblioteca por padrao; uma segunda confirmacao permite remover somente as que
+ficarem sem nenhum repertorio.
+
+O botao **LIMPAR ORFAS** remove cifras que ja nao pertencem a repertorio algum.
+Faca backup antes de exclusoes em lote, pois elas nao podem ser desfeitas.
+
+## Gerar ZIP do repert√≥rio pronto
+```bash
+./compactar_saida.sh
+```
+
+A sa√≠da tem busca, anterior/pr√≥xima, modo claro/escuro, A-/A+, anota√ß√µes por linha e exporta√ß√£o/importa√ß√£o das anota√ß√µes.
+
+A m√∫sica sem URL ou cujo site bloquear download aparece como PENDENTE. O programa n√£o tenta contornar 403, CAPTCHA ou login.
+
+Para tablet, copie/descompacte a pasta de sa√≠da localmente e abra `index.html`. Para show, isso √© mais confi√°vel que depender de abrir os HTML diretamente da nuvem.
+
+As anota√ß√µes ficam no armazenamento local do navegador. Use Exportar/Importar notas para backup e transfer√™ncia.
+
+
+## Backup v2
+
+Na tela principal (`index.html`) existem tr√™s novos controles:
+
+- **üíæ BACKUP**: gera `backup_app_cifra_YYYY-MM-DD.json`.
+- **‚ôª RESTAURAR**: importa um backup em outro navegador/dispositivo.
+- **üóë LIMPAR NOTAS**: apaga somente as anota√ß√µes locais ap√≥s confirma√ß√£o.
+
+O backup cont√©m:
+- todas as anota√ß√µes de todas as m√∫sicas;
+- tamanho da fonte;
+- tema claro/escuro;
+- data/hora;
+- vers√£o do formato.
+
+### Notebook -> tablet
+
+1. No notebook, abra `index.html` e clique **BACKUP**.
+2. Copie a pasta/ZIP do repert√≥rio e o JSON de backup para o Google Drive.
+3. No tablet, deixe o repert√≥rio dispon√≠vel localmente/offline.
+4. Abra `index.html`.
+5. Clique **RESTAURAR** e selecione o JSON.
+6. As anota√ß√µes/configura√ß√µes passam a valer nesse navegador do tablet.
+
+O backup n√£o cont√©m as letras/cifras; elas continuam nos HTML gerados em `saida/`.
+
+
+## V3 ‚Äî duas formas de uso
+
+`./gerar.sh` produz simultaneamente:
+
+1. `saida/index.html` + p√°ginas individuais ‚Äî vers√£o tradicional.
+2. `saida/NanotechSoft-Cifras.html` ‚Äî vers√£o de arquivo √∫nico, indicada para Google Drive/tablet.
+
+O arquivo √∫nico incorpora a logo NanotechSoft e todas as m√∫sicas geradas. Anterior/Pr√≥xima/Repert√≥rio funcionam internamente, sem depender de links para outros arquivos.
+
+Para gerar pacotes de transporte:
+
+```bash
+./compactar_saida.sh
+```
+
+S√£o criados:
+- `NanotechSoft-Cifras_completo.zip`
+- `NanotechSoft-Cifras_unico.zip`
+
+Para Google Drive/tablet, prefira `NanotechSoft-Cifras.html` ou o ZIP `NanotechSoft-Cifras_unico.zip`.
+
+
+## Conex√£o MIDI entre aparelhos pela rede local
+
+A conex√£o Wi-Fi do instrumento virtual usa WebRTC direto entre os aparelhos. O pequeno servi√ßo auxiliar abaixo serve apenas para trocar a oferta/resposta de conex√£o; ele **n√£o transmite √°udio nem MIDI** e n√£o usa servidor p√∫blico.
+
+### Iniciar no computador que produzir√° o som
+
+1. No computador, abra um terminal na pasta do projeto.
+2. Execute:
+   ```bash
+   bash iniciar_conexao_lan.sh
+   ```
+3. O terminal mostrar√° o endere√ßo HTTPS local e o endere√ßo WSS. Mantenha o servi√ßo aberto durante o uso.
+4. Se o firewall bloquear a porta 8766, permita essa porta somente na rede privada/local.
+
+### Parear com um √∫nico QR
+
+1. Abra o Cifras no computador e no tablet/celular, ambos conectados √† mesma rede Wi-Fi/LAN.
+2. No computador, abra **INSTRUMENTO > CONEX√ÉO WI-FI**.
+3. Informe no campo **ENDERE√áO DO SERVI√áO LOCAL** o endere√ßo WSS mostrado no terminal, sem acrescentar `/signal`.
+4. No primeiro acesso de cada aparelho, abra `https://IP-DO-COMPUTADOR:8766/` no navegador e confirme o certificado local. Depois volte ao Cifras.
+5. No computador, clique **GERAR QR DE CONEX√ÉO**.
+6. No outro aparelho, abra **CONEX√ÉO WI-FI**, toque em **LER QR CODE** e permita o uso da c√¢mera. A resposta √© enviada automaticamente; n√£o h√° segundo QR nem bot√£o FINALIZAR.
+
+Os dois aparelhos precisam estar na mesma rede e o roteador n√£o pode bloquear a comunica√ß√£o entre clientes Wi-Fi. O servi√ßo usa TLS local com certificado autoassinado; a confirma√ß√£o do certificado √© uma etapa inicial de seguran√ßa do navegador. O certificado fica em `app/certs/` e n√£o deve ser publicado no GitHub.
+
+A sinaliza√ß√£o usa a porta TCP 8766. A m√≠dia MIDI segue pelo WebRTC com candidatos locais (`iceServers: []`), sem TURN ou relay de internet. Feche o terminal para encerrar o servi√ßo.
+
+O servi√ßo grava eventos de conex√£o, RX, TX, confirma√ß√£o relayed e desconex√£o em
+app/runtime/sinalizacao-lan.jsonl (um registro JSON por linha, sem gravar o SDP).
+O arquivo persiste entre reinicializa√ß√µes e n√£o deve ser publicado. A vari√°vel
+CIFRAS_LAN_LOG pode apontar para outro arquivo local. No tablet, a tela s√≥ informa
+que a resposta foi recebida pelo servidor ap√≥s receber a confirma√ß√£o WebSocket;
+se ela n√£o chegar em 8 segundos, confira no log os eventos rx answer, tx e ack
+para a sess√£o. TX confirma entrega ao socket do notebook, n√£o a conclus√£o da
+negocia√ß√£o WebRTC.
+
+
+### Retomada da conex√£o e portas MIDI
+
+Depois que o canal MIDI fica conectado, cada aparelho salva localmente o papel e o identificador da sess√£o. Ao recarregar a p√°gina ou voltar de segundo plano, o WebSocket se reconecta e os aparelhos negociam um novo canal WebRTC usando a sess√£o salva. O bot√£o DESCONECTAR em qualquer aparelho encerra a sess√£o nos dois. A conex√£o s√≥ pode ser retomada no mesmo perfil/origem do navegador que fez o pareamento inicial.
+
+O endere√ßo padr√£o √© wss://192.168.200.10:8766. Para usar outro servi√ßo, edite o campo e clique SALVAR ENDERE√áO; o valor √© guardado nesse aparelho e ser√° usado no pr√≥ximo pareamento.
+
+ATIVAR MIDI USB / BLE pede a permiss√£o Web MIDI do navegador e lista as entradas e sa√≠das que o sistema operacional disponibiliza. Escolha uma entrada para encaminhar um controlador f√≠sico ao outro aparelho. Escolha uma sa√≠da para enviar o teclado virtual e as notas recebidas ao dispositivo selecionado. Controladores Bluetooth aparecem apenas quando o sistema operacional e o navegador os exp√µem como portas MIDI; a API exige HTTPS e permiss√£o expl√≠cita do usu√°rio.
+
+Para usar o teclado no REAPER, escolha na lista de sa√≠da uma porta MIDI que o REAPER tamb√©m consiga receber. No REAPER, habilite essa porta em Preferences > Audio > MIDI Devices e arme uma faixa para entrada MIDI com Monitor Input ligado e o VST na cadeia FX. Se n√£o existir uma porta de sa√≠da compartilhada entre o navegador e o REAPER, ser√° necess√°ria uma porta MIDI virtual no sistema. O app n√£o instala nem cria drivers.
+
+### Leitura de intervalos e acordes no teclado virtual
+
+Ao tocar notas juntas, o instrumento mostra ao lado do volume o intervalo ou o acorde identificado. Um par como D√≥‚ÄìMi aparece como **3¬™ maior** e sugere **D√≥ maior prov√°vel (incompleto)**, pois duas notas n√£o confirmam sozinhas todas as notas do acorde. Com tr√™s ou mais notas, o teclado reconhece tr√≠ades e acordes comuns com s√©timas, nonas e d√©cimas terceiras; invers√µes indicam a nota do baixo. Notas recebidas pelo controlador MIDI ou pelo outro aparelho tamb√©m atualizam a leitura. A identifica√ß√£o acompanha as teclas pressionadas e se limpa ao solt√°-las.
+
+## Publicar no GitHub
+
+Execute `bash publicar-no-github.sh` nesta pasta. O script publica os arquivos no reposit√≥rio `renansc/Cifras` e exclui backups JSON locais, para n√£o expor dados em um reposit√≥rio p√∫blico.
+
+
+## Dados publicados e sincroniza√ß√£o
+
+O arquivo `Dados_App_Cifras.json` na raiz √© a fonte de dados publicada.
+O GitHub Actions copia esse JSON para o GitHub Pages. Ao abrir a aplica√ß√£o,
+o navegador consulta o JSON mais recente e sincroniza os repert√≥rios; o bot√£o
+**ATUALIZAR** permite repetir a consulta sem fechar a p√°gina.
+A sincroniza√ß√£o autom√°tica tenta preservar uma c√≥pia local antes de substituir
+os dados existentes. Edite o JSON no GitHub, aguarde o deploy e recarregue o site.
+
+Este √© o √∫nico README mantido; os READMEs versionados antigos foram removidos.
