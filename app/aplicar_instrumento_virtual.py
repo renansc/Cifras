@@ -5,7 +5,7 @@ target = Path("saida/NanotechSoft-Cifras.html")
 html = target.read_text(encoding="utf-8")
 
 MARK = "NT_CIFRAS_VIRTUAL_INSTRUMENT_V1"
-if MARK in html and "NT_CIFRAS_MIDI_DESTINATION_V1" in html:
+if MARK in html and "NT_CIFRAS_MIDI_BLE_V1" in html:
     print("Instrumento virtual já aplicado.")
     raise SystemExit(0)
 if MARK in html:
@@ -292,19 +292,18 @@ js = r"""
   keyboard.querySelector('[data-note="'+note+'"]')?.classList.toggle('active',on);
   updateHarmony();
  }
- function down(note,source,velocity){
+ function down(note,source,velocity,sound=midi.monitor()){
   if(!Number.isInteger(note)||note<0||note>127)return;
   let held=active.get(note);
   if(!held){
-   let voice=null;
-   if(midi.monitor()){
-    try{if(ensureAudio())voice=makeVoice(note,velocity)}
-    catch(error){status('Áudio interno: '+error.message)}
-   }
-   held={voice,sources:new Set()};
+   held={voice:null,sources:new Set()};
    active.set(note,held);
   }
   if(held.sources.has(source))return;
+  if(sound&&!held.voice){
+   try{if(ensureAudio())held.voice=makeVoice(note,velocity)}
+   catch(error){status('Áudio interno: '+error.message)}
+  }
   if(typeof source==='number'&&![...held.sources].some(value=>typeof value==='number')){
    midi.send(0x90,note,velocity);
   }
@@ -390,7 +389,10 @@ js = r"""
   dataChannel.send(JSON.stringify({midi:Array.from(bytes)}));
   return true;
  }
- function forwardInputMidi(bytes){
+ function forwardInputMidi(bytes,route){
+  if(!bytes.length)return;
+  if(route!=='lan'&&panel.classList.contains('open'))playIncomingMidi(bytes,'entrada',true);
+  if(route==='synth')return;
   const status=bytes[0]&0xf0,channel=bytes[0]&15,note=bytes[1],velocity=bytes[2]||0;
   const key=channel*128+note;
   if(status===0x90&&velocity>0)midiHeld.set(key,note);
@@ -404,8 +406,11 @@ js = r"""
  function receiveMidi(bytes){
   if(!Array.isArray(bytes)||!bytes.length)return;
   midi.forwardOutput(bytes);
-  const status=bytes[0]&0xf0,source='lan:'+(bytes[0]&15),note=bytes[1],velocity=bytes[2]||0;
-  if(status===0x90&&velocity>0)down(note,source,velocity);
+  playIncomingMidi(bytes,'lan',midi.monitor());
+ }
+ function playIncomingMidi(bytes,origin,sound){
+  const status=bytes[0]&0xf0,source=origin+':'+(bytes[0]&15),note=bytes[1],velocity=bytes[2]||0;
+  if(status===0x90&&velocity>0)down(note,source,velocity,sound);
   else if(status===0x80||(status===0x90&&velocity===0))up(note,source);
   else if(status===0xb0&&[120,123].includes(note)){
    for(const held of active.keys())up(held,source);
@@ -497,7 +502,8 @@ js = r"""
 </script>
 """
 qr_library = Path("app/qrcode.js").read_text(encoding="utf-8")
+midi_bluetooth = Path("app/midi-bluetooth.js").read_text(encoding="utf-8")
 midi_destination = Path("app/midi-saida.js").read_text(encoding="utf-8")
-html = html.replace("</body>", "<script>\n" + qr_library + "\n</script>\n<script>\n" + midi_destination + "\n</script>\n" + js + "\n</body>", 1)
+html = html.replace("</body>", "<script>\n" + qr_library + "\n</script>\n<script>\n" + midi_bluetooth + "\n" + midi_destination + "\n</script>\n" + js + "\n</body>", 1)
 target.write_text(html, encoding="utf-8")
 print("Instrumento virtual integrado ao HTML gerado.")

@@ -162,7 +162,7 @@ Depois que o canal MIDI fica conectado, cada aparelho salva localmente o papel e
 
 O endereço padrão é wss://192.168.200.10:8766. Para usar outro serviço, edite o campo e clique SALVAR ENDEREÇO; o valor é guardado nesse aparelho e será usado no próximo pareamento.
 
-Em **Instrumento MIDI > MIDI**, opção **Entrada para rede**, selecione a porta do controlador físico que deve ser encaminhada ao outro aparelho. Para encaminhar as notas recebidas da rede a um sintetizador neste aparelho, selecione sua porta de saída e mantenha a sessão Wi-Fi aberta.
+Em **Instrumento MIDI > MIDI**, selecione a porta do controlador físico em **Entrada MIDI** e escolha **Outro Cifras por Wi-Fi** em **Tocar entrada em** para encaminhar as notas ao outro aparelho. Para encaminhar as notas recebidas da rede a um sintetizador neste aparelho, selecione sua porta de saída e mantenha a sessão Wi-Fi aberta.
 
 Para usar o teclado no REAPER, escolha na lista de saída uma porta MIDI que o REAPER também consiga receber. No REAPER, habilite essa porta em Preferences > Audio > MIDI Devices e arme uma faixa para entrada MIDI com Monitor Input ligado e o VST na cadeia FX. Se não existir uma porta de saída compartilhada entre o navegador e o REAPER, será necessária uma porta MIDI virtual no sistema. O app não instala nem cria drivers.
 
@@ -170,7 +170,8 @@ Para usar o teclado no REAPER, escolha na lista de saída uma porta MIDI que o R
 
 Em **Instrumento MIDI > MIDI**, selecione o destino **Sintetizador interno**,
 **Aplicativo MIDI externo**, **MIDI USB**, **MIDI Bluetooth** ou **MIDI via rede
-local**. Aplicativo, USB e Bluetooth usam as mesmas portas que o navegador
+local**, ou **Bluetooth MIDI direto (BLE)** para escolher um aparelho que
+anuncie o serviço BLE MIDI. Aplicativo, USB e Bluetooth do sistema usam as mesmas portas que o navegador
 recebe do sistema. A lista mostra nome, fabricante, ID e estado quando
 informados. Escolha a saída e o canal de 1 a 16. Use **Ouvir também o
 sintetizador interno** para misturar os sons. Destino, portas, canal, monitor
@@ -219,12 +220,53 @@ para contornar a limitação do navegador. Se o Synth Pro não expuser uma
 entrada virtual ao sistema, a ponte também precisa de uma rota que o
 sintetizador aceite. A versão web usa as portas existentes.
 
+### TouchDAW pelo RTP-MIDI
+
+1. Mantenha no Windows a sessão do **rtpMIDI** que já recebe o teclado do
+   TouchDAW. Na configuração padrão do TouchDAW, use **RTP 2** para o
+   teclado e os controles MIDI gerais.
+2. No Chrome ou Edge do computador que recebe o RTP, abra o Cifras. Em
+   **Instrumento MIDI**, toque em **Ativar áudio**. Entre em **MIDI** e use
+   **Atualizar dispositivos** para autorizar a leitura das portas.
+3. Escolha a sessão do rtpMIDI em **Entrada MIDI** e **Sintetizador interno**
+   em **Tocar entrada em**. Toque no teclado do TouchDAW e confirme o áudio e
+   os eventos **Recebido de** no diagnóstico. Se a porta estiver ocupada,
+   feche o REAPER e atualize as portas novamente.
+
+O rtpMIDI recebe o tráfego de rede e expõe uma porta MIDI ao navegador do
+Windows. Para tocar o sintetizador do Cifras em outro aparelho, use a conexão
+Wi-Fi já existente entre as duas instâncias do Cifras e escolha **Outro Cifras
+por Wi-Fi** no computador de entrada. Ative o áudio interno no aparelho que
+produzirá o som. [Manual RTP do TouchDAW](https://xmmc.de/touchdaw/man_midi_rtp.htm)
+
+### AudioKit no iPhone por Bluetooth MIDI
+
+1. No iPhone, abra o AudioKit, selecione um timbre e, se o aplicativo
+   oferecer essa opção, ative **Advertise MIDI Service**. Mantenha a tela
+   visível durante a descoberta. Se o app mostrar apenas uma lista de
+   controladores para conectar, ele está atuando como central e o iPhone
+   não aparecerá como periférico nessa tela.
+2. No **Chrome do tablet Android**, abra o Cifras por HTTPS. Em **Instrumento
+   MIDI > MIDI**, escolha **Bluetooth MIDI direto (BLE)** e toque em
+   **Conectar BLE direto**. Selecione o iPhone no seletor do Chrome e aceite
+   o pareamento quando solicitado.
+3. Deixe o AudioKit em **Omni** ou no mesmo canal do Cifras. Desative o áudio
+   interno do Cifras para identificar o som do iPhone. Abra **Diagnóstico MIDI**
+   e teste **Enviar C4** e **Testar acorde**. Em caso de falha, use **Copiar log**.
+
+O Chrome inicia a conexão como central. Para a descoberta direta, o iPhone
+precisa anunciar o serviço BLE MIDI como periférico. A opção **MIDI Bluetooth
+(porta do sistema)** permanece disponível se o sistema já expuser uma porta
+pareada. [Web Bluetooth no Chrome](https://developer.chrome.com/docs/capabilities/bluetooth) ·
+[Papéis BLE MIDI no iOS](https://developer.apple.com/library/archive/qa/qa1831/_index.html)
+
 ### Verificação automatizada
 
 Depois de gerar `cifras.html`, execute `node testes/midi-saida.test.cjs` com
 Playwright e Chromium disponíveis. Use `CIFRAS_CHROMIUM` para apontar para
 um Chromium já instalado. O teste usa Web Audio do navegador e portas MIDI
-simuladas para verificar comandos, polifonia, troca de porta e encerramento.
+simuladas para verificar comandos, polifonia, troca de porta, entrada RTP
+exposta pelo sistema, encaminhamento Wi-Fi e pacotes BLE MIDI.
 
 ### Acordes no teclado virtual
 

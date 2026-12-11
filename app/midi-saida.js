@@ -6,17 +6,20 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
  let saved={};
  try{saved=JSON.parse(localStorage.getItem(storageKey)||'{}')||{}}catch(_){}
  const oldOutput=localStorage.getItem('cifras-midi-output-id')||'';
+ const oldInput=saved.input??localStorage.getItem('cifras-midi-input-id')??'';
  const prefs={
   destination:saved.destination||(oldOutput?'app':localStorage.getItem('cifras-midi-session-v1')?'lan':'internal'),
   channel:Number.isInteger(saved.channel)&&saved.channel>=0&&saved.channel<16?saved.channel:0,
   monitor:saved.monitor!==false,
-  input:saved.input??localStorage.getItem('cifras-midi-input-id')??'',
+  input:oldInput,
+  inputRoute:['synth','lan','both'].includes(saved.inputRoute)?saved.inputRoute:oldInput?'lan':'synth',
   output:saved.output??oldOutput,
   velocity:Number.isInteger(saved.velocity)&&saved.velocity>=1&&saved.velocity<=127?saved.velocity:100
  };
- const routes=['internal','app','usb','bluetooth','lan'];
+ const routes=['internal','app','usb','bluetooth','ble','lan'];
  if(!routes.includes(prefs.destination))prefs.destination='internal';
  let access=null,request=null,output=null,opening=null,openVersion=0,input=null,permission='não solicitada',lastError='',testTimer=null;
+ let bleOutput=null,bleConnecting=false,bleError='';
  const log=[];
  const destinations=new Map();
  const diagnostics=$('diagnostics');
@@ -25,6 +28,7 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
  const portInfo=port=>portName(port)+' · '+port.state+' / '+port.connection;
  const hasWebMidi=()=>typeof navigator.requestMIDIAccess==='function';
  const wantsPort=()=>physical.has(prefs.destination);
+ const hasWebBluetooth=()=>typeof navigator.bluetooth?.requestDevice==='function';
  const monitor=()=>prefs.destination==='internal'||prefs.monitor;
  const channel=()=>prefs.channel;
  const velocity=()=>prefs.velocity;
@@ -45,6 +49,11 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
  function description(){
   if(prefs.destination==='internal')return 'Sintetizador interno selecionado.';
   if(prefs.destination==='lan')return networkReady()?'Canal MIDI da rede local aberto.':'Rede local: conecte os aparelhos pelo menu Wi-Fi.';
+  if(prefs.destination==='ble'){
+   if(bleConnecting)return 'Aguardando a escolha ou o pareamento Bluetooth MIDI.';
+   if(bleOutput)return portName(bleOutput)+' conectado. Confirme o áudio no iPhone.';
+   return bleError||'Anuncie o serviço MIDI no iPhone e toque em Conectar BLE direto.';
+  }
   if(!hasWebMidi())return 'Web MIDI indisponível neste navegador ou contexto. Abra o site em HTTPS.';
   if(request)return 'Aguardando permissão MIDI.';
   if(!access)return lastError||'Autorize o MIDI para listar as saídas.';
@@ -63,10 +72,14 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
    'Contexto seguro: '+(window.isSecureContext?'sim':'não'),
    'Web MIDI: '+(hasWebMidi()?'disponível':'indisponível'),
    'Permissão: '+permission,
+   'Web Bluetooth: '+(hasWebBluetooth()?'disponível':'indisponível'),
+   'Bluetooth direto: '+(bleOutput?portName(bleOutput):bleError||'sem conexão'),
    'Entradas: '+(access?[...access.inputs.values()].map(portInfo).join('\n  ')||'nenhuma':'não consultadas'),
    'Saídas: '+(access?[...access.outputs.values()].map(portInfo).join('\n  ')||'nenhuma':'não consultadas'),
    'Destino: '+$('destination').selectedOptions[0].textContent,
-   'Dispositivo selecionado: '+(output?portInfo(output):prefs.output||'nenhum'),
+   'Dispositivo selecionado: '+(prefs.destination==='ble'?(bleOutput?portName(bleOutput):'nenhum'):(output?portInfo(output):prefs.output||'nenhum')),
+   'Entrada selecionada: '+(input?portInfo(input):prefs.input||'nenhuma'),
+   'Destino da entrada: '+$('input-route').selectedOptions[0].textContent,
    'Canal: '+(prefs.channel+1),
    'Comunicação: '+description(),
    'Último erro: '+(lastError||'nenhum'),
@@ -78,6 +91,9 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
   $('output-port').disabled=!access||!wantsPort();
   $('input-port').disabled=!access;
   $('open-network').hidden=prefs.destination!=='lan';
+  $('ble-connect').hidden=prefs.destination!=='ble';
+  $('ble-connect').disabled=bleConnecting;
+  $('ble-connect').textContent=bleOutput?'DESCONECTAR BLE':'CONECTAR BLE DIRETO';
   $('monitor').disabled=prefs.destination==='internal';
   $('monitor').checked=monitor();
   if(diagnostics.open)$('info').textContent=summary();
@@ -103,7 +119,11 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
   if(input)input.onmidimessage=null;
   stopPlaying();
   input=next;
-  if(input)input.onmidimessage=event=>forwardInput(event.data);
+  if(input)input.onmidimessage=event=>{
+   const bytes=Array.from(event.data);
+   if(bytes[0]>=0x80&&bytes[0]<0xf0)record('Recebido de '+portName(input)+' · '+hex(bytes));
+   forwardInput(bytes,prefs.inputRoute);
+  };
  }
  async function bindOutput(){
   const selected=wantsPort()?access?.outputs.get(prefs.output):null;
@@ -171,18 +191,25 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
  }
  function route(){
   if(prefs.destination==='lan')return 'lan';
+  if(prefs.destination==='ble')return bleOutput;
   if(wantsPort())return output;
   return null;
  }
  function transmit(target,bytes){
   try{
+   const label=target==='lan'?'à rede local':'à porta '+portName(target);
    if(target==='lan'){
     if(!sendNetwork(bytes))throw new Error('canal de rede local fechado');
    }else{
     if(target.state!=='connected')throw new Error('porta desconectada');
-    target.send(bytes);
+    const pending=target.send(bytes);
+    if(pending){
+     pending.then(()=>record('Enviado '+label+' · '+hex(bytes)),
+                  error=>fail('Falha no envio BLE MIDI '+hex(bytes),error));
+     return true;
+    }
    }
-   record('Enviado '+(target==='lan'?'à rede local':'à porta '+portName(target))+' · '+hex(bytes));
+   record('Enviado '+label+' · '+hex(bytes));
    return true;
   }catch(error){
    fail('Falha no envio '+hex(bytes),error);
@@ -235,6 +262,7 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
   if(!routes.includes(value))return;
   if(value!==prefs.destination){
    stopPlaying();
+   if(bleOutput)void disconnectBle();
    prefs.destination=value;
    $('destination').value=value;
    persist();
@@ -242,6 +270,52 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
   }
   refreshPorts();
   if(wantsPort())void requestAccess();
+ }
+ function bleDisconnected(target){
+  if(bleOutput!==target)return;
+  stopPlaying();
+  bleOutput=null;
+  bleError='Bluetooth MIDI desconectado. Se houver som preso, pare as notas no iPhone.';
+  record(bleError);
+  refreshStatus();
+ }
+ async function disconnectBle(){
+  const target=bleOutput;
+  bleOutput=null;
+  bleConnecting=true;
+  refreshStatus();
+  try{await target.disconnect();record('Bluetooth MIDI desconectado pelo Cifras.')}
+  catch(error){fail('Falha ao desconectar BLE MIDI',error)}
+  finally{bleConnecting=false;refreshStatus()}
+ }
+ async function toggleBle(){
+  if(bleOutput){
+   stopPlaying();
+   await disconnectBle();
+   return;
+  }
+  if(!hasWebBluetooth()){
+   bleError='Web Bluetooth indisponível. Abra o Cifras por HTTPS no Chrome para Android ou use uma porta do sistema.';
+   fail(bleError);
+   return;
+  }
+  bleConnecting=true;
+  bleError='';
+  refreshStatus();
+  try{
+   const target=await ntConnectBleMidi(bleDisconnected);
+   if(prefs.destination==='ble'){
+    bleOutput=target;
+    lastError='';
+    record('Serviço BLE MIDI conectado · '+portName(target));
+   }else await target.disconnect();
+  }catch(error){
+   bleError='Conexão BLE MIDI: '+error.name+' — '+error.message;
+   fail('Falha ao conectar BLE MIDI',error);
+  }finally{
+   bleConnecting=false;
+   refreshStatus();
+  }
  }
  function test(notes){
   stopPlaying();
@@ -269,6 +343,7 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
  $('channel').value=channel();
  $('destination').value=prefs.destination;
  $('velocity').value=velocity();
+ $('input-route').value=prefs.inputRoute;
  populate($('input-port'),[],prefs.input,'Sem entrada MIDI');
  populate($('output-port'),[],prefs.output,'Selecione uma saída MIDI');
  $('destination').onchange=event=>changeDestination(event.target.value);
@@ -289,7 +364,14 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
   event.target.value=velocity();
   persist();
  };
- $('input-port').onchange=event=>{prefs.input=event.target.value;persist();bindInput()};
+ $('input-port').onchange=event=>{prefs.input=event.target.value;persist();bindInput();refreshStatus()};
+ $('input-route').onchange=event=>{
+  stopPlaying();
+  prefs.inputRoute=event.target.value;
+  persist();
+  refreshStatus();
+ };
+ $('ble-connect').onclick=toggleBle;
  $('output-port').onchange=event=>{prefs.output=event.target.value;persist();lastError='';void bindOutput()};
  $('refresh').onclick=requestAccess;
  $('open-network').onclick=showNetwork;
@@ -339,10 +421,13 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
  refreshStatus();
  return {
   send, stop, monitor, velocity,
-  restore:()=>{if(wantsPort())void requestAccess()},
+  restore:()=>{if(wantsPort()||prefs.input)void requestAccess()},
   selectNetwork:()=>changeDestination('lan'),
   networkChanged:refreshStatus,
   forwardNetwork:bytes=>{if(networkReady())sendTo('lan',bytes)},
-  forwardOutput:bytes=>{if(output)sendTo(output,bytes)}
+  forwardOutput:bytes=>{
+   const target=prefs.destination==='ble'?bleOutput:output;
+   if(target)sendTo(target,bytes);
+  }
  };
 }

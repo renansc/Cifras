@@ -5,7 +5,8 @@
     <option value="internal">Sintetizador interno</option>
     <option value="app">Aplicativo MIDI externo</option>
     <option value="usb">MIDI USB</option>
-    <option value="bluetooth">MIDI Bluetooth</option>
+    <option value="bluetooth">MIDI Bluetooth (porta do sistema)</option>
+    <option value="ble">Bluetooth MIDI direto (BLE)</option>
     <option value="lan">MIDI via rede local</option>
    </select>
   </label>
@@ -14,8 +15,16 @@
  </div>
  <div class="ntvi-network-row">
   <label>SAÍDA <select id="ntvi-midi-output-port"></select></label>
-  <label>ENTRADA PARA REDE <select id="ntvi-midi-input-port"></select></label>
+  <label>ENTRADA MIDI <select id="ntvi-midi-input-port"></select></label>
+  <label>TOCAR ENTRADA EM
+   <select id="ntvi-midi-input-route">
+    <option value="synth">Sintetizador interno</option>
+    <option value="lan">Outro Cifras por Wi-Fi</option>
+    <option value="both">Sintetizador interno e Wi-Fi</option>
+   </select>
+  </label>
   <button type="button" id="ntvi-midi-refresh">ATUALIZAR DISPOSITIVOS</button>
+  <button type="button" id="ntvi-midi-ble-connect" hidden>CONECTAR BLE DIRETO</button>
   <button type="button" id="ntvi-midi-open-network">ABRIR CONEXÃO WI-FI</button>
  </div>
  <small id="ntvi-midi-state" role="status"></small>

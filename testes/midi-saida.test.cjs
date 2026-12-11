@@ -7,7 +7,7 @@ const html = fs.readFileSync(path.join(__dirname, '..', 'cifras.html'), 'utf8');
 const site = 'http://localhost:7312/Cifras/';
 const catalogue = { app: 'NanotechSoft-Cifras', version: 7, db: {version: 7, songs: [], reps: []} };
 
-async function scenario(browser, permission='granted', network=false){
+async function scenario(browser, permission='granted', network=false, bluetooth=false){
  const context=await browser.newContext({viewport:{width:390,height:820},hasTouch:true});
  await context.route('**/*',route=>{
   const url=new URL(route.request().url());
@@ -15,7 +15,7 @@ async function scenario(browser, permission='granted', network=false){
   if(url.pathname.endsWith('Dados_App_Cifras.json'))return route.fulfill({json:catalogue});
   return route.fulfill({status:404});
  });
- await context.addInitScript(({permission,network})=>{
+ await context.addInitScript(({permission,network,bluetooth})=>{
   localStorage.setItem('nt_navigation_mode','normal');
   const midi={inputs:new Map(),outputs:new Map(),sent:[]};
   const input={id:'input',name:'Teclado USB',manufacturer:'Teste',type:'input',state:'connected',connection:'closed'};
@@ -61,6 +61,34 @@ async function scenario(browser, permission='granted', network=false){
     close(){}
    };
   }
+  if(bluetooth){
+   const calls=[],packets=[];
+   const characteristic={
+    properties:{read:true,notify:true,writeWithoutResponse:true},
+    async readValue(){calls.push('read');return new DataView(new ArrayBuffer(0))},
+    async startNotifications(){calls.push('notify')},
+    async writeValueWithoutResponse(bytes){
+     await new Promise(resolve=>setTimeout(resolve,5));
+     packets.push(Array.from(bytes));
+    }
+   };
+   const device=new EventTarget();
+   device.id='iphone-ble';
+   device.name='iPhone simulado';
+   device.gatt={
+    connected:false,
+    async connect(){this.connected=true;return this},
+    async getPrimaryService(uuid){
+     calls.push(uuid);
+     return {async getCharacteristic(uuid){calls.push(uuid);return characteristic}};
+    },
+    disconnect(){this.connected=false;device.dispatchEvent(new Event('gattserverdisconnected'));}
+   };
+   Object.defineProperty(navigator,'bluetooth',{value:{
+    async requestDevice(options){calls.push(options);return device}
+   }});
+   window.bleFixture={device,calls,packets};
+  }
   window.midiFixture=midi;
   window.audioCalls={starts:0,stops:0};
   const original=AudioContext.prototype.createOscillator;
@@ -71,7 +99,7 @@ async function scenario(browser, permission='granted', network=false){
    oscillator.stop=(...args)=>{window.audioCalls.stops++;return stop(...args)};
    return oscillator;
   };
- },{permission,network});
+ },{permission,network,bluetooth});
  const page=await context.newPage();
  page.setDefaultTimeout(5000);
  const errors=[];
@@ -235,6 +263,19 @@ async function run(browser){
  await lan.page.locator(midiId('output-port')).selectOption('virtual');
  await waitText(lan.page,midiId('state'),'Porta aberta');
  await lan.page.locator(midiId('input-port')).selectOption('input');
+ await lan.page.getByText('Diagnóstico MIDI',{exact:true}).click();
+ const beforeInput=await lan.page.evaluate(()=>window.audioCalls.starts);
+ await lan.page.evaluate(()=>{
+  const input=midiFixture.inputs.get('input');
+  input.onmidimessage({data:new Uint8Array([0x91,62,84])});
+ });
+ assert.equal(await lan.page.locator('[data-note="62"]').evaluate(el=>el.classList.contains('active')),true);
+ assert.ok(await lan.page.evaluate(()=>window.audioCalls.starts)>beforeInput);
+ assert.match(await lan.page.locator(midiId('log')).inputValue(),/Recebido de Teclado USB .*91 3E 54/);
+ await lan.page.evaluate(()=>midiFixture.inputs.get('input').onmidimessage({data:new Uint8Array([0x91,62,0])}));
+ assert.equal(await lan.page.locator('[data-note="62"]').evaluate(el=>el.classList.contains('active')),false);
+ assert.equal((await lan.page.evaluate(()=>window.midiNetwork)).length,2);
+ await lan.page.locator(midiId('input-route')).selectOption('lan');
  await lan.page.evaluate(()=>{
   const input=midiFixture.inputs.get('input');
   input.onmidimessage({data:new Uint8Array([0x91,62,84])});
@@ -246,7 +287,36 @@ async function run(browser){
  assert.deepEqual(await messages(lan.page),[['virtual',0x92,65,105],['virtual',0x82,65,0]]);
  assert.deepEqual(lan.errors,[]);
  await lan.context.close();
- console.log('MIDI: Web Audio, polifonia, mensagens, diagnóstico, troca de porta, encerramento e fluxo LAN simulados.');
+ const ble=await scenario(browser,'unavailable',false,true);
+ await ble.page.locator('#ntvi-midi-toggle').click();
+ await ble.page.locator(midiId('destination')).selectOption('ble');
+ await ble.page.locator(midiId('ble-connect')).click();
+ await waitText(ble.page,midiId('state'),'iPhone simulado');
+ assert.deepEqual(await ble.page.evaluate(()=>bleFixture.calls),[
+  {filters:[{services:['03b80e5a-ede8-4b33-a751-6ce34ec4c700']}]},
+  '03b80e5a-ede8-4b33-a751-6ce34ec4c700','7772e5db-3868-4112-a1a9-f2669d106bf3',
+  'read','notify'
+ ]);
+ await ble.page.locator(midiId('monitor')).uncheck();
+ await ble.page.getByText('Diagnóstico MIDI',{exact:true}).click();
+ await ble.page.locator(midiId('test')).click();
+ await ble.page.waitForFunction(()=>bleFixture.packets.length===2);
+ const packets=await ble.page.evaluate(()=>bleFixture.packets);
+ assert.ok(packets.every(bytes=>(bytes[0]&0xc0)===0x80&&(bytes[1]&0x80)===0x80));
+ assert.deepEqual(packets.map(bytes=>bytes.slice(2)),[[0x90,60,100],[0x80,60,0]]);
+ await ble.page.locator(midiId('chord')).click();
+ await ble.page.waitForFunction(()=>bleFixture.packets.length>=5);
+ await ble.page.locator(midiId('ble-connect')).click();
+ await ble.page.waitForFunction(()=>!bleFixture.device.gatt.connected);
+ const stopped=await ble.page.evaluate(()=>bleFixture.packets.slice(-3).map(bytes=>bytes.slice(2)));
+ assert.deepEqual(stopped,[[0xB0,64,0],[0xB0,123,0],[0xB0,120,0]]);
+ await ble.page.locator(midiId('ble-connect')).click();
+ await waitText(ble.page,midiId('state'),'iPhone simulado');
+ await ble.page.evaluate(()=>bleFixture.device.gatt.disconnect());
+ await waitText(ble.page,midiId('state'),'Bluetooth MIDI desconectado');
+ assert.deepEqual(ble.errors,[]);
+ await ble.context.close();
+ console.log('MIDI: Web Audio, entrada do sintetizador, mensagens, diagnóstico, troca de porta, BLE e LAN simulados.');
 }
 
 (async()=>{
