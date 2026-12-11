@@ -549,6 +549,48 @@ async function checkAudioRouting(browser){
  await waitText(audioPage,audioStatus,'Áudio direto retomado.');
  assert.equal(await route.inputValue(),'direct');
  assert.equal(await audioPage.evaluate(()=>localStorage.getItem('cifras-saida-de-audio')),'direct');
+ await audioPage.reload();
+ await audioPage.getByRole('button',{name:'Instrumento MIDI',exact:true}).click();
+ await audioPage.locator('#ntvi-audio-toggle').click();
+ await audioPage.evaluate(()=>{
+  window.filePlayers=[];
+  window.audioContextCloses=0;
+  const play=HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play=function(){
+   if(this.src.startsWith('blob:'))filePlayers.push(this);
+   return play.call(this);
+  };
+  const close=AudioContext.prototype.close;
+  AudioContext.prototype.close=function(){
+   window.audioContextCloses++;
+   return close.call(this);
+  };
+ });
+ await testSound.click();
+ await waitText(audioPage,audioStatus,'Teste de som · Áudio direto');
+ const oscillatorStarts=await audioPage.evaluate(()=>audioCalls.starts);
+ await audioPage.locator('#ntvi-audio-file-test').click();
+ await waitText(audioPage,audioStatus,'Teste de arquivo · três notas.');
+ const fileTest=await audioPage.evaluate(async()=>{
+  const player=filePlayers[0];
+  const buffer=await fetch(player.src).then(response=>response.arrayBuffer());
+  const header=new TextDecoder().decode(buffer.slice(0,4));
+  const wave=new DataView(buffer);
+  return {
+   header,frequency:wave.getUint32(24,true),duration:player.duration,stream:player.srcObject,
+   decodedBytes:wave.getUint32(40,true),closes:audioContextCloses,starts:audioCalls.starts
+  };
+ });
+ assert.equal(fileTest.header,'RIFF');
+ assert.equal(fileTest.frequency,24000);
+ assert.ok(fileTest.duration>1&&fileTest.duration<2);
+ assert.equal(fileTest.decodedBytes,Math.round(fileTest.frequency*fileTest.duration)*2);
+ assert.equal(fileTest.stream,null);
+ assert.equal(fileTest.closes,1);
+ assert.equal(fileTest.starts,oscillatorStarts);
+ await testSound.click();
+ await waitText(audioPage,audioStatus,'Teste de som · Áudio direto');
+ assert.equal(await audioPage.evaluate(()=>filePlayers[0].paused),true);
  assert.deepEqual(routing.errors,[]);
  await routing.context.close();
 }

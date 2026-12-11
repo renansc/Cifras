@@ -330,7 +330,14 @@ alto-falante, selecione **Saída de mídia** em **Rota do som** e teste novament
 Essa opção reproduz o som por um player do navegador. A saída física segue
 a escolha do sistema e a opção fica gravada no navegador.
 
-Conecte o fone antes de tocar. **Reiniciar áudio** recria a saída quando a rota
+Conecte o fone antes de tocar. Se as duas rotas do instrumento usarem o
+alto-falante, toque em **Testar arquivo**. O Cifras encerra o sintetizador
+durante esse teste e toca três notas de um arquivo WAV pelo player comum
+do navegador. O arquivo é gerado no aparelho e funciona offline. Compare
+por onde saem as duas notas de **Testar som** e as três de **Testar arquivo**.
+O teste de arquivo usa o volume de mídia do aparelho.
+
+**Reiniciar áudio** recria a saída quando a rota
 fica presa após conectar ou remover o fone. A opção **Áudio direto** volta à
 rota Web Audio de menor latência. As configurações de saída de áudio se
 aplicam aos sons gerados pelo Cifras. Se outro app está gerando o som via

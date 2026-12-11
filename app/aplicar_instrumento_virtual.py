@@ -157,9 +157,10 @@ panel = r"""
     <label for="ntvi-audio-route">Rota do som</label>
     <select id="ntvi-audio-route"><option value="direct">Áudio direto</option><option value="media">Saída de mídia</option></select>
     <button type="button" id="ntvi-audio-test">TESTAR SOM</button>
+    <button type="button" id="ntvi-audio-file-test">TESTAR ARQUIVO</button>
     <button type="button" id="ntvi-audio-reset">REINICIAR ÁUDIO</button>
    </div>
-   <small>Se um vídeo toca no fone, mas o instrumento sai pelo alto-falante, escolha Saída de mídia e teste o som. O aparelho escolhe por onde o áudio sai.</small>
+   <small>Conecte o fone e compare os testes. Testar som usa a rota escolhida para o instrumento. Testar arquivo toca três notas no player comum do navegador. O aparelho escolhe por onde o áudio sai.</small>
    <div class="ntvi-net-state" id="ntvi-audio-status" role="status"></div>
   </section>
   <!-- NT_CIFRAS_MIDI_PANEL -->
@@ -186,6 +187,7 @@ js = r"""
  let audio=null,master=null,reverbWet=null,chorusWet=null,delayWet=null,base=48,active=new Map(),midiHeld=new Map(),preset='piano',pendingRelayAck=null;
  let bassWave=null,additionalVoices=null;
  let audioOutput=null,mediaDestination=null,mediaPlayer=null,mediaPlayback=null,probe=null;
+ let fileProbe=null,fileProbeUrl='',audioTestRun=0;
  const audioRouteKey='cifras-saida-de-audio';
  const audioRoute=$('ntvi-audio-route');
  try{if(localStorage.getItem(audioRouteKey)==='media')audioRoute.value='media';}catch{}
@@ -278,10 +280,16 @@ js = r"""
   $('ntvi-audio-status').textContent=message;
  }
  function stopAudioProbe(){
-  if(!probe)return;
-  probe.stop();
-  probe.disconnect();
-  probe=null;
+  audioTestRun++;
+  if(fileProbe){
+   fileProbe.pause();
+   fileProbe=null;
+  }
+  if(probe){
+   probe.stop();
+   probe.disconnect();
+   probe=null;
+  }
  }
  function clearMediaOutput(){
   if(!mediaDestination)return;
@@ -332,13 +340,59 @@ js = r"""
   audio.close().catch(()=>{});
   audio=master=reverbWet=chorusWet=delayWet=audioOutput=additionalVoices=null;
  }
+ function createAudioTestFile(){
+  const sampleRate=24000;
+  const baseTime=0.18,noteTime=0.25,step=0.31;
+  const frequencies=[392,523.25,659.25];
+  const sampleCount=Math.ceil((baseTime+step*frequencies.length)*sampleRate);
+  const bytes=new Uint8Array(44+sampleCount*2);
+  const wav=new DataView(bytes.buffer);
+  const encoder=new TextEncoder();
+  bytes.set(encoder.encode('RIFF'),0);
+  wav.setUint32(4,bytes.length-8,true);
+  bytes.set(encoder.encode('WAVEfmt '),8);
+  wav.setUint32(16,16,true);
+  wav.setUint16(20,1,true); // PCM mono de 16 bits
+  wav.setUint16(22,1,true);
+  wav.setUint32(24,sampleRate,true);
+  wav.setUint32(28,sampleRate*2,true);
+  wav.setUint16(32,2,true);
+  wav.setUint16(34,16,true);
+  bytes.set(encoder.encode('data'),36);
+  wav.setUint32(40,sampleCount*2,true);
+  frequencies.forEach((frequency,note)=>{
+   const start=Math.round((baseTime+note*step)*sampleRate);
+   for(let i=0;i<noteTime*sampleRate;i++){
+    const time=i/sampleRate;
+    const envelope=Math.min(1,time/.02,(noteTime-time)/.045);
+    const wave=Math.sin(2*Math.PI*frequency*time);
+    wav.setInt16(44+(start+i)*2,Math.round(wave*envelope*4600),true);
+   }
+  });
+  return URL.createObjectURL(new Blob([bytes],{type:'audio/wav'}));
+ }
+ function testAudioFile(){
+  resetAudio();
+  if(!fileProbeUrl)fileProbeUrl=createAudioTestFile();
+  const player=new Audio(fileProbeUrl);
+  fileProbe=player;
+  setAudioMessage('Iniciando teste de arquivo…');
+  player.onended=()=>{if(fileProbe===player)fileProbe=null;};
+  player.play().then(()=>{
+   if(fileProbe===player)setAudioMessage('Teste de arquivo · três notas. Confira se o som saiu pelo fone.');
+  }).catch(()=>{
+   if(fileProbe!==player)return;
+   fileProbe=null;
+   setAudioMessage('O navegador não conseguiu reproduzir o arquivo de teste.');
+  });
+ }
  async function testAudio(){
+  stopAudioProbe();
+  const run=audioTestRun;
   setAudioMessage('');
   if(!ensureAudio())return;
-  const context=audio;
   if(mediaPlayback)await mediaPlayback;
-  if(audio!==context||!$('ntvi-audio-panel').classList.contains('open'))return;
-  stopAudioProbe();
+  if(run!==audioTestRun)return;
   const time=audio.currentTime;
   const tone=audio.createOscillator(),level=audio.createGain();
   const volume=Number($('ntvi-volume').value)/100*0.14;
@@ -364,6 +418,7 @@ js = r"""
   if(!$('ntvi-audio-status').textContent)setAudioMessage(volume>0?'Teste de som · '+route:'Aumente o volume do instrumento para ouvir o teste.');
  }
  function ensureAudio(){
+  if(fileProbe)return false;
   if(!audio){
    const AC=window.AudioContext||window.webkitAudioContext;
    if(!AC){setAudioMessage('Este navegador não oferece suporte ao áudio Web Audio.');return false}
@@ -811,6 +866,7 @@ js = r"""
   }
  });
  $('ntvi-audio-test').addEventListener('click',testAudio);
+ $('ntvi-audio-file-test').addEventListener('click',testAudioFile);
  $('ntvi-audio-reset').addEventListener('click',()=>{
   resetAudio();
   setAudioMessage('Saída de áudio reiniciada.');
@@ -848,7 +904,7 @@ js = r"""
  $('ntvi-chorus').addEventListener('input',e=>{if(chorusWet)chorusWet.gain.setTargetAtTime(Number(e.target.value)/100*0.45,audio.currentTime,0.02)});
  $('ntvi-delay').addEventListener('input',e=>{if(delayWet)delayWet.gain.setTargetAtTime(Number(e.target.value)/100*0.4,audio.currentTime,0.02)});
  window.addEventListener('blur',releaseAll);
- window.addEventListener('pagehide',releaseAll);
+ window.addEventListener('pagehide',()=>{stopAudioProbe();releaseAll();});
  navigator.mediaDevices?.addEventListener('devicechange',()=>{
   const context=audio;
   if(context?.state==='running'&&!mediaDestination){
