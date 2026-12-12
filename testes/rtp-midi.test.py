@@ -1,9 +1,12 @@
 
 import http.client
+import json
 import pathlib
 import socket
 import sys
 import threading
+import time
+from collections import deque
 import unittest
 from unittest.mock import patch
 
@@ -136,6 +139,77 @@ class InvitePageTests(unittest.TestCase):
                     self.assertNotIn(key.encode(), response.read())
                 finally:
                     connection.close()
+                    server.shutdown()
+                    worker.join(timeout=3)
+
+
+class HTTPSControllerTests(unittest.TestCase):
+    def test_short_link_pairs_and_sends_notes_over_https(self):
+        events = []
+
+        class Sender:
+            def __init__(self, *_args, **_kwargs):
+                pass
+
+            def connect(self):
+                return "Renan-Note"
+
+            def send(self, data):
+                events.append(data)
+
+            def close(self):
+                events.append("close")
+
+        key = "chave-forte-da-ponte-de-teste"
+        with bridge.ThreadingHTTPServer(("127.0.0.1", 0), bridge.Handler) as server:
+            port = server.server_address[1]
+            with patch.multiple(
+                bridge, rtp_target=("127.0.0.1", 5004), rtp_key=key, rtp_pair_code="432107",
+                rtp_pair_deadline=time.monotonic()+60, rtp_pair_attempts=deque(),
+                ADVERTISE_IP="127.0.0.1", PORT=port, RTPSender=Sender,
+                rtp_slot=RTPControllerSlot(),
+            ):
+                worker = threading.Thread(target=server.serve_forever, daemon=True)
+                worker.start()
+                try:
+                    origin = f"https://127.0.0.1:{port}"
+
+                    def request(method, path, body=None, headers=None):
+                        with_client = http.client.HTTPConnection("127.0.0.1", port, timeout=3)
+                        try:
+                            with_client.request(method, path, body, headers or {})
+                            response = with_client.getresponse()
+                            return response.status, dict(response.getheaders()), response.read()
+                        finally:
+                            with_client.close()
+
+                    base = {"Origin": origin}
+                    status, _headers, body = request("GET", "/rtp/conexao")
+                    self.assertEqual(status, 200)
+                    self.assertIn(b'name="pin"', body)
+                    self.assertNotIn(key.encode(), body)
+                    self.assertEqual(request("POST", "/rtp-http/connect", headers=base)[0], 403)
+                    self.assertEqual(request("POST", "/rtp/conexao", "pin=000000", base)[0], 403)
+                    status, headers, _body = request("POST", "/rtp/conexao", "pin=432107", base)
+                    self.assertEqual(status, 303)
+                    self.assertEqual(headers["Location"], "/rtp/conexao")
+                    self.assertIn("HttpOnly", headers["Set-Cookie"])
+                    authorized = base | {"Cookie": headers["Set-Cookie"].split(";", 1)[0]}
+                    status, _headers, body = request("GET", "/rtp/conexao", headers=authorized)
+                    self.assertEqual(status, 200)
+                    self.assertIn(b'cifras-rtp-invite', body)
+                    self.assertEqual(request("POST", "/rtp-http/connect", headers=authorized | {"Origin": "https://outro.test"})[0], 403)
+                    status, _headers, body = request("POST", "/rtp-http/connect", headers=authorized)
+                    self.assertEqual(status, 200)
+                    ready = json.loads(body)
+                    self.assertEqual(ready["name"], "Renan-Note")
+                    endpoint = f"/rtp-http/{ready['id']}"
+                    notes = [[0x90, 60, 100], [0x80, 60, 0]]
+                    self.assertEqual(request("POST", endpoint+"/midi", json.dumps(notes), authorized)[0], 200)
+                    self.assertEqual(request("POST", endpoint+"/close", headers=authorized)[0], 200)
+                    self.assertEqual(events, notes+["close"])
+                    self.assertEqual(request("POST", endpoint+"/midi", "[]", authorized)[0], 409)
+                finally:
                     server.shutdown()
                     worker.join(timeout=3)
 

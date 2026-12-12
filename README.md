@@ -257,6 +257,10 @@ produzirá o som. [Manual RTP do TouchDAW](https://xmmc.de/touchdaw/man_midi_rtp
 Na configuração do notebook, abra o **Link do controlador da ponte
 em 192.168.200.10:8765**. Ele preenche o endereço e o convite da sessão.
 Toque em **Conectar RTP** e use a faixa do REAPER que recebe **Renan-Note**.
+Para digitar um endereço curto, abra **https://192.168.200.10:8765/rtp/conexao**.
+No primeiro acesso, informe o código de seis dígitos que a ponte exibe no
+notebook. O código vale por 30 minutos e o navegador guarda o convite durante
+a sessão. Pelo atalho, as notas chegam à ponte por HTTPS.
 Nesse fluxo, a ponte usa TCP 8765 e o rtpMIDI usa UDP 5004/5005. O link
 funciona enquanto a ponte estiver rodando e o convite estiver ativo.
 
@@ -273,9 +277,11 @@ as notas ao REAPER pela porta MIDI da sessão. O áudio é gerado no REAPER.
 
    Para rodar em Linux ou no WSL, use o IPv4 do computador que executa
    o rtpMIDI. No WSL, encaminhe o TCP da ponte do Windows para o WSL
-   se o tablet usa o endereço do Windows:
+   se o tablet usa o endereço do Windows. No modo NAT, encaminhe a porta
+   TCP da ponte do IP do notebook para o IP atual do WSL. O rtpMIDI permanece
+   no Windows, nas portas UDP da sessão. Para o notebook deste guia:
 
-       bash iniciar_conexao_lan.sh --rtp-host 192.168.200.10 --rtp-port 5004
+       CIFRAS_LAN_PORT=8765 bash iniciar_conexao_lan.sh --rtp-host 192.168.200.10 --rtp-port 5004
 
    A ponte WebSocket usa TCP 5004 por padrão no modo RTP. Use
    CIFRAS_LAN_PORT para escolher outra porta TCP. A sessão rtpMIDI usa UDP

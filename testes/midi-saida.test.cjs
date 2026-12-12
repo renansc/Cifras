@@ -548,7 +548,7 @@ async function checkRtp(browser){
  assert.equal(new URL(page.url()).hash,'');
  await address.fill('wss://192.168.200.11:5004');
  await page.locator(midiId('rtp-connect')).click();
- await waitText(page,midiId('state'),'para autorizar a conexão');
+ await waitText(page,midiId('state'),'Abra o atalho /rtp/conexao');
  assert.equal(await page.evaluate(()=>window.rtpUrl),undefined);
  await address.fill(new URL(invite).origin);
  await page.locator(midiId('rtp-connect')).click();
@@ -586,6 +586,28 @@ async function checkRtp(browser){
  assert.equal(await page.evaluate(()=>rtpUrl),embeddedInvite);
  await page.evaluate(()=>finishRtpHandshake());
  await waitText(page,midiId('state'),'RTP conectado à sessão');
+ const shortcut=embeddedOrigin+'/rtp/conexao';
+ const sentHttps=[];
+ await page.route(shortcut,route=>route.fulfill({contentType:'text/html; charset=utf-8',
+  body:html.replace('<head>', '<head><base href="/"><meta name="cifras-rtp-invite" content="'+embeddedInvite+'">')
+ }));
+ await page.route(embeddedOrigin+'/rtp-http/**',route=>{
+  const request=route.request();
+  const path=new URL(request.url()).pathname;
+  if(path.endsWith('/connect'))return route.fulfill({json:{type:'ready',id:'sessao-https',name:'Renan-Note'}});
+  if(path.endsWith('/midi')&&request.postData())sentHttps.push(...request.postDataJSON());
+  return route.fulfill({json:{type:'ok'}});
+ });
+ await page.goto(shortcut);
+ await waitText(page,midiId('state'),'Convite carregado.');
+ assert.equal(page.url(),shortcut);
+ await page.locator(midiId('rtp-connect')).tap();
+ await waitText(page,midiId('state'),'Renan-Note por HTTPS');
+ await page.getByText('Diagnóstico MIDI',{exact:true}).click();
+ await page.locator(midiId('test')).click();
+ await page.waitForFunction(()=>document.querySelector('#ntvi-midi-log').value.includes('80 3C 00'));
+ await Promise.all([page.waitForRequest(request=>request.url().endsWith('/rtp-http/sessao-https/close')),page.locator(midiId('rtp-connect')).click()]);
+ assert.deepEqual(sentHttps.slice(0,2),[[0x90,60,100],[0x80,60,0]]);
  assert.deepEqual(errors,[]);
  await context.close();
 }

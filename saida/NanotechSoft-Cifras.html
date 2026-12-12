@@ -3361,7 +3361,7 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
   if(prefs.destination==='internal')return 'Sintetizador interno selecionado.';
   if(prefs.destination==='lan')return networkReady()?'Canal MIDI da rede local aberto.':'Rede local: conecte os aparelhos pelo menu Wi-Fi.';
   if(prefs.destination==='rtp'){
-   if(rtpOutput)return 'RTP conectado à sessão '+rtpOutput.name+'. Confirme a entrada no REAPER.';
+   if(rtpOutput)return 'RTP conectado à sessão '+rtpOutput.name+(rtpOutput.https?' por HTTPS':'')+'. Confirme a entrada no REAPER.';
    return rtpMessage||(
     rtpInvite?.origin===$('rtp-address').value
      ?'Convite carregado. Toque em Conectar RTP.'
@@ -3626,6 +3626,87 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
    persist();
   }
  }
+ function isLocalRtpBridge(url){
+  return location.protocol==='https:'&&url?.host===location.host;
+ }
+ async function connectRtpHttps(url){
+  let id='',heartbeat=null,closed=false,sending=false;
+  const queue=[];
+  const headers={};
+  if(rtpInvite?.origin===url.origin){
+   headers['X-Cifras-RTP-Key']=rtpInvite.pathname.slice('/rtp/'.length);
+  }
+  const request=async(action,body,keepalive=false)=>{
+   const abort=new AbortController();
+   const deadline=setTimeout(()=>abort.abort(),action==='connect'?12000:5500);
+   try{
+    const response=await fetch('/rtp-http/'+action,{
+     method:'POST',mode:'same-origin',credentials:'same-origin',
+     headers,body:body?JSON.stringify(body):undefined,keepalive,signal:abort.signal
+    });
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.message||'Falha ao acessar a ponte HTTPS.');
+    return data;
+   }catch(error){
+    if(error instanceof SyntaxError)throw new Error('A ponte não respondeu com a versão HTTPS esperada.');
+    if(error.name==='AbortError'||error.name==='TypeError')throw new Error('Sem resposta da ponte HTTPS em '+url.host+'.');
+    throw error;
+   }finally{clearTimeout(deadline)}
+  };
+  const transport={
+   close(){
+    if(closed)return;
+    closed=true;
+    clearInterval(heartbeat);
+    queue.length=0;
+    if(id)void request(id+'/close',undefined,true).catch(()=>{});
+   }
+  };
+  rtpSocket=transport;
+  rtpMessage='Conectando à ponte por HTTPS…';
+  refreshStatus();
+  function failure(error){
+   if(rtpSocket!==transport)return;
+   if(rtpOutput)rtpOutput.state='disconnected';
+   stopPlaying();
+   disconnectRtp();
+   rtpMessage=error.message;
+   record('Erro RTP HTTPS · '+rtpMessage);
+   refreshStatus();
+  }
+  async function flush(){
+   try{
+    while(!closed&&queue.length)await request(id+'/midi',queue.splice(0,32));
+   }catch(error){failure(error)}
+   finally{sending=false}
+  }
+  try{
+   const reply=await request('connect');
+   if(reply.type!=='ready'||typeof reply.name!=='string'||!(/^[\w-]+$/.test(reply.id||''))){
+    throw new Error('A ponte não retornou uma sessão RTP válida.');
+   }
+   id=reply.id;
+   if(closed||rtpSocket!==transport){
+    void request(id+'/close',undefined,true).catch(()=>{});
+    return;
+   }
+   rtpOutput={
+    name:reply.name,state:'connected',https:true,
+    send(bytes){
+     if(queue.length>=128){failure(new Error('A conexão ficou lenta. Toque em Conectar RTP novamente.'));return}
+     queue.push(bytes);
+     if(!sending){
+      sending=true;
+      queueMicrotask(flush);
+     }
+    }
+   };
+   heartbeat=setInterval(()=>{void request(id+'/midi').catch(failure);},8000);
+   rtpMessage='';
+   record('RTP conectado por HTTPS · '+reply.name);
+   refreshStatus();
+  }catch(error){failure(error)}
+ }
  function toggleRtp(){
   if(rtpSocket){
    stopPlaying();
@@ -3634,26 +3715,38 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
   }
   const url=validRtpAddress($('rtp-address').value.trim());
   if(url)rememberRtpAddress(url);
-  if(!url||rtpInvite?.origin!==url.origin){
+  const local=isLocalRtpBridge(url);
+  if(!url||(!local&&rtpInvite?.origin!==url.origin)){
    rtpMessage=url
-    ?'Abra o link do controlador ou cole aqui o endereço completo da ponte com /rtp/… para autorizar a conexão.'
+    ?'Abra o atalho /rtp/conexao da ponte ou cole o endereço completo do convite neste campo.'
     :'Informe um endereço válido, como wss://192.168.200.10:5004.';
    refreshStatus();
    return;
   }
   lastError='';
+  if(local&&(location.pathname==='/rtp/conexao'||rtpInvite?.origin!==url.origin)){
+   void connectRtpHttps(url);
+   return;
+  }
   rtpMessage='Abrindo a ponte em '+url.host+'…';
-  const socket=new WebSocket(rtpInvite.href);
+  refreshStatus();
+  let socket;
+  try{socket=new WebSocket(rtpInvite.href)}catch(error){
+   if(local)void connectRtpHttps(url);
+   else fail('O navegador não abriu o WebSocket da ponte',error);
+   return;
+  }
   rtpSocket=socket;
   let bridgeReached=false;
   let serverError='';
-  const timeout=setTimeout(()=>{
-   if(rtpSocket===socket&&!rtpOutput)socket.close();
-  },12000);
+  const closeIfPending=()=>{if(rtpSocket===socket&&!rtpOutput)socket.close();};
+  let timeout=setTimeout(closeIfPending,4000);
   refreshStatus();
   socket.onopen=()=>{
    if(rtpSocket!==socket)return;
    bridgeReached=true;
+   clearTimeout(timeout);
+   timeout=setTimeout(closeIfPending,12000);
    rtpMessage='Ponte aberta. Aguardando a sessão RTP do notebook…';
    refreshStatus();
   };
@@ -3687,6 +3780,10 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
    stopPlaying();
    rtpSocket=null;
    rtpOutput=null;
+   if(local&&!bridgeReached&&!serverError){
+    void connectRtpHttps(url);
+    return;
+   }
    if(serverError)rtpMessage=serverError;
    else if(connected)rtpMessage='Conexão RTP encerrada. Toque em Conectar RTP para retomar.';
    else if(bridgeReached)rtpMessage='A ponte respondeu, mas a sessão RTP do notebook não abriu.';
@@ -3706,7 +3803,7 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
    prefs.monitor=false;
    changeDestination('rtp');
   }
-  const cleanPath=localInvite?'/cifras.html':location.pathname;
+  const cleanPath=localInvite&&location.pathname.startsWith('/controlador/')?'/cifras.html':location.pathname;
   try{history.replaceState(history.state,'',cleanPath+location.search)}catch{}
   return true;
  }
@@ -3824,6 +3921,7 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
   refreshStatus();
  };
  $('rtp-connect').onclick=toggleRtp;
+ window.addEventListener('pagehide',()=>{if(rtpOutput?.https)disconnectRtp();});
  $('output-port').onchange=event=>{prefs.output=event.target.value;persist();lastError='';void bindOutput()};
  $('refresh').onclick=requestAccess;
  $('open-network').onclick=showNetwork;

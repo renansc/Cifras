@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Sinalização WebRTC e ponte RTP-MIDI opcionais para a rede local."""
-import argparse, base64, hashlib, hmac, ipaddress, json, os, secrets, socket, ssl, struct, subprocess, threading
+import argparse, base64, hashlib, hmac, ipaddress, json, os, secrets, socket, ssl, struct, subprocess, threading, time
+from collections import deque
 from datetime import datetime, timezone
 from html import escape
+from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-from rtp_midi import RTPSender
+from rtp_midi import RTPSender, midi_message
 
 ROOT = Path(__file__).resolve().parent
 CERT_DIR = ROOT / "certs"
@@ -23,6 +25,10 @@ EVENT_LOG = Path(os.environ.get("CIFRAS_LAN_LOG", ROOT / "runtime" / "sinalizaca
 event_lock = threading.Lock()
 rtp_target = None
 rtp_key = ""
+rtp_pair_code = ""
+rtp_pair_deadline = 0
+rtp_pair_attempts = deque()
+rtp_pair_lock = threading.Lock()
 
 def log_event(message, *, event=None, **fields):
     print(f"[CIFRAS LAN] {message}", flush=True)
@@ -92,15 +98,18 @@ class RTPControllerSlot:
     def claim(self, connection):
         with self.changed:
             previous = self.current
-            if previous is not None:
-                try:
-                    previous.shutdown(socket.SHUT_RDWR)
-                except OSError:
-                    pass
-                if not self.changed.wait_for(lambda: self.current is not previous, timeout=4):
-                    return False
-                if self.current is not None:
-                    return False
+            if previous is None:
+                self.current = connection
+                return True
+        try:
+            previous.shutdown(socket.SHUT_RDWR)
+        except OSError:
+            pass
+        with self.changed:
+            if not self.changed.wait_for(lambda: self.current is not previous, timeout=4):
+                return False
+            if self.current is not None:
+                return False
             self.current = connection
             return True
 
@@ -112,6 +121,69 @@ class RTPControllerSlot:
 
 
 rtp_slot = RTPControllerSlot()
+
+
+class HTTPSController:
+    idle_timeout = 24
+
+    def __init__(self, client):
+        self.id = secrets.token_urlsafe(18)
+        self.client = client
+        self.lock = threading.Lock()
+        self.closed = False
+        self.last_request = time.monotonic()
+        self.timer = None
+        self.sent_midi = False
+        self.sender = RTPSender(*rtp_target, on_disconnect=self.shutdown)
+
+    def connect(self):
+        name = self.sender.connect()
+        with self.lock:
+            if self.closed:
+                raise ConnectionError("Outro controlador assumiu a sessão RTP.")
+            self.last_request = time.monotonic()
+            self.schedule_expiration(self.idle_timeout)
+        return name
+
+    def schedule_expiration(self, interval):
+        self.timer = threading.Timer(interval, self.expire)
+        self.timer.daemon = True
+        self.timer.start()
+
+    def expire(self):
+        with self.lock:
+            if self.closed:
+                return
+            remaining = self.idle_timeout - (time.monotonic() - self.last_request)
+            if remaining > 0:
+                self.schedule_expiration(remaining)
+                return
+        self.shutdown()
+
+    def send(self, messages):
+        for message in messages:
+            midi_message(message)
+        with self.lock:
+            if self.closed:
+                raise ConnectionError("Sessão HTTPS encerrada. Conecte novamente.")
+            self.last_request = time.monotonic()
+            for message in messages:
+                self.sender.send(message)
+            if messages and not self.sent_midi:
+                self.sent_midi = True
+                print(f"[CIFRAS RTP] Primeiro evento MIDI de {self.client} encaminhado por HTTPS.", flush=True)
+
+    def shutdown(self, _how=None):
+        with self.lock:
+            if self.closed:
+                return
+            self.closed = True
+            if self.timer:
+                self.timer.cancel()
+            try:
+                self.sender.close()
+            finally:
+                rtp_slot.release(self)
 
 
 def read_rtp_frame(reader):
@@ -206,6 +278,157 @@ class Handler(BaseHTTPRequestHandler):
                 print(f"[CIFRAS RTP] Controlador {client} desconectado.", flush=True)
                 rtp_slot.release(sock)
 
+    def rtp_json(self, status, value):
+        body = json.dumps(value).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def rtp_cookie_key(self):
+        try:
+            cookie = SimpleCookie(self.headers.get("Cookie", ""))
+        except CookieError:
+            return ""
+        return cookie["cifras_rtp"].value if "cifras_rtp" in cookie else ""
+
+    def paired_rtp_request(self):
+        if self.headers.get("Origin") != f"https://{ADVERTISE_IP}:{PORT}":
+            return False
+        key = self.headers.get("X-Cifras-RTP-Key", "") or self.rtp_cookie_key()
+        return bool(key) and hmac.compare_digest(key.encode(), rtp_key.encode())
+
+    def show_rtp_pairing(self, status=200, message=""):
+        body = f"""<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conectar Cifras por RTP</title><style>
+body{{margin:24px auto;padding:0 18px;max-width:28rem;font:1rem system-ui;background:#101914;color:#f3f7f3}}
+input,button{{font:inherit;padding:12px;border-radius:8px;border:1px solid #789480}}
+input{{display:block;width:8em;margin:8px 0 14px}}
+button{{background:#aee76a;color:#172415;font-weight:bold}}
+</style></head><body><main><h1>Controlador RTP</h1>
+<p>Use o código de seis dígitos exibido no notebook pela ponte do Cifras.</p>
+<form method="post" action="/rtp/conexao">
+<label for="pin">Código de conexão</label>
+<input id="pin" name="pin" type="text" inputmode="numeric" pattern="[0-9]{{6}}" maxlength="6" autocomplete="off" required>
+<button type="submit">Abrir controlador</button></form>
+<p role="status">{escape(message)}</p></main></body></html>""".encode()
+        self.send_response(status)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Referrer-Policy", "same-origin")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def pair_rtp(self):
+        if self.headers.get("Origin") != f"https://{ADVERTISE_IP}:{PORT}":
+            self.close_connection = True
+            self.show_rtp_pairing(403, "Abra a página de conexão diretamente neste navegador.")
+            return
+        try:
+            size = int(self.headers.get("Content-Length", "0"))
+            if not 1 <= size <= 128:
+                raise ValueError
+            pin = parse_qs(recv_exact(self.rfile, size).decode()).get("pin", [""])[0]
+        except (ValueError, OSError):
+            self.close_connection = True
+            self.show_rtp_pairing(400, "Informe os seis dígitos do código da ponte.")
+            return
+        with rtp_pair_lock:
+            now = time.monotonic()
+            while rtp_pair_attempts and now - rtp_pair_attempts[0] >= 60:
+                rtp_pair_attempts.popleft()
+            if now >= rtp_pair_deadline:
+                status, message = 403, "O código expirou. Use o convite completo exibido pela ponte."
+            elif len(rtp_pair_attempts) >= 8:
+                status, message = 429, "Aguarde um minuto para tentar novamente."
+            elif not hmac.compare_digest(pin.encode(), rtp_pair_code.encode()):
+                rtp_pair_attempts.append(now)
+                status, message = 403, "Código incorreto. Confira o número exibido no notebook."
+            else:
+                status, message = 200, ""
+        if status != 200:
+            self.show_rtp_pairing(status, message)
+            return
+        self.send_response(303)
+        self.send_header("Location", "/rtp/conexao")
+        self.send_header("Cache-Control", "no-store")
+        self.set_rtp_cookie()
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def set_rtp_cookie(self):
+        self.send_header("Set-Cookie", f"cifras_rtp={rtp_key}; Path=/; Secure; HttpOnly; SameSite=Strict")
+
+    def open_paired_controller(self):
+        bridge = f"wss://{ADVERTISE_IP}:{PORT}/rtp/{rtp_key}"
+        client = "Android" if "Android" in self.headers.get("User-Agent", "") else "navegador"
+        print(f"[CIFRAS RTP] Página com convite aberta por {client} de {self.client_address[0]}.", flush=True)
+        self.serve_controller(invite=bridge)
+
+    def do_POST(self):
+        request_path = urlsplit(self.path).path
+        if rtp_target and request_path == "/rtp/conexao":
+            self.pair_rtp()
+            return
+        path = request_path.split("/")
+        if not rtp_target or len(path) not in (3, 4) or path[1] != "rtp-http":
+            self.close_connection = True
+            self.send_error(404)
+            return
+        if not self.paired_rtp_request():
+            self.close_connection = True
+            self.rtp_json(403, {"message": "Abra o link completo do controlador no mesmo navegador para carregar o convite."})
+            return
+        try:
+            size = int(self.headers.get("Content-Length", "0"))
+            if not 0 <= size <= 2048:
+                raise ValueError("Tamanho de mensagem fora do limite da ponte.")
+            raw = recv_exact(self.rfile, size)
+            if path[2:] == ["connect"]:
+                if raw:
+                    raise ValueError("Convite HTTPS com dados inesperados.")
+                self.connect_rtp_https()
+                return
+            if len(path) != 4 or path[3] not in ("midi", "close"):
+                raise ValueError("Ação HTTPS desconhecida.")
+            with rtp_slot.changed:
+                controller = rtp_slot.current
+            if not isinstance(controller, HTTPSController) or not hmac.compare_digest(path[2].encode(), controller.id.encode()):
+                self.rtp_json(409, {"message": "Sessão HTTPS encerrada. Toque em Conectar RTP novamente."})
+                return
+            if path[3] == "close":
+                controller.shutdown()
+            else:
+                messages = json.loads(raw) if raw else []
+                if not isinstance(messages, list) or len(messages) > 32:
+                    raise ValueError("Lote de notas MIDI inválido.")
+                controller.send(messages)
+            self.rtp_json(200, {"type": "ok"})
+        except ValueError as exc:
+            self.close_connection = True
+            self.rtp_json(400, {"message": str(exc)})
+        except OSError as exc:
+            self.close_connection = True
+            self.rtp_json(503, {"message": str(exc)})
+
+    def connect_rtp_https(self):
+        client = "Android" if "Android" in self.headers.get("User-Agent", "") else "navegador"
+        print(f"[CIFRAS RTP] Controlador {client} chegou por HTTPS. Negociando RTP.", flush=True)
+        controller = HTTPSController(client)
+        try:
+            if not rtp_slot.claim(controller):
+                raise ConnectionError("A ponte está liberando o controlador anterior. Toque em Conectar RTP novamente.")
+            name = controller.connect()
+            self.rtp_json(200, {"type": "ready", "name": name, "id": controller.id})
+            print(f"[CIFRAS RTP] Conectado à sessão {name} por HTTPS.", flush=True)
+        except OSError:
+            controller.shutdown()
+            raise
+
     def serve_controller(self, invite=None):
         try:
             body = (ROOT.parent / "cifras.html").read_bytes()
@@ -222,21 +445,26 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("Cache-Control", "no-store")
+        if invite:
+            self.set_rtp_cookie()
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
 
     def do_GET(self):
         request_url = urlsplit(self.path)
+        if rtp_target and request_url.path == "/rtp/conexao":
+            if hmac.compare_digest(self.rtp_cookie_key().encode(), rtp_key.encode()):
+                self.open_paired_controller()
+            else:
+                self.show_rtp_pairing()
+            return
         if rtp_target and request_url.path.startswith("/controlador/"):
             token = request_url.path.split("/", 2)[2]
             if not hmac.compare_digest(token.encode(), rtp_key.encode()):
                 self.send_error(403, "Convite expirado. Abra o link atual do controlador.")
                 return
-            bridge = f"wss://{ADVERTISE_IP}:{PORT}/rtp/{rtp_key}"
-            client = "Android" if "Android" in self.headers.get("User-Agent", "") else "navegador"
-            print(f"[CIFRAS RTP] Página com convite aberta por {client} de {self.client_address[0]}.", flush=True)
-            self.serve_controller(invite=bridge)
+            self.open_paired_controller()
             return
         if request_url.path.startswith("/rtp/"):
             self.handle_rtp(request_url.path.split("/", 2)[2])
@@ -361,7 +589,7 @@ class Handler(BaseHTTPRequestHandler):
             except OSError: pass
 
 def main():
-    global ADVERTISE_IP, PORT, rtp_target, rtp_key
+    global ADVERTISE_IP, PORT, rtp_target, rtp_key, rtp_pair_code, rtp_pair_deadline
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rtp-host", help="IPv4 da sessão rtpMIDI. Use 127.0.0.1 se ela rodar neste computador.")
     parser.add_argument("--rtp-port", type=int, default=5004, help="Porta de controle da sessão rtpMIDI.")
@@ -379,6 +607,8 @@ def main():
         if "CIFRAS_LAN_PORT" not in os.environ:
             PORT = 5004
         rtp_key = os.environ.get("CIFRAS_RTP_KEY") or secrets.token_urlsafe(24)
+        rtp_pair_code = f"{secrets.randbelow(1_000_000):06d}"
+        rtp_pair_deadline = time.monotonic() + 1800
         if len(rtp_key) < 24 or not rtp_key.isascii() or not all(c.isalnum() or c in "-_" for c in rtp_key):
             parser.error("CIFRAS_RTP_KEY deve usar pelo menos 24 letras, números, hífens ou sublinhados.")
     ip = os.environ.get("CIFRAS_LAN_ADVERTISE_IP", "").strip() or lan_ip()
@@ -401,6 +631,8 @@ def main():
         bridge = f"wss://{ip}:{PORT}/rtp/{rtp_key}"
         print(f"Endereço da ponte RTP para colar no Cifras: {bridge}")
         print(f"Link do controlador para o tablet: https://{ip}:{PORT}/controlador/{rtp_key}")
+        print(f"Atalho para o tablet: https://{ip}:{PORT}/rtp/conexao")
+        print(f"Código de conexão válido por 30 minutos: {rtp_pair_code}")
     print("Mantenha este terminal aberto durante a conexão. Ctrl+C encerra o serviço.", flush=True)
     server.serve_forever()
 
