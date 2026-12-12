@@ -1,6 +1,6 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NanotechSoft-Cifras</title><style>*{box-sizing:border-box}html,body{margin:0;background:#101010;color:#fff;font-family:Arial}button,input,textarea{font:inherit}button{border:0;border-radius:8px;padding:9px;background:#3b3b3b;color:#fff;font-weight:bold}button:disabled{cursor:not-allowed;opacity:.45}.danger{background:#8f2424}.top{position:sticky;top:0;z-index:20;background:#151515;padding:9px}.brand{display:flex;align-items:center;gap:9px}.brand img{width:44px;height:44px;object-fit:contain;background:#fff;border-radius:8px}.brand h1{margin:0;font-size:19px}.nav,.tools{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px;align-items:center}.view{display:none;max-width:1050px;margin:auto;padding:9px}.view.on{display:block}.card{background:#222;border:1px solid #333;border-radius:9px;padding:10px;margin:7px 0}.row{display:flex;gap:8px;align-items:center}.grow{flex:1}.muted{color:#aaa;font-size:12px}.badge{background:#3a3a3a;padding:6px;border-radius:6px}.pending{color:#ffcc66;font-weight:bold;font-size:12px}.alias{color:#7ec8ff;font-size:12px;font-weight:bold}.field{width:100%;padding:9px;background:#202020;color:#fff;border:1px solid #555;border-radius:7px}.song{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:7px;align-items:center}.song.selectable{grid-template-columns:auto minmax(0,1fr) auto auto}.song b,.song .muted{overflow-wrap:anywhere}.select-box{width:21px;height:21px;accent-color:#7ec8ff;cursor:pointer}.selection-count{min-width:92px;text-align:center}.actions{display:flex;gap:4px;flex-wrap:wrap}.actions button{font-size:11px;padding:7px}.modal{display:none;position:fixed;inset:0;background:#000c;z-index:100;align-items:center;justify-content:center;padding:10px}.modal.on{display:flex}.box{width:min(760px,100%);max-height:94vh;overflow:auto;background:#222;padding:13px;border-radius:10px}.box label{display:block;margin:8px 0 3px}.box textarea{min-height:330px;font-family:monospace}.checks{max-height:260px;overflow:auto;border:1px solid #444;padding:5px}.check{display:block;padding:6px;border-bottom:1px solid #333}
 .line,.chordline,.cifra-line,.note{break-inside:avoid-column}.chordline,.chord{color:#0561bd;font-weight:bold}.line,.chordline{white-space:pre-wrap;min-height:1.4em}.note{background:#fff1cc;color:#8a4200;border-left:5px solid #d97706;padding:5px;margin:7px 0;font-family:Arial;font-weight:bold}.dark .note{background:#3c2d00;color:#ffd166}.dark .chordline,.dark .chord{color:#64b5ff}.mark .line:hover,.mark .chordline:hover,.mark .cifra-line:hover{outline:2px dashed #d39e00}@media(max-width:600px){.song{grid-template-columns:minmax(0,1fr) auto}.song.selectable{grid-template-columns:auto minmax(0,1fr) auto}.song .actions{grid-column:1/-1}.song.selectable .actions{grid-column:2/-1}.nav button{flex:1;font-size:11px}.selection-count{width:100%;text-align:left}.brand h1{font-size:16px}}
-/* Palco: o título, a cifra rolável e os controles ocupam linhas próprias. */
+/* Palco: atalhos no cabeçalho, cifra rolável e controles no rodapé. */
 #stage {
  display: none;
  height: 100vh;
@@ -27,6 +27,12 @@ body.ntvi-open #stage {
  background: #0b1711;
  color: #d9f3db;
  border-bottom: 1px solid #496853;
+}
+.nt-stage-tabs {
+ display: flex;
+ gap: 4px;
+ justify-content: flex-start;
+ margin-bottom: 4px;
 }
 #stitle {
  margin: 0;
@@ -67,12 +73,12 @@ body.ntvi-open #stage {
 body.ntvi-open #float { padding-bottom: 5px; }
 .nt-stage-actions {
  display: grid;
- grid-template-columns: repeat(3, minmax(36px, 48px)) repeat(3, minmax(0, 1fr));
+ grid-template-columns: repeat(3, minmax(42px, 1fr));
  gap: 4px;
  max-width: 580px;
  margin-inline: auto;
 }
-#float button {
+#float button, .nt-stage-tabs button {
  min-height: 38px;
  padding: 5px 8px;
  border: 1px solid #5a7863;
@@ -82,7 +88,8 @@ body.ntvi-open #float { padding-bottom: 5px; }
  font-size: 12px;
  cursor: pointer;
 }
-#float button:hover, #float button[aria-expanded="true"], #float button[aria-pressed="true"] {
+#float button:hover, #float button[aria-pressed="true"],
+.nt-stage-tabs button:hover, .nt-stage-tabs button[aria-expanded="true"] {
  background: #365c44;
  border-color: #84af91;
 }
@@ -90,7 +97,7 @@ body.ntvi-open #float { padding-bottom: 5px; }
  opacity: .48;
  cursor: default;
 }
-#float :focus-visible, #nt-chart-scroll:focus-visible {
+#bar :focus-visible, #float :focus-visible, #nt-chart-scroll:focus-visible {
  outline: 2px solid #8dc4ff;
  outline-offset: -2px;
 }
@@ -162,7 +169,6 @@ body.ntvi-open .nt-stage-panel {
 }
 @media (max-width: 619px) {
  #chart { --chart-max-columns: 1; --chart-font-scale: .87; }
- .nt-stage-actions { grid-template-columns: repeat(3, minmax(36px, 42px)) repeat(3, minmax(0, 1fr)); }
  .nt-stage-panel { padding: 6px 5px; }
 }
 @media (max-height: 430px) {
@@ -172,8 +178,17 @@ body.ntvi-open .nt-stage-panel {
   -webkit-line-clamp: 2;
   overflow: hidden;
  }
- #float .nt-stage-actions button { min-height: 35px; }
+ #float .nt-stage-actions button, .nt-stage-tabs button { min-height: 35px; }
  .nt-stage-panel { max-height: 32dvh; }
+ body.ntvi-open #bar {
+  padding-block: 3px;
+  padding-top: max(3px, env(safe-area-inset-top));
+ }
+ body.ntvi-open #stitle { -webkit-line-clamp: 1; }
+ body.ntvi-open #chart { padding-block: 4px; }
+ body.ntvi-open #float .nt-stage-actions button,
+ body.ntvi-open .nt-stage-tabs button { min-height: 30px; padding-block: 3px; }
+ body.ntvi-open .nt-stage-panel { max-height: 10dvh; }
 }
 @media print {
  #stage.on {
@@ -763,7 +778,14 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   </details>
 </nav>
 </div><section id="reps" class="view"><div class="tools"><h2 class="grow">Repertórios</h2><button onclick="newrep()">+ NOVO</button><button onclick="selectAllReps()">SELECIONAR TODOS</button><button id="delete-selected-reps" class="danger" onclick="deleteSelectedReps()" disabled>EXCLUIR SELECIONADOS</button><span id="rep-selection-count" class="muted selection-count">0 selecionado(s)</span></div><div id="replist"></div></section><section id="library" class="view"><h2>Todas as Cifras</h2><div class="tools"><input class="field grow" id="libq" placeholder="Buscar..." oninput="library()"><button onclick="newsong()">+ NOVA</button><button onclick="selectVisibleSongs()">SELECIONAR VISÍVEIS</button><button id="delete-selected-songs" class="danger" onclick="deleteSelectedSongs()" disabled>EXCLUIR SELECIONADAS</button><button onclick="limpezaSegura()">LIMPAR ÓRFÃS</button><span id="song-selection-count" class="muted selection-count">0 selecionada(s)</span></div><div id="songs"></div></section><section id="rep" class="view"><div class="tools"><button onclick="reps()">← REPERTÓRIOS</button><h2 class="grow" id="rtitle"></h2><button onclick="addrep()">+ MÚSICAS</button></div><div id="rsongs"></div></section></div><div id="nt-wheel" role="dialog" aria-modal="true" aria-label="Carrossel giratório de músicas"><div class="wheel-head"><div><strong>NAN 'O TECH · REPERTÓRIO 3D</strong><small>Gire o carrossel e clique na música para abrir a cifra</small></div><button onclick="wheelClose()">✕ FECHAR</button></div><div class="wheel-view" id="wheel-view"><div class="wheel-axis" id="wheel-axis"></div><div class="wheel-hint">Arraste para girar · Clique no card central para abrir</div></div><div class="wheel-bottom"><button onclick="wheelMove(-1)">← ANTERIOR</button><span class="wheel-counter" id="wheel-counter"></span><button class="wheel-open" onclick="wheelOpenSelected()">ABRIR MÚSICA ↗</button><button onclick="wheelMove(1)">PRÓXIMA →</button></div></div><div id="nt-app-menu" aria-label="Menu 3D NanotechSoft"><div class="nt-global-head"><img src="../assets/nanotechsoft-logo.png" alt="NanotechSoft"><span class="nt-head-title" id="nt-head-title">MENU PRINCIPAL</span><div class="nt-head-buttons"><button onclick="ntMenu('main')">⌂ PRINCIPAL</button><button id="nt-head-back" onclick="ntBack()">← VOLTAR</button><button onclick="ntClose()">✕ FECHAR MENU</button></div></div><section class="nt-left"><span class="nt-eyebrow" id="nt-eyebrow">NAN 'O TECH / REPERTÓRIO</span><div class="nt-title" id="nt-menu-title">Repertórios</div><p class="nt-description" id="nt-menu-desc"></p><div class="nt-list-label" id="nt-list-label">ITENS DO MENU</div><div class="nt-item-list" id="nt-item-list"></div><div class="nt-actions"><button class="nt-primary" id="nt-menu-open" onclick="ntActivate()">ABRIR ↗</button></div></section><section class="nt-right" id="nt-menu-swipe"><div class="nt-breadcrumb" id="nt-crumb">MENU PRINCIPAL</div><div class="nt-cards" id="nt-menu-cards"></div><div class="nt-bottom"><button onclick="ntMove(-1)" aria-label="Anterior">←</button><span class="nt-counter" id="nt-menu-count"></span><button onclick="ntMove(1)" aria-label="Próximo">→</button></div></section></div><div id="stage">
- <header id="bar"><h2 id="stitle"></h2></header>
+ <header id="bar">
+  <nav class="nt-stage-tabs" aria-label="Opções da cifra">
+   <button type="button" aria-controls="nt-stage-chart-options" aria-expanded="false" data-stage-panel>Cifra</button>
+   <button type="button" aria-controls="nt-stage-audio" aria-expanded="false" data-stage-panel>Áudio</button>
+   <button type="button" aria-controls="nt-stage-navigation" aria-expanded="false" data-stage-panel>Menu</button>
+  </nav>
+  <h2 id="stitle"></h2>
+ </header>
  <div id="nt-chart-scroll" role="region" aria-label="Cifra" tabindex="0"><div id="chart"></div></div>
  <footer id="float">
   <section class="nt-stage-panel" id="nt-stage-chart-options" aria-label="Ajustes da cifra" hidden>
@@ -837,9 +859,6 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
    <button type="button" onclick="back()" aria-label="Voltar" title="Voltar"><span aria-hidden="true">↩</span></button>
    <button type="button" onclick="ntStageNavigate(-1)" aria-label="Anterior" title="Anterior"><span aria-hidden="true">‹</span></button>
    <button type="button" onclick="ntStageNavigate(1)" aria-label="Próxima" title="Próxima"><span aria-hidden="true">›</span></button>
-   <button type="button" aria-controls="nt-stage-chart-options" aria-expanded="false" data-stage-panel>Cifra</button>
-   <button type="button" aria-controls="nt-stage-audio" aria-expanded="false" data-stage-panel>Áudio</button>
-   <button type="button" aria-controls="nt-stage-navigation" aria-expanded="false" data-stage-panel>Menu</button>
   </nav>
  </footer>
 </div>
@@ -1586,7 +1605,7 @@ function load(){
 }
 function save(){try{localStorage.setItem(K,JSON.stringify(db))}catch(e){alert("Armazenamento cheio. Exporte seu backup antes de continuar. Nenhum dado antigo foi apagado automaticamente.");throw e}}
 function song(id){return db.songs.find(x=>x.id===id)}function R(id){return db.reps.find(x=>x.id===id)}
-function view(id){document.querySelectorAll(".view").forEach(x=>x.classList.remove("on"));$(id).classList.add("on");$("stage").classList.remove("on");$("shell").style.display="block";window.ntCloseStagePanel?.()}
+function view(id){document.querySelectorAll(".view").forEach(x=>x.classList.remove("on"));$(id).classList.add("on");$("stage").classList.remove("on");$("shell").style.display="block";window.ntCloseStagePanel?.();window.ntRememberStageView?.()}
 function limparOrfaos(){const usados=new Set(db.reps.flatMap(r=>r.songs||[]));const removidos=db.songs.filter(s=>!usados.has(s.id));if(!removidos.length)return 0;const ids=new Set(removidos.map(s=>String(s.id)));db.songs=db.songs.filter(s=>!ids.has(String(s.id)));ids.forEach(id=>{selectedSongIds.delete(id);localStorage.removeItem("nanotech_note_"+id)});return removidos.length}
 function limpezaSegura(){const usados=new Set(db.reps.flatMap(r=>r.songs||[]));const qtd=db.songs.filter(s=>!usados.has(s.id)).length;if(!qtd)return alert("Nenhuma cifra sem repertório encontrada.");if(!confirm("Excluir "+qtd+" cifras que não pertencem a nenhum repertório? Faça backup antes. Esta ação não pode ser desfeita."))return;limparOrfaos();save();library();alert(qtd+" cifras removidas. Exporte um novo backup para verificar a redução.")}
 function visibleSongs(){const q=($("libq")?.value||"").toLowerCase();return db.songs.filter(s=>(s.title+" "+s.artist+" "+s.key).toLowerCase().includes(q))}
@@ -1636,16 +1655,26 @@ function savesong(){
 function deleteSongs(ids){ids=[...new Set(ids)].filter(id=>song(id));if(!ids.length)return;const label=ids.length===1?'a cifra "'+song(ids[0]).title+'"':ids.length+" cifras";if(!confirm("Excluir "+label+" da biblioteca e de todos os repertórios? Esta ação não pode ser desfeita."))return;const doomed=new Set(ids);db.songs=db.songs.filter(s=>!doomed.has(s.id));db.reps.forEach(r=>r.songs=r.songs.filter(id=>!doomed.has(id)));ids.forEach(id=>{selectedSongIds.delete(id);localStorage.removeItem("nanotech_note_"+id)});save();library()}
 function delsong(id){deleteSongs([id])}function deleteSelectedSongs(){deleteSongs([...selectedSongIds])}
 function manual(t){return(t||"").split("\n").map(l=>{let m=/^(\s*)([@=])(?:\s?)(.*)$/.exec(l),explicit=m&&m[2],visible=m?m[1]+m[3]:l;let ch=explicit?explicit==="@":/^\s*([A-G](#|b)?[^\s]*\s*)+$/.test(l)&&/[A-G]/.test(l);return '<div class="'+(ch?"chordline":"line")+'">'+esc(visible||" ")+"</div>"}).join("")}
+function updateStageOrder(id,rid){
+ const setlist=rid&&R(rid);
+ rep=setlist?.songs.includes(id)?rid:null;
+ order=rep?setlist.songs.filter(song):db.songs.map(s=>s.id);
+ pos=order.indexOf(id);
+}
 function stage(id,rid){
  sid=id;
- rep=rid;
- order=rid?R(rid).songs.filter(song):db.songs.map(s=>s.id);
- pos=order.indexOf(id);
- const s=song(id);
- const chart=$("chart"),reading=$("nt-chart-scroll");
+ updateStageOrder(id,rid);
+ const reading=$("nt-chart-scroll");
  $("shell").style.display="none";
  $("stage").classList.add("on");
  window.ntCloseStagePanel?.();
+ renderStageChart(song(id));
+ reading.scrollTop=0;
+ reading.focus({preventScroll:true});
+ window.ntRememberStageView?.();
+}
+function renderStageChart(s){
+ const chart=$("chart");
  $("stitle").textContent=s.title+" — "+s.artist+" — "+s.key;
  chart.innerHTML=s.text!=null?manual(s.text):(s.html||"");
  chart.style.setProperty("--chart-font",fs+"px");
@@ -1653,8 +1682,6 @@ function stage(id,rid){
  if(typeof window.ntTransposeRender==="function")window.ntTransposeRender(s);
  chart.querySelectorAll(".line,.chordline,.cifra-line").forEach((line,i)=>line.dataset.i=i);
  notes();
- reading.scrollTop=0;
- reading.focus({preventScroll:true});
 }
 function applycols(){
  const chart=$("chart");
@@ -1737,6 +1764,7 @@ async function atualizarDrive(silent=false){
   });
   if(local&&Array.isArray(local.reps))local.reps.forEach(r=>{if(!remoteRepIds.has(String(r.id)))merged.reps.push(r)});
 
+  const previousSong=sid&&song(sid);
   const old=db;db=merged;
   try{save()}catch(e){db=old;throw e}
   const ids=new Set(db.songs.map(item=>String(item.id)));
@@ -1747,7 +1775,9 @@ async function atualizarDrive(silent=false){
    if(x.settings.theme)localStorage.palco_tema=x.settings.theme;
   }
   localStorage.setItem(NT_SYNC_KEY,JSON.stringify(db));
-  selectedSongIds.clear();selectedRepIds.clear();reps();
+  selectedSongIds.clear();selectedRepIds.clear();
+  if(window.ntRefreshViewAfterSync)window.ntRefreshViewAfterSync(previousSong);
+  else reps();
   if(!silent)alert('Repertório sincronizado: dados do GitHub atualizados; itens locais ausentes no JSON foram preservados.');
  }catch(e){
   if(!silent)alert('Falha ao consultar o JSON do GitHub: '+e.message+'. Dados locais preservados.');
@@ -1755,14 +1785,33 @@ async function atualizarDrive(silent=false){
  }
 }
 function restore(){let i=document.createElement("input");i.type="file";i.accept=".json";i.onchange=()=>{if(!i.files||!i.files[0])return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(x.version!==7||!x.db||!Array.isArray(x.db.songs)||!Array.isArray(x.db.reps))throw Error("Backup incompatível ou incompleto");const old=db;db=x.db;try{save()}catch(e){db=old;return}const ids=new Set(db.songs.map(s=>String(s.id)));for(let j=localStorage.length-1;j>=0;j--){let k=localStorage.key(j);if(k&&k.startsWith("nanotech_note_"))localStorage.removeItem(k)}for(let [k,v] of Object.entries(x.notes||{})){if(k.startsWith("nanotech_note_")&&ids.has(k.slice(14))){try{localStorage.setItem(k,v)}catch(e){alert("Biblioteca importada, mas o espaço acabou ao importar anotações.");break}}}if(x.settings){try{localStorage.palco_fonte=x.settings.font||"19";localStorage.palco_tema=x.settings.theme||"light"}catch(e){}}selectedSongIds.clear();selectedRepIds.clear();reps();alert("Backup restaurado.")}catch(e){alert(e.message)}};r.readAsText(i.files[0])};i.click()}function closem(id){$(id).classList.remove("on")}load();setTimeout(applycols,0);if(localStorage.palco_tema==="dark")$("stage").classList.add("dark");reps();atualizarDrive(true);</script><script>(function(){
- const bar=document.getElementById("float");
- const controls=[...bar.querySelectorAll("[data-stage-panel]")];
+ const stageRoot=document.getElementById("stage");
+ const controls=[...stageRoot.querySelectorAll("[data-stage-panel]")];
  const reading=document.getElementById("nt-chart-scroll");
+ const key="cifras-posicao-leitura-v1";
+ let keepEnd=false,ready=false,queuedSave=0;
+ let previous=null;
+ try{previous=JSON.parse(sessionStorage.getItem(key)||localStorage.getItem(key)||"null")}catch{}
+
  function readingAtEnd(){
   return reading.scrollTop>0&&reading.scrollHeight-reading.clientHeight-reading.scrollTop<=2;
  }
- let keepEnd=false;
- reading.addEventListener("scroll",()=>{keepEnd=readingAtEnd()},{passive:true});
+ function rememberView(){
+  clearTimeout(queuedSave);
+  if(!ready)return;
+  const current=stageRoot.classList.contains("on")
+   ?{view:"stage",songId:sid,repId:rep,scroll:reading.scrollTop,
+     panel:controls.find(button=>button.getAttribute("aria-expanded")==="true")?.getAttribute("aria-controls")}
+   :{view:document.querySelector("#shell .view.on")?.id,repId:rep,search:document.getElementById("libq").value};
+  const value=JSON.stringify(current);
+  try{sessionStorage.setItem(key,value)}catch{}
+  try{localStorage.setItem(key,value)}catch{}
+ }
+ reading.addEventListener("scroll",()=>{
+  keepEnd=readingAtEnd();
+  clearTimeout(queuedSave);
+  queuedSave=setTimeout(rememberView,150);
+ },{passive:true});
  if(window.ResizeObserver){
   new ResizeObserver(()=>{
    if(keepEnd&&reading.scrollTop>0)reading.scrollTop=reading.scrollHeight;
@@ -1776,15 +1825,50 @@ function restore(){let i=document.createElement("input");i.type="file";i.accept=
    document.getElementById(button.getAttribute("aria-controls")).hidden=!open;
   }
   if(atEnd)reading.scrollTop=reading.scrollHeight;
+  rememberView();
  }
+ function restoreView(){
+  ready=true;
+  if(!previous||document.getElementById("nt-vi-panel")?.classList.contains("open"))return;
+  if(previous.view==="stage"&&song(previous.songId)){
+   stage(previous.songId,previous.repId);
+   changePanel(controls.find(button=>button.getAttribute("aria-controls")===previous.panel));
+   reading.scrollTop=Math.max(0,Number(previous.scroll)||0);
+   if(typeof ntApplyMode==="function")ntApplyMode();
+  }else if(previous.view==="rep"&&R(previous.repId)){
+   openrep(previous.repId);
+  }else if(previous.view==="library"){
+   document.getElementById("libq").value=typeof previous.search==="string"?previous.search:"";
+   library();
+  }
+  rememberView();
+ }
+ window.ntRememberStageView=rememberView;
+ window.ntRefreshViewAfterSync=previousSong=>{
+  if(stageRoot.classList.contains("on")&&song(sid)){
+   const current=song(sid);
+   updateStageOrder(sid,rep);
+   if(["title","artist","key","text","html"].some(key=>current[key]!==previousSong?.[key])){
+    const offset=reading.scrollTop;
+    renderStageChart(current);
+    reading.scrollTop=offset;
+   }else notes();
+   rememberView();
+   return;
+  }
+  const view=document.querySelector("#shell .view.on")?.id;
+  if(view==="rep"&&R(rep))openrep(rep);
+  else if(view==="library")library();
+  else reps();
+ };
  window.ntCloseStagePanel=()=>changePanel(null);
  for(const button of controls){
   button.addEventListener("click",()=>changePanel(button.getAttribute("aria-expanded")==="true"?null:button));
  }
- bar.addEventListener("click",event=>{
+ stageRoot.addEventListener("click",event=>{
   if(event.target.closest("[data-stage-close]"))window.ntCloseStagePanel();
  });
- bar.addEventListener("keydown",event=>{
+ stageRoot.addEventListener("keydown",event=>{
   if(event.key!=="Escape")return;
   const open=controls.find(button=>button.getAttribute("aria-expanded")==="true");
   if(open){
@@ -1792,6 +1876,9 @@ function restore(){let i=document.createElement("input");i.type="file";i.accept=
    open.focus();
   }
  });
+ document.addEventListener("visibilitychange",()=>{if(document.hidden)rememberView()});
+ window.addEventListener("pagehide",rememberView);
+ document.addEventListener("DOMContentLoaded",restoreView,{once:true});
  window.addEventListener("resize",applycols);
 })();
 </script><script>

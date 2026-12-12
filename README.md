@@ -42,11 +42,17 @@ as ações rodam no navegador com o armazenamento local e os seletores de arquiv
 
 ## Controles durante a leitura
 
-Ao abrir uma cifra, a barra inferior concentra Voltar, Anterior e Próxima,
-além de **Cifra**, **Áudio** e **Menu**. **Cifra** reúne tom, fonte, colunas,
-tema, anotações, edição e PDF. **Áudio** reúne YouTube, áudio local, arquivos
-MIDI e instrumento virtual. **Menu** reúne modo 2D/3D, menu principal e
-carrossel. Toque de novo no botão da seção para fechar os controles.
+Ao abrir uma cifra, **Cifra**, **Áudio** e **Menu** ficam na primeira linha
+da barra superior, à esquerda. **Cifra** reúne tom, fonte, colunas, tema,
+anotações, edição e PDF. **Áudio** reúne YouTube, áudio local, arquivos MIDI
+e instrumento virtual. **Menu** reúne modo 2D/3D, menu principal e carrossel.
+A seção escolhida abre embaixo, perto de **Voltar**, **Anterior** e **Próxima**.
+Toque de novo no botão da seção para fechar os controles.
+
+O navegador guarda a última cifra, o repertório, a posição de leitura
+e o painel aberto. Ao voltar de outro app, inclusive se o navegador
+recriar a página, o Cifras retoma essa leitura. A atualização em segundo
+plano da biblioteca mantém a tela atual.
 
 A cifra rola numa área própria até a última linha. A barra, os controles
 expandidos e o teclado virtual reservam sua própria altura. O celular em
@@ -254,22 +260,15 @@ produzirá o som. [Manual RTP do TouchDAW](https://xmmc.de/touchdaw/man_midi_rtp
 
 ### Teclado do Cifras no REAPER por RTP-MIDI
 
-Na configuração do notebook, abra o **Link do controlador da ponte
-em 192.168.200.10:8765**. Ele preenche o endereço e o convite da sessão.
-Toque em **Conectar RTP** e use a faixa do REAPER que recebe **Renan-Note**.
-Para digitar um endereço curto, abra **https://192.168.200.10:8765/rtp/conexao**.
-No primeiro acesso, informe o código de seis dígitos que a ponte exibe no
-notebook. O código vale por 30 minutos e o navegador guarda o pareamento por
-30 dias após o uso do atalho. Pelo atalho, as notas chegam à ponte por HTTPS.
-
 No [Cifras do GitHub Pages](https://renansc.github.io/Cifras/cifras.html#reaper),
-toque em **Conectar RTP**. O botão abre a ponte da rede local. No
-navegador já pareado, o controlador conecta por HTTPS automaticamente.
-Em um navegador novo, abra o convite completo da ponte ou faça o
-pareamento inicial com o código. O pareamento fica no navegador e a
-ponte do notebook precisa estar rodando durante o uso.
-Nesse fluxo, a ponte usa TCP 8765 e o rtpMIDI usa UDP 5004/5005. O link
-funciona enquanto a ponte estiver rodando e o convite estiver ativo.
+toque em **Conectar RTP**. Na configuração deste notebook, qualquer
+dispositivo da rede local pode abrir a ponte pelo link, inclusive no
+primeiro acesso, sem senha ou código. O atalho local é
+**https://192.168.200.10:8765/rtp/conexao**. Ele carrega o controlador
+por HTTPS e usa a faixa que recebe **Renan-Note** no REAPER.
+
+A ponte precisa estar rodando enquanto o controlador estiver em uso.
+Nesse fluxo, ela usa TCP 8765 e o rtpMIDI usa UDP 5004/5005.
 
 O teclado virtual do tablet envia notas à ponte do Cifras por WebSocket. A
 ponte entra na sessão do **rtpMIDI** como participante **Cifras** e entrega
@@ -286,11 +285,16 @@ as notas ao REAPER pela porta MIDI da sessão. O áudio é gerado no REAPER.
    o rtpMIDI. No WSL, encaminhe o TCP da ponte do Windows para o WSL
    se o tablet usa o endereço do Windows. No modo NAT, encaminhe a porta
    TCP da ponte do IP do notebook para o IP atual do WSL. O rtpMIDI permanece
-   no Windows, nas portas UDP da sessão. Para o notebook deste guia:
+   no Windows, nas portas UDP da sessão. O comando desta configuração
+   ativa o pareamento por link no notebook.
 
-       CIFRAS_LAN_PORT=8765 bash iniciar_conexao_lan.sh --rtp-host 192.168.200.10 --rtp-port 5004
+       CIFRAS_LAN_PORT=8765 bash iniciar_conexao_lan.sh --rtp-host 192.168.200.10 --rtp-port 5004 --pareamento-lan
 
-   A ponte WebSocket usa TCP 5004 por padrão no modo RTP. Use
+   Use **--pareamento-lan** em redes locais em que os aparelhos podem
+   controlar a sessão MIDI. O modo padrão aceita o convite completo ou
+   um código de seis dígitos no primeiro acesso.
+
+   A ponte usa TCP 5004 por padrão no modo RTP. Use
    CIFRAS_LAN_PORT para escolher outra porta TCP. A sessão rtpMIDI usa UDP
    na porta de controle e na seguinte. TCP 5004 e UDP 5004 podem coexistir.
 3. No tablet, abra o **Link do controlador** exibido no terminal e confirme

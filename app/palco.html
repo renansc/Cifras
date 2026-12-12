@@ -1,5 +1,12 @@
 <div id="stage">
- <header id="bar"><h2 id="stitle"></h2></header>
+ <header id="bar">
+  <nav class="nt-stage-tabs" aria-label="Opções da cifra">
+   <button type="button" aria-controls="nt-stage-chart-options" aria-expanded="false" data-stage-panel>Cifra</button>
+   <button type="button" aria-controls="nt-stage-audio" aria-expanded="false" data-stage-panel>Áudio</button>
+   <button type="button" aria-controls="nt-stage-navigation" aria-expanded="false" data-stage-panel>Menu</button>
+  </nav>
+  <h2 id="stitle"></h2>
+ </header>
  <div id="nt-chart-scroll" role="region" aria-label="Cifra" tabindex="0"><div id="chart"></div></div>
  <footer id="float">
   <section class="nt-stage-panel" id="nt-stage-chart-options" aria-label="Ajustes da cifra" hidden>
@@ -38,9 +45,6 @@
    <button type="button" onclick="back()" aria-label="Voltar" title="Voltar"><span aria-hidden="true">↩</span></button>
    <button type="button" onclick="ntStageNavigate(-1)" aria-label="Anterior" title="Anterior"><span aria-hidden="true">‹</span></button>
    <button type="button" onclick="ntStageNavigate(1)" aria-label="Próxima" title="Próxima"><span aria-hidden="true">›</span></button>
-   <button type="button" aria-controls="nt-stage-chart-options" aria-expanded="false" data-stage-panel>Cifra</button>
-   <button type="button" aria-controls="nt-stage-audio" aria-expanded="false" data-stage-panel>Áudio</button>
-   <button type="button" aria-controls="nt-stage-navigation" aria-expanded="false" data-stage-panel>Menu</button>
   </nav>
  </footer>
 </div>

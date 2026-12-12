@@ -107,7 +107,7 @@ function load(){
 }
 function save(){try{localStorage.setItem(K,JSON.stringify(db))}catch(e){alert("Armazenamento cheio. Exporte seu backup antes de continuar. Nenhum dado antigo foi apagado automaticamente.");throw e}}
 function song(id){return db.songs.find(x=>x.id===id)}function R(id){return db.reps.find(x=>x.id===id)}
-function view(id){document.querySelectorAll(".view").forEach(x=>x.classList.remove("on"));$(id).classList.add("on");$("stage").classList.remove("on");$("shell").style.display="block";window.ntCloseStagePanel?.()}
+function view(id){document.querySelectorAll(".view").forEach(x=>x.classList.remove("on"));$(id).classList.add("on");$("stage").classList.remove("on");$("shell").style.display="block";window.ntCloseStagePanel?.();window.ntRememberStageView?.()}
 function limparOrfaos(){const usados=new Set(db.reps.flatMap(r=>r.songs||[]));const removidos=db.songs.filter(s=>!usados.has(s.id));if(!removidos.length)return 0;const ids=new Set(removidos.map(s=>String(s.id)));db.songs=db.songs.filter(s=>!ids.has(String(s.id)));ids.forEach(id=>{selectedSongIds.delete(id);localStorage.removeItem("nanotech_note_"+id)});return removidos.length}
 function limpezaSegura(){const usados=new Set(db.reps.flatMap(r=>r.songs||[]));const qtd=db.songs.filter(s=>!usados.has(s.id)).length;if(!qtd)return alert("Nenhuma cifra sem repertório encontrada.");if(!confirm("Excluir "+qtd+" cifras que não pertencem a nenhum repertório? Faça backup antes. Esta ação não pode ser desfeita."))return;limparOrfaos();save();library();alert(qtd+" cifras removidas. Exporte um novo backup para verificar a redução.")}
 function visibleSongs(){const q=($("libq")?.value||"").toLowerCase();return db.songs.filter(s=>(s.title+" "+s.artist+" "+s.key).toLowerCase().includes(q))}
@@ -157,16 +157,26 @@ function savesong(){
 function deleteSongs(ids){ids=[...new Set(ids)].filter(id=>song(id));if(!ids.length)return;const label=ids.length===1?'a cifra "'+song(ids[0]).title+'"':ids.length+" cifras";if(!confirm("Excluir "+label+" da biblioteca e de todos os repertórios? Esta ação não pode ser desfeita."))return;const doomed=new Set(ids);db.songs=db.songs.filter(s=>!doomed.has(s.id));db.reps.forEach(r=>r.songs=r.songs.filter(id=>!doomed.has(id)));ids.forEach(id=>{selectedSongIds.delete(id);localStorage.removeItem("nanotech_note_"+id)});save();library()}
 function delsong(id){deleteSongs([id])}function deleteSelectedSongs(){deleteSongs([...selectedSongIds])}
 function manual(t){return(t||"").split("\n").map(l=>{let m=/^(\s*)([@=])(?:\s?)(.*)$/.exec(l),explicit=m&&m[2],visible=m?m[1]+m[3]:l;let ch=explicit?explicit==="@":/^\s*([A-G](#|b)?[^\s]*\s*)+$/.test(l)&&/[A-G]/.test(l);return '<div class="'+(ch?"chordline":"line")+'">'+esc(visible||" ")+"</div>"}).join("")}
+function updateStageOrder(id,rid){
+ const setlist=rid&&R(rid);
+ rep=setlist?.songs.includes(id)?rid:null;
+ order=rep?setlist.songs.filter(song):db.songs.map(s=>s.id);
+ pos=order.indexOf(id);
+}
 function stage(id,rid){
  sid=id;
- rep=rid;
- order=rid?R(rid).songs.filter(song):db.songs.map(s=>s.id);
- pos=order.indexOf(id);
- const s=song(id);
- const chart=$("chart"),reading=$("nt-chart-scroll");
+ updateStageOrder(id,rid);
+ const reading=$("nt-chart-scroll");
  $("shell").style.display="none";
  $("stage").classList.add("on");
  window.ntCloseStagePanel?.();
+ renderStageChart(song(id));
+ reading.scrollTop=0;
+ reading.focus({preventScroll:true});
+ window.ntRememberStageView?.();
+}
+function renderStageChart(s){
+ const chart=$("chart");
  $("stitle").textContent=s.title+" — "+s.artist+" — "+s.key;
  chart.innerHTML=s.text!=null?manual(s.text):(s.html||"");
  chart.style.setProperty("--chart-font",fs+"px");
@@ -174,8 +184,6 @@ function stage(id,rid){
  if(typeof window.ntTransposeRender==="function")window.ntTransposeRender(s);
  chart.querySelectorAll(".line,.chordline,.cifra-line").forEach((line,i)=>line.dataset.i=i);
  notes();
- reading.scrollTop=0;
- reading.focus({preventScroll:true});
 }
 function applycols(){
  const chart=$("chart");

@@ -142,7 +142,7 @@ async function pointer(page,note,id,type){
  await key.dispatchEvent(type,{pointerId:id,pointerType:'touch',bubbles:true,cancelable:true});
 }
 async function waitText(page,element,text){
- await page.waitForFunction(({element,text})=>document.querySelector(element).textContent.includes(text),{element,text});
+ await page.waitForFunction(({element,text})=>document.querySelector(element)?.textContent.includes(text),{element,text});
 }
 async function messages(page){
  return page.evaluate(()=>midiFixture.sent.map(({id,bytes})=>[id,...bytes]));

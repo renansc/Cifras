@@ -223,6 +223,16 @@ class HTTPSControllerTests(unittest.TestCase):
                     self.assertEqual(request("POST", endpoint+"/close", headers=authorized)[0], 200)
                     self.assertEqual(events, notes+["close"])
                     self.assertEqual(request("POST", endpoint+"/midi", "[]", authorized)[0], 409)
+                    with patch.object(bridge, "rtp_lan_pairing", True):
+                        status, headers, body = request("GET", "/rtp/conexao?conectar=1")
+                        self.assertEqual(status, 200)
+                        self.assertTrue(b'<meta name="cifras-rtp-autoconnect" content="1">' in body)
+                        self.assertIn("cifras_rtp=", headers["Set-Cookie"])
+                        status, _headers, body = request("GET", "/rtp/conexao", headers={"Host": "externo.test"})
+                        self.assertEqual(status, 200)
+                        self.assertTrue(b'name="pin"' in body)
+                        self.assertFalse(key.encode() in body)
+
                 finally:
                     server.shutdown()
                     worker.join(timeout=3)

@@ -24,6 +24,7 @@ ADVERTISE_IP = ""
 EVENT_LOG = Path(os.environ.get("CIFRAS_LAN_LOG", ROOT / "runtime" / "sinalizacao-lan.jsonl"))
 event_lock = threading.Lock()
 rtp_target = None
+rtp_lan_pairing = False
 rtp_key = ""
 rtp_pair_code = ""
 rtp_pair_deadline = 0
@@ -294,6 +295,15 @@ class Handler(BaseHTTPRequestHandler):
             return ""
         return cookie["cifras_rtp"].value if "cifras_rtp" in cookie else ""
 
+    def can_pair_on_lan(self):
+        if not rtp_lan_pairing or self.headers.get("Host") != f"{ADVERTISE_IP}:{PORT}":
+            return False
+        try:
+            address = ipaddress.IPv4Address(self.client_address[0])
+        except ipaddress.AddressValueError:
+            return False
+        return address.is_private and not (address.is_multicast or address.is_unspecified)
+
     def paired_rtp_request(self):
         if self.headers.get("Origin") != f"https://{ADVERTISE_IP}:{PORT}":
             return False
@@ -476,7 +486,7 @@ button{{background:#aee76a;color:#172415;font-weight:bold}}
         if rtp_target and request_url.path == "/rtp/conexao":
             query = parse_qs(request_url.query)
             auto_connect = query.get("conectar") == ["1"]
-            if hmac.compare_digest(self.rtp_cookie_key().encode(), rtp_key.encode()):
+            if hmac.compare_digest(self.rtp_cookie_key().encode(), rtp_key.encode()) or self.can_pair_on_lan():
                 self.open_paired_controller(auto_connect=auto_connect)
             elif auto_connect and query.get("local") != ["1"]:
                 self.open_local_rtp_page()
@@ -613,11 +623,14 @@ button{{background:#aee76a;color:#172415;font-weight:bold}}
             except OSError: pass
 
 def main():
-    global ADVERTISE_IP, PORT, rtp_target, rtp_key, rtp_pair_code, rtp_pair_deadline
+    global ADVERTISE_IP, PORT, rtp_target, rtp_key, rtp_pair_code, rtp_pair_deadline, rtp_lan_pairing
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rtp-host", help="IPv4 da sessão rtpMIDI. Use 127.0.0.1 se ela rodar neste computador.")
     parser.add_argument("--rtp-port", type=int, default=5004, help="Porta de controle da sessão rtpMIDI.")
+    parser.add_argument("--pareamento-lan", action="store_true", help="Autoriza dispositivos na rede local pelo link, sem código.")
     args = parser.parse_args()
+    if args.pareamento_lan and not args.rtp_host:
+        parser.error("--pareamento-lan requer uma sessão RTP de destino.")
     if args.rtp_host:
         try:
             target = ipaddress.IPv4Address(args.rtp_host)
@@ -637,6 +650,14 @@ def main():
             parser.error("CIFRAS_RTP_KEY deve usar pelo menos 24 letras, números, hífens ou sublinhados.")
     ip = os.environ.get("CIFRAS_LAN_ADVERTISE_IP", "").strip() or lan_ip()
     ADVERTISE_IP = ip
+    if args.pareamento_lan:
+        try:
+            advertised = ipaddress.IPv4Address(ip)
+        except ipaddress.AddressValueError:
+            parser.error("--pareamento-lan requer um IPv4 local.")
+        if not advertised.is_private or advertised.is_multicast or advertised.is_unspecified:
+            parser.error("--pareamento-lan requer um IPv4 local.")
+        rtp_lan_pairing = True
     if ip == "127.0.0.1":
         raise RuntimeError("Não foi possível identificar o IP da rede local. Conecte o computador ao Wi-Fi ou à LAN e tente novamente.")
     ensure_certificate(ip)
@@ -656,7 +677,10 @@ def main():
         print(f"Endereço da ponte RTP para colar no Cifras: {bridge}")
         print(f"Link do controlador para o tablet: https://{ip}:{PORT}/controlador/{rtp_key}")
         print(f"Atalho para o tablet: https://{ip}:{PORT}/rtp/conexao")
-        print(f"Código de conexão válido por 30 minutos: {rtp_pair_code}")
+        if rtp_lan_pairing:
+            print("Pareamento por link ativado para a rede local.")
+        else:
+            print(f"Código de conexão válido por 30 minutos: {rtp_pair_code}")
     print("Mantenha este terminal aberto durante a conexão. Ctrl+C encerra o serviço.", flush=True)
     server.serve_forever()
 

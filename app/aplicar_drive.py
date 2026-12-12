@@ -47,6 +47,7 @@ async function atualizarDrive(silent=false){
   });
   if(local&&Array.isArray(local.reps))local.reps.forEach(r=>{if(!remoteRepIds.has(String(r.id)))merged.reps.push(r)});
 
+  const previousSong=sid&&song(sid);
   const old=db;db=merged;
   try{save()}catch(e){db=old;throw e}
   const ids=new Set(db.songs.map(item=>String(item.id)));
@@ -57,7 +58,9 @@ async function atualizarDrive(silent=false){
    if(x.settings.theme)localStorage.palco_tema=x.settings.theme;
   }
   localStorage.setItem(NT_SYNC_KEY,JSON.stringify(db));
-  selectedSongIds.clear();selectedRepIds.clear();reps();
+  selectedSongIds.clear();selectedRepIds.clear();
+  if(window.ntRefreshViewAfterSync)window.ntRefreshViewAfterSync(previousSong);
+  else reps();
   if(!silent)alert('Repertório sincronizado: dados do GitHub atualizados; itens locais ausentes no JSON foram preservados.');
  }catch(e){
   if(!silent)alert('Falha ao consultar o JSON do GitHub: '+e.message+'. Dados locais preservados.');

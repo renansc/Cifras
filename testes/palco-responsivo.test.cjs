@@ -44,9 +44,17 @@ async function layout(browser, width, height, maxColumns) {
  await page.locator('#songs .song').filter({hasText:'Cifra para conferir'}).getByRole('button',{name:'ABRIR'}).click();
  await page.waitForSelector('#stage.on');
  const actions=page.getByRole('navigation',{name:'Controles da cifra'});
- const y=await actions.getByRole('button').evaluateAll(elements=>[
-  ...new Set(elements.map(element=>Math.round(element.getBoundingClientRect().top)))]);
- assert.equal(y.length,1,'A barra do palco deve ficar em uma linha em '+width);
+ const top=page.getByRole('navigation',{name:'Opções da cifra'});
+ for(const group of [top,actions]){
+  const y=await group.getByRole('button').evaluateAll(elements=>[
+   ...new Set(elements.map(element=>Math.round(element.getBoundingClientRect().top)))]);
+  assert.equal(y.length,1,'Os controles devem ficar em uma linha em '+width);
+ }
+ assert.deepEqual(await top.getByRole('button').allTextContents(),['Cifra','Áudio','Menu']);
+ assert.equal(await actions.getByRole('button').count(),3);
+ const topRect=await top.boundingBox(),titleRect=await page.locator('#stitle').boundingBox();
+ assert.ok(topRect.y+topRect.height<=titleRect.y+1);
+ assert.ok(Math.abs(topRect.x-(await top.getByRole('button').first().boundingBox()).x)<=1);
 
  const last=page.locator('#chart').getByText(lastLine,{exact:true});
  async function scrollBottom() {
@@ -63,11 +71,11 @@ async function layout(browser, width, height, maxColumns) {
  }
  await scrollBottom();
  await fits();
- await actions.getByRole('button',{name:'Cifra',exact:true}).click();
+ await top.getByRole('button',{name:'Cifra',exact:true}).click();
  assert.equal(await page.locator('#chart').getAttribute('data-columns'),String(maxColumns));
  assert.equal(await page.getByRole('button',{name:'3 col.'}).isEnabled(),maxColumns===3);
  await fits();
- await actions.getByRole('button',{name:'Áudio',exact:true}).click();
+ await top.getByRole('button',{name:'Áudio',exact:true}).click();
  assert.equal(await page.locator('#nt-stage-chart-options').isVisible(),false);
  await fits();
  await page.evaluate(()=>{window.open=url=>{window.testYoutubeOpened=url}});
@@ -75,6 +83,8 @@ async function layout(browser, width, height, maxColumns) {
  assert.equal(await page.evaluate(()=>window.testYoutubeOpened),youtube);
  await page.locator('#ntp-visualizar').click();
  assert.ok(await page.locator('#ntp-frame-wrap').isVisible());
+ const audioRect=await page.locator('#nt-stage-audio').boundingBox();
+ assert.ok(audioRect.y>topRect.y&&audioRect.y>titleRect.y);
  await fits();
  await page.locator('#ntp-visualizar').click();
  await page.locator('#ntp-midi-open').click();
@@ -86,18 +96,18 @@ async function layout(browser, width, height, maxColumns) {
  await scrollBottom();
  await fits();
  await page.locator('#ntvi-close').click();
- await actions.getByRole('button',{name:'Menu',exact:true}).click();
+ await top.getByRole('button',{name:'Menu',exact:true}).click();
  await page.locator('#nt-mode-switch').click();
- await actions.getByRole('button',{name:'Menu',exact:true}).click();
+ await top.getByRole('button',{name:'Menu',exact:true}).click();
  await page.getByRole('button',{name:'Menu principal',exact:true}).click();
  assert.ok(await page.locator('#nt-app-menu.on').isVisible());
  await page.locator('#nt-app-menu').getByRole('button',{name:'✕ FECHAR MENU'}).click();
- await actions.getByRole('button',{name:'Menu',exact:true}).click();
+ await top.getByRole('button',{name:'Menu',exact:true}).click();
  await page.locator('#nt-mode-switch').click();
  await actions.getByRole('button',{name:'Próxima',exact:true}).click();
  assert.match(await page.locator('#stitle').textContent(),/Segunda música/);
  await actions.getByRole('button',{name:'Anterior',exact:true}).click();
- await actions.getByRole('button',{name:'Cifra',exact:true}).click();
+ await top.getByRole('button',{name:'Cifra',exact:true}).click();
  await page.getByRole('button',{name:'Editar',exact:true}).click();
  const editor=page.locator('#nt-stage-editor');
  assert.ok(await editor.isVisible());
@@ -110,10 +120,53 @@ async function layout(browser, width, height, maxColumns) {
  await context.close();
 }
 
+async function resumeReading(browser){
+ const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
+ await context.addInitScript(()=>localStorage.setItem('nt_navigation_mode','normal'));
+ let published=fixture;
+ await context.route('**/*', async route=>{
+  const address=new URL(route.request().url());
+  if(address.href===url)return route.fulfill({contentType:'text/html; charset=utf-8',body:html});
+  if(address.pathname.endsWith('Dados_App_Cifras.json')){
+   if(published!==fixture)await new Promise(done=>setTimeout(done,250));
+   return route.fulfill({json:published});
+  }
+  return route.fulfill({status:404});
+ });
+ let page=await context.newPage();
+ await page.goto(url);
+ await page.locator('#replist .card').filter({hasText:'Show'}).getByRole('button',{name:'ABRIR'}).click();
+ await page.locator('#rsongs .song').filter({hasText:'Cifra para conferir'}).getByRole('button',{name:'ABRIR'}).click();
+ await page.getByRole('button',{name:'Áudio',exact:true}).click();
+ await page.locator('#nt-chart-scroll').evaluate(node=>{node.scrollTop=410});
+ const offset=await page.locator('#nt-chart-scroll').evaluate(node=>node.scrollTop);
+ assert.ok(offset>=400);
+ await page.evaluate(()=>window.dispatchEvent(new Event('pagehide')));
+ await page.close();
+
+ published=JSON.parse(JSON.stringify(fixture));
+ published.db.songs[0].title='Cifra atualizada durante a leitura';
+ page=await context.newPage();
+ await page.goto(url);
+ await page.waitForFunction(()=>document.querySelector('#stitle').textContent.includes('atualizada durante a leitura'));
+ assert.equal(await page.locator('#stage').isVisible(),true);
+ assert.equal(await page.locator('#nt-stage-audio').isVisible(),true);
+ assert.ok(Math.abs(await page.locator('#nt-chart-scroll').evaluate(node=>node.scrollTop)-offset)<=1);
+ await page.getByRole('button',{name:'Próxima',exact:true}).click();
+ assert.match(await page.locator('#stitle').textContent(),/Segunda música/);
+ await page.getByRole('button',{name:'Voltar',exact:true}).click();
+ await page.reload();
+ assert.equal(await page.locator('#rep').isVisible(),true);
+ assert.equal(await page.locator('#rtitle').textContent(),'Show');
+ assert.equal(await page.locator('#stage').isVisible(),false);
+ await context.close();
+}
+
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CIFRAS_CHROMIUM||undefined});
  try{
   for(const size of [[1280,800,3],[390,844,1],[320,640,1],[740,360,2]])await layout(browser,...size);
-  console.log('Palco: última linha, barra única, menus, MIDI e impressão verificados em quatro tamanhos.');
+  await resumeReading(browser);
+  console.log('Palco: barras, última linha, áudio, impressão e retomada da cifra verificados.');
  }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});
