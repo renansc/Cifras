@@ -571,6 +571,21 @@ async function checkRtp(browser){
  await waitText(page,midiId('state'),'Ponte aberta.');
  await page.evaluate(()=>rejectRtpInvite());
  await waitText(page,midiId('state'),'Convite expirado.');
+ const embeddedOrigin='https://cifras-ponte.test:8765';
+ const embeddedInvite='wss://cifras-ponte.test:8765/rtp/chave-do-convite-inserido-na-pagina';
+ const embeddedPage=embeddedOrigin+'/controlador/chave-do-convite-inserido-na-pagina';
+ await page.route(embeddedPage,route=>route.fulfill({contentType:'text/html; charset=utf-8',
+  body:html.replace('<head>', '<head><base href="/"><meta name="cifras-rtp-invite" content="'+embeddedInvite+'">')
+ }));
+ await page.goto(embeddedPage);
+ await waitText(page,midiId('state'),'Convite carregado.');
+ assert.equal(await address.inputValue(),'wss://cifras-ponte.test:8765');
+ assert.equal(page.url(),embeddedOrigin+'/cifras.html');
+ await page.locator(midiId('rtp-connect')).click();
+ await waitText(page,midiId('state'),'Ponte aberta.');
+ assert.equal(await page.evaluate(()=>rtpUrl),embeddedInvite);
+ await page.evaluate(()=>finishRtpHandshake());
+ await waitText(page,midiId('state'),'RTP conectado à sessão');
  assert.deepEqual(errors,[]);
  await context.close();
 }

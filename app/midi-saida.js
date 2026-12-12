@@ -387,15 +387,18 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
   };
  }
  function readRtpInvite(){
-  const link=new URLSearchParams(location.hash.slice(1)).get('rtp');
-  const url=link&&validRtpAddress(link);
+  const embedded=validRtpAddress(document.querySelector('meta[name="cifras-rtp-invite"]')?.content);
+  const localInvite=embedded?.host===location.host&&location.protocol==='https:';
+  const fragment=new URLSearchParams(location.hash.slice(1)).get('rtp');
+  const url=localInvite?embedded:validRtpAddress(fragment);
   if(!url||url.pathname==='/')return false;
   rememberRtpAddress(url);
   if(prefs.destination!=='rtp'){
    prefs.monitor=false;
    changeDestination('rtp');
   }
-  try{history.replaceState(history.state,'',location.pathname+location.search)}catch{}
+  const cleanPath=localInvite?'/cifras.html':location.pathname;
+  try{history.replaceState(history.state,'',cleanPath+location.search)}catch{}
   return true;
  }
  function bleDisconnected(target){

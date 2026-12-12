@@ -283,7 +283,8 @@ as notas ao REAPER pela porta MIDI da sessão. O áudio é gerado no REAPER.
 3. No tablet, abra o **Link do controlador** exibido no terminal e confirme
    o certificado HTTPS local se o navegador solicitar. O link abre **Instrumento
    MIDI > MIDI > RTP-MIDI (REAPER)** com o endereço visível e a chave da
-   sessão preenchida. Toque em **Conectar RTP**. O campo traz
+   sessão preenchida pela ponte. Aguarde a indicação **Convite carregado**
+   e toque em **Conectar RTP**. O campo traz
    **wss://192.168.200.10:5004** por padrão e guarda o endereço editado.
    No GitHub Pages, abra o mesmo destino e cole o endereço completo da
    ponte, com /rtp/ e a chave. Permita o acesso à rede local se solicitado.

@@ -2,9 +2,10 @@
 """Sinalização WebRTC e ponte RTP-MIDI opcionais para a rede local."""
 import argparse, base64, hashlib, hmac, ipaddress, json, os, secrets, socket, ssl, struct, subprocess, threading
 from datetime import datetime, timezone
+from html import escape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, quote, urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from rtp_midi import RTPSender
 
@@ -205,6 +206,26 @@ class Handler(BaseHTTPRequestHandler):
                 print(f"[CIFRAS RTP] Controlador {client} desconectado.", flush=True)
                 rtp_slot.release(sock)
 
+    def serve_controller(self, invite=None):
+        try:
+            body = (ROOT.parent / "cifras.html").read_bytes()
+        except OSError:
+            self.send_error(404, "Gere cifras.html antes de abrir o controlador.")
+            return
+        if invite:
+            paired = f'<base href="/"><meta name="cifras-rtp-invite" content="{escape(invite, quote=True)}">'.encode()
+            if b"<head>" not in body:
+                self.send_error(500, "Gere uma versão atual do Cifras para abrir o convite.")
+                return
+            body = body.replace(b"<head>", b"<head>" + paired, 1)
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
     def do_GET(self):
         request_url = urlsplit(self.path)
         if rtp_target and request_url.path.startswith("/controlador/"):
@@ -213,29 +234,15 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_error(403, "Convite expirado. Abra o link atual do controlador.")
                 return
             bridge = f"wss://{ADVERTISE_IP}:{PORT}/rtp/{rtp_key}"
-            self.send_response(302)
-            self.send_header("Location", f"/cifras.html#rtp={quote(bridge, safe='')}")
-            self.send_header("Referrer-Policy", "no-referrer")
-            self.send_header("Cache-Control", "no-store")
-            self.send_header("Content-Length", "0")
-            self.end_headers()
-            print(f"[CIFRAS RTP] Link do controlador aberto por {self.client_address[0]}.", flush=True)
+            client = "Android" if "Android" in self.headers.get("User-Agent", "") else "navegador"
+            print(f"[CIFRAS RTP] Página com convite aberta por {client} de {self.client_address[0]}.", flush=True)
+            self.serve_controller(invite=bridge)
             return
         if request_url.path.startswith("/rtp/"):
             self.handle_rtp(request_url.path.split("/", 2)[2])
             return
         if rtp_target and request_url.path == "/cifras.html":
-            try:
-                body = (ROOT.parent / "cifras.html").read_bytes()
-            except OSError:
-                self.send_error(404, "Gere cifras.html antes de abrir o controlador.")
-                return
-            self.send_response(200)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
-            self.send_header("Cache-Control", "no-store")
-            self.send_header("Content-Length", str(len(body)))
-            self.end_headers()
-            self.wfile.write(body)
+            self.serve_controller()
             return
         if self.path == "/health":
             body = json.dumps({"service":"cifras-lan","status":"ok","ip":ADVERTISE_IP,"port":PORT}).encode()

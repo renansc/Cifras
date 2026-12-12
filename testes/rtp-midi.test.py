@@ -1,12 +1,15 @@
 
+import http.client
 import pathlib
 import socket
 import sys
 import threading
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "app"))
 from rtp_midi import EXCHANGE, RTP, SIGNATURE, SYNC, RTPSender, midi_message
+import servico_sinalizacao_lan as bridge
 from servico_sinalizacao_lan import RTPControllerSlot
 
 
@@ -106,6 +109,35 @@ class ControllerSlotTests(unittest.TestCase):
                 slot.release(next_controller)
                 self.assertIsNone(slot.current)
         self.assertEqual(order, ["note-off", "tablet"])
+
+
+class InvitePageTests(unittest.TestCase):
+    def test_invite_is_served_in_html_without_redirect(self):
+        key = "convite-de-teste-para-a-ponte"
+        with bridge.ThreadingHTTPServer(("127.0.0.1", 0), bridge.Handler) as server:
+            port = server.server_address[1]
+            with patch.multiple(bridge, rtp_target=("127.0.0.1", 5004), rtp_key=key,
+                                ADVERTISE_IP="127.0.0.1", PORT=port):
+                worker = threading.Thread(target=server.serve_forever, daemon=True)
+                worker.start()
+                connection = http.client.HTTPConnection("127.0.0.1", port, timeout=3)
+                try:
+                    connection.request("GET", "/controlador/" + key)
+                    response = connection.getresponse()
+                    self.assertEqual(response.status, 200)
+                    self.assertEqual(response.getheader("Referrer-Policy"), "no-referrer")
+                    self.assertEqual(response.getheader("Cache-Control"), "no-store")
+                    self.assertIsNone(response.getheader("Location"))
+                    expected = f'<meta name="cifras-rtp-invite" content="wss://127.0.0.1:{port}/rtp/{key}">'
+                    self.assertIn(expected.encode(), response.read())
+                    connection.request("GET", "/controlador/convite-incorreto")
+                    response = connection.getresponse()
+                    self.assertEqual(response.status, 403)
+                    self.assertNotIn(key.encode(), response.read())
+                finally:
+                    connection.close()
+                    server.shutdown()
+                    worker.join(timeout=3)
 
 
 if __name__ == "__main__":
