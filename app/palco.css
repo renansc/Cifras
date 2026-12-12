@@ -1,4 +1,4 @@
-/* Palco: atalhos no cabeçalho, cifra rolável e controles no rodapé. */
+/* Palco: navegação e ferramentas no cabeçalho, cifra rolável. */
 #stage {
  display: none;
  height: 100vh;
@@ -8,7 +8,7 @@
 }
 #stage.on {
  display: grid;
- grid-template-rows: auto minmax(0, 1fr) auto;
+ grid-template-rows: auto minmax(0, 1fr);
 }
 #stage.dark {
  background: #101b14;
@@ -19,6 +19,10 @@ body.ntvi-open #stage {
  height: 50dvh;
 }
 #bar {
+ display: grid;
+ grid-template-columns: auto minmax(0, 1fr) auto;
+ column-gap: clamp(4px, 1vw, 12px);
+ align-items: center;
  min-width: 0;
  padding: 9px max(12px, env(safe-area-inset-right)) 9px max(12px, env(safe-area-inset-left));
  padding-top: max(9px, env(safe-area-inset-top));
@@ -27,13 +31,14 @@ body.ntvi-open #stage {
  border-bottom: 1px solid #496853;
 }
 .nt-stage-tabs {
+ grid-area: 1 / 1;
  display: flex;
  gap: 4px;
  justify-content: flex-start;
- margin-bottom: 4px;
 }
 #stitle {
- margin: 0;
+ grid-area: 3 / 1 / 4 / -1;
+ margin: 4px 0 0;
  font-size: clamp(13px, 1.8vw, 17px);
  line-height: 1.35;
  text-align: center;
@@ -61,22 +66,12 @@ body.ntvi-open #stage {
 #chart .line, #chart .chordline, #chart .cifra-line, #chart pre {
  white-space: pre-wrap;
 }
-#float {
- min-width: 0;
- padding: 5px max(7px, env(safe-area-inset-right)) max(5px, env(safe-area-inset-bottom)) max(7px, env(safe-area-inset-left));
- background: #101a14;
- color: #eff7f0;
- border-top: 1px solid #496853;
-}
-body.ntvi-open #float { padding-bottom: 5px; }
 .nt-stage-actions {
- display: grid;
- grid-template-columns: repeat(3, minmax(42px, 1fr));
+ grid-area: 1 / 3;
+ display: flex;
  gap: 4px;
- max-width: 580px;
- margin-inline: auto;
 }
-#float button, .nt-stage-tabs button {
+#bar button {
  min-height: 38px;
  padding: 5px 8px;
  border: 1px solid #5a7863;
@@ -86,33 +81,35 @@ body.ntvi-open #float { padding-bottom: 5px; }
  font-size: 12px;
  cursor: pointer;
 }
-#float button:hover, #float button[aria-pressed="true"],
-.nt-stage-tabs button:hover, .nt-stage-tabs button[aria-expanded="true"] {
+#bar button:hover, #bar button[aria-pressed="true"],
+#bar button[aria-expanded="true"] {
  background: #365c44;
  border-color: #84af91;
 }
-#float button:disabled {
+#bar button:disabled {
  opacity: .48;
  cursor: default;
 }
-#bar :focus-visible, #float :focus-visible, #nt-chart-scroll:focus-visible {
+#bar :focus-visible, #nt-chart-scroll:focus-visible {
  outline: 2px solid #8dc4ff;
  outline-offset: -2px;
 }
-#float .nt-stage-actions button {
- min-width: 0;
- min-height: 42px;
- padding: 5px 2px;
+#bar .nt-stage-actions button {
+ min-width: 34px;
+ padding-inline: 3px;
 }
 .nt-stage-actions button span {
  font-size: 20px;
  line-height: 1;
 }
 .nt-stage-panel {
- max-width: 920px;
+ grid-area: 2 / 1 / 3 / -1;
+ width: min(100%, 920px);
+ min-width: 0;
+ justify-self: center;
  max-height: min(38vh, 320px);
  max-height: min(38dvh, 320px);
- margin: 0 auto 5px;
+ margin-top: 5px;
  padding: 7px 5px;
  overflow: auto;
  overscroll-behavior: contain;
@@ -162,6 +159,21 @@ body.ntvi-open .nt-stage-panel {
 .nt-stage-editor-fields label { min-width: 0; }
 #nt-stage-editor > * { flex-shrink: 0; }
 
+@media (min-width: 1024px) {
+ #nt-stage-chart-options, #nt-stage-navigation {
+  grid-area: 1 / 2;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+ }
+ #nt-stage-chart-options:not([hidden]), #nt-stage-navigation .nt-stage-tools {
+  flex-wrap: nowrap;
+  gap: 5px;
+ }
+ #nt-stage-chart-options button, #nt-stage-navigation button { white-space: nowrap; }
+}
 @media (max-width: 979px) {
  #chart { --chart-max-columns: 2; }
 }
@@ -176,7 +188,7 @@ body.ntvi-open .nt-stage-panel {
   -webkit-line-clamp: 2;
   overflow: hidden;
  }
- #float .nt-stage-actions button, .nt-stage-tabs button { min-height: 35px; }
+ #bar button { min-height: 35px; }
  .nt-stage-panel { max-height: 32dvh; }
  body.ntvi-open #bar {
   padding-block: 3px;
@@ -184,9 +196,8 @@ body.ntvi-open .nt-stage-panel {
  }
  body.ntvi-open #stitle { -webkit-line-clamp: 1; }
  body.ntvi-open #chart { padding-block: 4px; }
- body.ntvi-open #float .nt-stage-actions button,
- body.ntvi-open .nt-stage-tabs button { min-height: 30px; padding-block: 3px; }
- body.ntvi-open .nt-stage-panel { max-height: 10dvh; }
+ body.ntvi-open #bar button { min-height: 30px; padding-block: 3px; }
+ body.ntvi-open .nt-stage-panel { max-height: 16dvh; }
 }
 @media print {
  #stage.on {
@@ -195,7 +206,7 @@ body.ntvi-open .nt-stage-panel {
   background: white;
   color: black;
  }
- #bar, #float { display: none !important; }
+ #bar { display: none !important; }
  #nt-chart-scroll { overflow: visible; }
  #stage.dark .chordline, #stage.dark .chord { color: #0561bd; }
  #stage.dark .note { background: #fff1cc; color: #8a4200; }

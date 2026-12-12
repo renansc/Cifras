@@ -42,12 +42,12 @@ as ações rodam no navegador com o armazenamento local e os seletores de arquiv
 
 ## Controles durante a leitura
 
-Ao abrir uma cifra, **Cifra**, **Áudio** e **Menu** ficam na primeira linha
-da barra superior, à esquerda. **Cifra** reúne tom, fonte, colunas, tema,
-anotações, edição e PDF. **Áudio** reúne YouTube, áudio local, arquivos MIDI
-e instrumento virtual. **Menu** reúne modo 2D/3D, menu principal e carrossel.
-A seção escolhida abre embaixo, perto de **Voltar**, **Anterior** e **Próxima**.
-Toque de novo no botão da seção para fechar os controles.
+Ao abrir uma cifra, **Cifra**, **Áudio** e **Menu** ficam na barra superior,
+à esquerda. **Voltar**, **Anterior** e **Próxima** ficam na mesma linha, à
+direita. Os ajustes de tom, leitura, colunas e navegação usam o espaço central
+quando há largura. Em telas estreitas, os ajustes se expandem logo abaixo
+dos botões. O painel **Áudio** abre no cabeçalho com o player, os arquivos
+MIDI e o instrumento virtual. Toque de novo na seção para fechar o painel.
 
 O navegador guarda a última cifra, o repertório, a posição de leitura
 e o painel aberto. Ao voltar de outro app, inclusive se o navegador
@@ -58,6 +58,11 @@ A cifra rola numa área própria até a última linha. A barra, os controles
 expandidos e o teclado virtual reservam sua própria altura. O celular em
 retrato usa uma coluna e preserva a preferência de duas ou três colunas
 para quando houver largura suficiente.
+
+## Lista de repertórios
+
+A lista usa ordem alfabética pelo nome nos modos 2D e 3D. Cada repertório
+conserva a ordem de suas músicas.
 
 ## Excluir cifras e repertorios
 
@@ -185,7 +190,7 @@ Em **Instrumento MIDI > MIDI**, selecione a porta do controlador físico em **En
 
 Para usar o teclado no REAPER, escolha na lista de saída uma porta MIDI que o REAPER também consiga receber. No REAPER, habilite essa porta em Preferences > Audio > MIDI Devices e arme uma faixa para entrada MIDI com Monitor Input ligado e o VST na cadeia FX. Se não existir uma porta de saída compartilhada entre o navegador e o REAPER, será necessária uma porta MIDI virtual no sistema. O app não instala nem cria drivers.
 
-## Saída MIDI e diagnóstico
+## Entrada, saída e diagnóstico MIDI
 
 Em **Instrumento MIDI > MIDI**, selecione o destino **Sintetizador interno**,
 **Aplicativo MIDI externo**, **MIDI USB**, **MIDI Bluetooth** ou **MIDI via rede
@@ -203,7 +208,12 @@ perder o foco, mudar de oitava, trocar de canal ou trocar de porta encerra
 as notas ativas. Os ajustes de reverb, chorus e delay pertencem ao timbre
 interno. Use os controles do sintetizador externo para seus efeitos.
 
-### Testar o TAQSIM Synth Pro no mesmo tablet Android
+Para verificar a volta, selecione a porta de origem em **Entrada MIDI**,
+escolha **Apenas monitorar a entrada** e toque no aplicativo que envia.
+**Diagnóstico MIDI** mostra o nome da porta e os bytes recebidos. Escolha
+**Sintetizador interno** para ouvir no Cifras após ativar o áudio.
+
+### Testar aplicativos MIDI no mesmo tablet Android
 
 1. Abra o [TAQSIM Synth Pro](https://play.google.com/store/apps/details?id=com.taqsim.synthpro).
    Escolha um timbre e confirme que o teclado do Synth Pro produz som.
@@ -223,10 +233,13 @@ interno. Use os controles do sintetizador externo para seus efeitos.
    para cópia manual. O log registra a entrega à API ou ao canal, sem
    confirmação de recepção ou de áudio pelo sintetizador.
 
-O Chromium para Android consulta as portas expostas pelo Android MIDI. A
-documentação do Synth Pro anuncia MIDI, mas não confirma que o aplicativo
-publique uma porta virtual acessível ao Chrome. Se a porta não aparecer,
-copie o diagnóstico. A conexão direta depende de uma porta compatível já
+O Chromium para Android consulta as portas expostas pelo Android MIDI.
+O [Synth Pro](https://play.google.com/store/apps/details?id=com.taqsim.synthpro)
+anuncia entrada MIDI. O [PocketMIDI da JDev Studio](https://pocketmidi.jdevstudio.app/)
+documenta o uso de teclado MIDI USB. As duas documentações deixam em aberto
+a disponibilidade de uma porta virtual para outros apps no mesmo tablet.
+Com o PocketMIDI aberto, repita a busca de portas e confira o diagnóstico.
+Se a porta do sintetizador não aparecer, copie o diagnóstico. A conexão direta depende de uma porta compatível já
 exposta ao navegador e dispensa servidor, QR e segundo aparelho. No site
 HTTPS previamente carregado em cache, o MIDI local funciona sem internet.
 [Web MIDI](https://developer.mozilla.org/en-US/docs/Web/API/Web_MIDI_API) ·
@@ -341,7 +354,12 @@ sustain da conexão anterior antes de conectar o tablet à sessão. [Protocolo A
    o pareamento quando solicitado.
 3. Deixe o AudioKit em **Omni** ou no mesmo canal do Cifras. Desative o áudio
    interno do Cifras para identificar o som do iPhone. Abra **Diagnóstico MIDI**
-   e teste **Enviar C4** e **Testar acorde**. Em caso de falha, use **Copiar log**.
+   e teste **Enviar C4** e **Testar acorde**.
+4. Para receber pelo mesmo enlace, escolha o dispositivo em **Entrada MIDI**.
+   No iPhone, envie notas ao destino Bluetooth com um app que ofereça saída
+   MIDI e confira **Recebido de**. O
+   [manual do Synth One](https://audiokitpro.com/images/AudioKitSynthOne-Guide.pdf#page=62)
+   documenta a configuração de entrada MIDI.
 
 O Chrome inicia a conexão como central. Para a descoberta direta, o iPhone
 precisa anunciar o serviço BLE MIDI como periférico. A opção **MIDI Bluetooth

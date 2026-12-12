@@ -1,4 +1,4 @@
-<section class="ntvi-network" id="ntvi-midi-panel" aria-label="Saída MIDI">
+<section class="ntvi-network" id="ntvi-midi-panel" aria-label="Conexões MIDI">
  <div class="ntvi-network-row">
   <label>DESTINO
    <select id="ntvi-midi-destination">
@@ -22,6 +22,7 @@
     <option value="synth">Sintetizador interno</option>
     <option value="lan">Outro Cifras por Wi-Fi</option>
     <option value="both">Sintetizador interno e Wi-Fi</option>
+    <option value="observe">Apenas monitorar a entrada</option>
    </select>
   </label>
   <button type="button" id="ntvi-midi-refresh">ATUALIZAR DISPOSITIVOS</button>
@@ -47,6 +48,7 @@
  <details id="ntvi-midi-diagnostics">
   <summary>Diagnóstico MIDI</summary>
   <pre id="ntvi-midi-info"></pre>
+  <p id="ntvi-midi-received"></p>
   <div class="ntvi-network-row">
    <button type="button" id="ntvi-midi-test">ENVIAR C4</button>
    <button type="button" id="ntvi-midi-chord">TESTAR ACORDE</button>

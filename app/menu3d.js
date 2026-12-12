@@ -46,7 +46,7 @@ function ntToggleMenu(){if(ntMode==='normal'){if(ntHasStage())ntOriginalBack();e
 function ntMenu(level='main',id=null,selected=0){
  ntLevel=level;ntCurrentRep=id;ntIndex=selected;
  if(level==='main')ntItems=ntSections;
- else if(level==='reps')ntItems=db.reps.map(r=>({name:r.name,desc:r.songs.length+' músicas'+(r.alias?' · '+r.alias:''),icon:'▤',kind:'rep',id:r.id}));
+ else if(level==='reps')ntItems=sortedReps().map(r=>({name:r.name,desc:r.songs.length+' músicas'+(r.alias?' · '+r.alias:''),icon:'▤',kind:'rep',id:r.id}));
  else if(level==='songs')ntItems=(id?R(id)?.songs||[]:db.songs.map(s=>s.id)).map(x=>song(x)).filter(Boolean).map(s=>({name:s.title,desc:[s.artist,s.key&&'Tom '+s.key].filter(Boolean).join(' · '),icon:'♫',kind:'song',id:s.id,rep:id}));
  if(!ntItems.length)ntItems=[{name:'Nenhum item cadastrado',desc:'Use o menu principal para cadastrar.',icon:'＋',kind:'empty'}];
  ntIndex=Math.max(0,Math.min(ntIndex,ntItems.length-1));
@@ -116,7 +116,7 @@ function ntActivate(){
  case 'empty':ntMenu('main');break;
  }
 }
-function ntBack(){if(ntLevel==='songs'&&ntCurrentRep)ntMenu('reps',null,Math.max(0,db.reps.findIndex(r=>r.id===ntCurrentRep)));else ntMenu('main')}
+function ntBack(){if(ntLevel==='songs'&&ntCurrentRep)ntMenu('reps',null,Math.max(0,sortedReps().findIndex(r=>r.id===ntCurrentRep)));else ntMenu('main')}
 function ntClose(){ntEl('nt-app-menu').classList.remove('on');document.body.style.overflow=''}
 function ntStageNavigate(delta){
  if(ntMode==='normal'){

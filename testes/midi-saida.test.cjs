@@ -63,7 +63,7 @@ async function scenario(browser, permission='granted', network=false, bluetooth=
   }
   if(bluetooth){
    const calls=[],packets=[];
-   const characteristic={
+   const characteristic=Object.assign(new EventTarget(),{
     properties:{read:true,notify:true,writeWithoutResponse:true},
     async readValue(){calls.push('read');return new DataView(new ArrayBuffer(0))},
     async startNotifications(){calls.push('notify')},
@@ -71,7 +71,7 @@ async function scenario(browser, permission='granted', network=false, bluetooth=
      await new Promise(resolve=>setTimeout(resolve,5));
      packets.push(Array.from(bytes));
     }
-   };
+   });
    const device=new EventTarget();
    device.id='iphone-ble';
    device.name='iPhone simulado';
@@ -87,7 +87,10 @@ async function scenario(browser, permission='granted', network=false, bluetooth=
    Object.defineProperty(navigator,'bluetooth',{value:{
     async requestDevice(options){calls.push(options);return device}
    }});
-   window.bleFixture={device,calls,packets};
+   window.bleFixture={device,calls,packets,notify(bytes){
+    characteristic.value=new DataView(Uint8Array.from(bytes).buffer);
+    characteristic.dispatchEvent(new Event('characteristicvaluechanged'));
+   }};
   }
   window.midiFixture=midi;
   window.audioCalls={starts:0,stops:0};
@@ -331,6 +334,16 @@ async function run(browser){
  const packets=await ble.page.evaluate(()=>bleFixture.packets);
  assert.ok(packets.every(bytes=>(bytes[0]&0xc0)===0x80&&(bytes[1]&0x80)===0x80));
  assert.deepEqual(packets.map(bytes=>bytes.slice(2)),[[0x90,60,100],[0x80,60,0]]);
+ assert.equal(await ble.page.locator(midiId('input-port')).inputValue(),'cifras-ble-direct');
+ await ble.page.locator(midiId('input-route')).selectOption('observe');
+ await ble.page.evaluate(()=>bleFixture.notify([0x80,0x81,0x90,60,100,64,90,0x82,67,80,0x83,0x80,60,0,64,0,67,0]));
+ await waitText(ble.page,midiId('received'),'80 43 00');
+ assert.match(await ble.page.locator(midiId('log')).inputValue(),/Recebido de iPhone simulado .*90 40 5A/);
+ assert.equal(await ble.page.evaluate(()=>bleFixture.packets.length),2);
+ await ble.page.locator(midiId('input-route')).selectOption('synth');
+ await ble.page.evaluate(()=>bleFixture.notify([0x80,0x81,0x90,60,100,64,90,67,80]));
+ assert.match(await ble.page.locator('#ntvi-harmony-name').textContent(),/Dó maior/);
+ await ble.page.evaluate(()=>bleFixture.notify([0x80,0x82,0x80,60,0,64,0,67,0]));
  await ble.page.locator(midiId('chord')).click();
  await ble.page.waitForFunction(()=>bleFixture.packets.length>=5);
  await ble.page.locator(midiId('ble-connect')).click();

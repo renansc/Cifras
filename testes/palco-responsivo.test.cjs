@@ -12,7 +12,7 @@ const text = Array.from({length: 200}, (_, index) =>
 ).concat('= TrechoMuitoLongoSemEspaços'.repeat(20), '= '+lastLine).join('\n');
 const fixture = {
  app:'NanotechSoft-Cifras',version:7,
- db:{version:7,reps:[{id:'set',name:'Show',songs:['a','b']}],songs:[
+ db:{version:7,reps:[{id:'z',name:'Zulu',songs:[]},{id:'set',name:'Show',songs:['a','b']},{id:'a',name:'Águas',songs:[]},{id:'g10',name:'Banda 10',songs:[]},{id:'g2',name:'banda 2',songs:[]}],songs:[
   {id:'a',title:'Cifra para conferir rolagem e controles',artist:'Artista',key:'C',text,youtubeUrl:youtube},
   {id:'b',title:'Segunda música',artist:'Artista',key:'E',text:'@ E A B',youtubeUrl:''}
  ]}
@@ -54,6 +54,10 @@ async function layout(browser, width, height, maxColumns) {
  assert.equal(await actions.getByRole('button').count(),3);
  const topRect=await top.boundingBox(),titleRect=await page.locator('#stitle').boundingBox();
  assert.ok(topRect.y+topRect.height<=titleRect.y+1);
+ const actionsRect=await actions.boundingBox();
+ assert.ok(Math.abs(topRect.y-actionsRect.y)<=1);
+ assert.ok(actionsRect.x+actionsRect.width>=width-13);
+ assert.ok(actionsRect.width<=120);
  assert.ok(Math.abs(topRect.x-(await top.getByRole('button').first().boundingBox()).x)<=1);
 
  const last=page.locator('#chart').getByText(lastLine,{exact:true});
@@ -62,11 +66,11 @@ async function layout(browser, width, height, maxColumns) {
  }
  async function fits() {
   const chart=await page.locator('#nt-chart-scroll').boundingBox();
-  const dock=await page.locator('#float').boundingBox();
+  const bar=await page.locator('#bar').boundingBox();
   const end=await last.boundingBox();
-  assert.ok(chart.y+chart.height<=dock.y+1,'A barra cobre a região da cifra em '+width);
-  assert.ok(end.y>=chart.y-1&&end.y+end.height<=dock.y+1,'A última linha não está visível em '+width);
-  assert.ok(dock.y+dock.height<=height+1,'A barra passa da altura disponível em '+width);
+  assert.ok(bar.y+bar.height<=chart.y+1,'A barra cobre a região da cifra em '+width);
+  assert.ok(end.y>=chart.y-1&&end.y+end.height<=chart.y+chart.height+1,'A última linha não está visível em '+width);
+  assert.ok(chart.y+chart.height<=height+1,'A cifra passa da altura disponível em '+width);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'A página tem rolagem horizontal em '+width);
  }
  await scrollBottom();
@@ -74,6 +78,13 @@ async function layout(browser, width, height, maxColumns) {
  await top.getByRole('button',{name:'Cifra',exact:true}).click();
  assert.equal(await page.locator('#chart').getAttribute('data-columns'),String(maxColumns));
  assert.equal(await page.getByRole('button',{name:'3 col.'}).isEnabled(),maxColumns===3);
+ const chartOptions=await page.locator('#nt-stage-chart-options').boundingBox();
+ if(width>=1024){
+  assert.ok(Math.abs(chartOptions.y-topRect.y)<=2);
+  assert.ok(chartOptions.x>=topRect.x+topRect.width);
+  assert.ok(chartOptions.x+chartOptions.width<=actionsRect.x);
+  assert.equal(await page.locator('#nt-stage-chart-options').evaluate(node=>node.scrollWidth<=node.clientWidth),true);
+ }else assert.ok(chartOptions.y>=topRect.y+topRect.height);
  await fits();
  await top.getByRole('button',{name:'Áudio',exact:true}).click();
  assert.equal(await page.locator('#nt-stage-chart-options').isVisible(),false);
@@ -84,7 +95,8 @@ async function layout(browser, width, height, maxColumns) {
  await page.locator('#ntp-visualizar').click();
  assert.ok(await page.locator('#ntp-frame-wrap').isVisible());
  const audioRect=await page.locator('#nt-stage-audio').boundingBox();
- assert.ok(audioRect.y>topRect.y&&audioRect.y>titleRect.y);
+ assert.ok(audioRect.y>=topRect.y+topRect.height);
+ assert.ok(audioRect.y+audioRect.height<=(await page.locator('#nt-chart-scroll').boundingBox()).y);
  await fits();
  await page.locator('#ntp-visualizar').click();
  await page.locator('#ntp-midi-open').click();
@@ -114,7 +126,7 @@ async function layout(browser, width, height, maxColumns) {
  await editor.getByRole('button',{name:'CANCELAR',exact:true}).click();
  await scrollBottom();
  await page.emulateMedia({media:'print'});
- assert.equal(await page.locator('#float').isVisible(),false);
+ assert.equal(await page.locator('#bar').isVisible(),false);
  assert.equal(await page.locator('#nt-chart-scroll').evaluate(node=>getComputedStyle(node).overflow),'visible');
  assert.deepEqual(errors,[]);
  await context.close();
@@ -135,6 +147,14 @@ async function resumeReading(browser){
  });
  let page=await context.newPage();
  await page.goto(url);
+ const sorted=['Águas','banda 2','Banda 10','Show','Zulu'];
+ await page.locator('#replist .card').filter({hasText:'Zulu'}).waitFor();
+ assert.deepEqual((await page.locator('#replist .card b').allTextContents()).filter(name=>sorted.includes(name)),sorted);
+ await page.evaluate(()=>{ntSetMode('3d');ntMenu('reps')});
+ assert.deepEqual((await page.locator('#nt-item-list .nt-item-name').allTextContents()).filter(name=>sorted.includes(name)),sorted);
+ await page.evaluate(()=>{ntMenu('songs','set');ntBack()});
+ assert.equal(await page.locator('#nt-item-list button[aria-current="true"] .nt-item-name').textContent(),'Show');
+ await page.evaluate(()=>ntSetMode('normal'));
  await page.locator('#replist .card').filter({hasText:'Show'}).getByRole('button',{name:'ABRIR'}).click();
  await page.locator('#rsongs .song').filter({hasText:'Cifra para conferir'}).getByRole('button',{name:'ABRIR'}).click();
  await page.getByRole('button',{name:'Áudio',exact:true}).click();
@@ -165,7 +185,7 @@ async function resumeReading(browser){
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CIFRAS_CHROMIUM||undefined});
  try{
-  for(const size of [[1280,800,3],[390,844,1],[320,640,1],[740,360,2]])await layout(browser,...size);
+  for(const size of [[1280,800,3],[390,844,1],[320,640,1],[740,360,2],[1024,768,3]])await layout(browser,...size);
   await resumeReading(browser);
   console.log('Palco: barras, última linha, áudio, impressão e retomada da cifra verificados.');
  }finally{await browser.close()}
