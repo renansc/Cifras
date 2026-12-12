@@ -300,7 +300,8 @@ class Handler(BaseHTTPRequestHandler):
         key = self.headers.get("X-Cifras-RTP-Key", "") or self.rtp_cookie_key()
         return bool(key) and hmac.compare_digest(key.encode(), rtp_key.encode())
 
-    def show_rtp_pairing(self, status=200, message=""):
+    def show_rtp_pairing(self, status=200, message="", auto_connect=False):
+        action = "/rtp/conexao?conectar=1&amp;local=1" if auto_connect else "/rtp/conexao"
         body = f"""<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Conectar Cifras por RTP</title><style>
@@ -310,7 +311,7 @@ input{{display:block;width:8em;margin:8px 0 14px}}
 button{{background:#aee76a;color:#172415;font-weight:bold}}
 </style></head><body><main><h1>Controlador RTP</h1>
 <p>Use o código de seis dígitos exibido no notebook pela ponte do Cifras.</p>
-<form method="post" action="/rtp/conexao">
+<form method="post" action="{action}">
 <label for="pin">Código de conexão</label>
 <input id="pin" name="pin" type="text" inputmode="numeric" pattern="[0-9]{{6}}" maxlength="6" autocomplete="off" required>
 <button type="submit">Abrir controlador</button></form>
@@ -319,14 +320,15 @@ button{{background:#aee76a;color:#172415;font-weight:bold}}
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Cache-Control", "no-store")
         self.send_header("Referrer-Policy", "same-origin")
+        self.send_header("X-Frame-Options", "DENY")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
 
-    def pair_rtp(self):
+    def pair_rtp(self, auto_connect=False):
         if self.headers.get("Origin") != f"https://{ADVERTISE_IP}:{PORT}":
             self.close_connection = True
-            self.show_rtp_pairing(403, "Abra a página de conexão diretamente neste navegador.")
+            self.show_rtp_pairing(403, "Abra a página de conexão diretamente neste navegador.", auto_connect)
             return
         try:
             size = int(self.headers.get("Content-Length", "0"))
@@ -335,7 +337,7 @@ button{{background:#aee76a;color:#172415;font-weight:bold}}
             pin = parse_qs(recv_exact(self.rfile, size).decode()).get("pin", [""])[0]
         except (ValueError, OSError):
             self.close_connection = True
-            self.show_rtp_pairing(400, "Informe os seis dígitos do código da ponte.")
+            self.show_rtp_pairing(400, "Informe os seis dígitos do código da ponte.", auto_connect)
             return
         with rtp_pair_lock:
             now = time.monotonic()
@@ -351,30 +353,30 @@ button{{background:#aee76a;color:#172415;font-weight:bold}}
             else:
                 status, message = 200, ""
         if status != 200:
-            self.show_rtp_pairing(status, message)
+            self.show_rtp_pairing(status, message, auto_connect)
             return
         self.send_response(303)
-        self.send_header("Location", "/rtp/conexao")
+        self.send_header("Location", "/rtp/conexao?conectar=1&local=1" if auto_connect else "/rtp/conexao")
         self.send_header("Cache-Control", "no-store")
         self.set_rtp_cookie()
         self.send_header("Content-Length", "0")
         self.end_headers()
 
     def set_rtp_cookie(self):
-        self.send_header("Set-Cookie", f"cifras_rtp={rtp_key}; Path=/; Secure; HttpOnly; SameSite=Strict")
+        self.send_header("Set-Cookie", f"cifras_rtp={rtp_key}; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=2592000")
 
-    def open_paired_controller(self):
+    def open_paired_controller(self, auto_connect=False):
         bridge = f"wss://{ADVERTISE_IP}:{PORT}/rtp/{rtp_key}"
         client = "Android" if "Android" in self.headers.get("User-Agent", "") else "navegador"
         print(f"[CIFRAS RTP] Página com convite aberta por {client} de {self.client_address[0]}.", flush=True)
-        self.serve_controller(invite=bridge)
+        self.serve_controller(invite=bridge, auto_connect=auto_connect)
 
     def do_POST(self):
-        request_path = urlsplit(self.path).path
-        if rtp_target and request_path == "/rtp/conexao":
-            self.pair_rtp()
+        request_url = urlsplit(self.path)
+        if rtp_target and request_url.path == "/rtp/conexao":
+            self.pair_rtp(auto_connect=parse_qs(request_url.query).get("conectar") == ["1"])
             return
-        path = request_path.split("/")
+        path = request_url.path.split("/")
         if not rtp_target or len(path) not in (3, 4) or path[1] != "rtp-http":
             self.close_connection = True
             self.send_error(404)
@@ -429,7 +431,22 @@ button{{background:#aee76a;color:#172415;font-weight:bold}}
             controller.shutdown()
             raise
 
-    def serve_controller(self, invite=None):
+    def open_local_rtp_page(self):
+        target = "/rtp/conexao?conectar=1&local=1"
+        body = f"""<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<title>Abrindo a ponte RTP</title><meta name="viewport" content="width=device-width, initial-scale=1">
+</head><body><p>Abrindo a ponte RTP…</p>
+<a href="/rtp/conexao?conectar=1&amp;local=1">Abrir controlador</a>
+<script>location.replace("{target}")</script></body></html>""".encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def serve_controller(self, invite=None, auto_connect=False):
         try:
             body = (ROOT.parent / "cifras.html").read_bytes()
         except OSError:
@@ -437,6 +454,8 @@ button{{background:#aee76a;color:#172415;font-weight:bold}}
             return
         if invite:
             paired = f'<base href="/"><meta name="cifras-rtp-invite" content="{escape(invite, quote=True)}">'.encode()
+            if auto_connect:
+                paired += b'<meta name="cifras-rtp-autoconnect" content="1">'
             if b"<head>" not in body:
                 self.send_error(500, "Gere uma versão atual do Cifras para abrir o convite.")
                 return
@@ -445,6 +464,7 @@ button{{background:#aee76a;color:#172415;font-weight:bold}}
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Frame-Options", "DENY")
         if invite:
             self.set_rtp_cookie()
         self.send_header("Content-Length", str(len(body)))
@@ -454,17 +474,21 @@ button{{background:#aee76a;color:#172415;font-weight:bold}}
     def do_GET(self):
         request_url = urlsplit(self.path)
         if rtp_target and request_url.path == "/rtp/conexao":
+            query = parse_qs(request_url.query)
+            auto_connect = query.get("conectar") == ["1"]
             if hmac.compare_digest(self.rtp_cookie_key().encode(), rtp_key.encode()):
-                self.open_paired_controller()
+                self.open_paired_controller(auto_connect=auto_connect)
+            elif auto_connect and query.get("local") != ["1"]:
+                self.open_local_rtp_page()
             else:
-                self.show_rtp_pairing()
+                self.show_rtp_pairing(auto_connect=auto_connect)
             return
         if rtp_target and request_url.path.startswith("/controlador/"):
             token = request_url.path.split("/", 2)[2]
             if not hmac.compare_digest(token.encode(), rtp_key.encode()):
                 self.send_error(403, "Convite expirado. Abra o link atual do controlador.")
                 return
-            self.open_paired_controller()
+            self.open_paired_controller(auto_connect=parse_qs(request_url.query).get("conectar") == ["1"])
             return
         if request_url.path.startswith("/rtp/"):
             self.handle_rtp(request_url.path.split("/", 2)[2])

@@ -259,8 +259,15 @@ em 192.168.200.10:8765**. Ele preenche o endereço e o convite da sessão.
 Toque em **Conectar RTP** e use a faixa do REAPER que recebe **Renan-Note**.
 Para digitar um endereço curto, abra **https://192.168.200.10:8765/rtp/conexao**.
 No primeiro acesso, informe o código de seis dígitos que a ponte exibe no
-notebook. O código vale por 30 minutos e o navegador guarda o convite durante
-a sessão. Pelo atalho, as notas chegam à ponte por HTTPS.
+notebook. O código vale por 30 minutos e o navegador guarda o pareamento por
+30 dias após o uso do atalho. Pelo atalho, as notas chegam à ponte por HTTPS.
+
+No [Cifras do GitHub Pages](https://renansc.github.io/Cifras/cifras.html#reaper),
+toque em **Conectar RTP**. O botão abre a ponte da rede local. No
+navegador já pareado, o controlador conecta por HTTPS automaticamente.
+Em um navegador novo, abra o convite completo da ponte ou faça o
+pareamento inicial com o código. O pareamento fica no navegador e a
+ponte do notebook precisa estar rodando durante o uso.
 Nesse fluxo, a ponte usa TCP 8765 e o rtpMIDI usa UDP 5004/5005. O link
 funciona enquanto a ponte estiver rodando e o convite estiver ativo.
 
@@ -291,11 +298,12 @@ as notas ao REAPER pela porta MIDI da sessão. O áudio é gerado no REAPER.
    MIDI > MIDI > RTP-MIDI (REAPER)** com o endereço visível e a chave da
    sessão preenchida pela ponte. Aguarde a indicação **Convite carregado**
    e toque em **Conectar RTP**. O campo traz
-   **wss://192.168.200.10:5004** por padrão e guarda o endereço editado.
-   No GitHub Pages, abra o mesmo destino e cole o endereço completo da
-   ponte, com /rtp/ e a chave. Permita o acesso à rede local se solicitado.
-   O Cifras guarda a chave apenas na sessão da aba e a usa somente com
-   o endereço do convite. A chave padrão muda ao reiniciar a ponte.
+   **wss://192.168.200.10:5004** por padrão na cópia local e guarda o
+   endereço editado. No GitHub Pages, o endereço padrão da ponte deste
+   notebook é **wss://192.168.200.10:8765**.
+   A chave do convite fica na aba pareada e no cookie protegido da
+   ponte, com validade de 30 dias após o uso do atalho. A ponte pode
+   gerar uma nova chave ao reiniciar.
    Compartilhe o link apenas com o controlador. O painel MIDI mostra
    quando o convite foi carregado e se a ponte respondeu antes de abrir
    a sessão RTP. O terminal da ponte registra a chegada do tablet e a

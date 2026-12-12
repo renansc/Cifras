@@ -3312,10 +3312,13 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
  const $=id=>document.getElementById('ntvi-midi-'+id);
  const storageKey='cifras-midi-destination-v1';
  const physical=new Set(['app','usb','bluetooth']);
+ const publishedCifras=location.origin==='https://renansc.github.io'&&/^\/Cifras(?:\/|$)/i.test(location.pathname);
+ const defaultRtpAddress=$('rtp-address').defaultValue;
  let saved={};
  try{saved=JSON.parse(localStorage.getItem(storageKey)||'{}')||{}}catch(_){}
  const oldOutput=localStorage.getItem('cifras-midi-output-id')||'';
  const oldInput=saved.input??localStorage.getItem('cifras-midi-input-id')??'';
+ const savedRtpAddress=validRtpAddress(saved.rtpAddress)?.origin;
  const prefs={
   destination:saved.destination||(oldOutput?'app':localStorage.getItem('cifras-midi-session-v1')?'lan':'internal'),
   channel:Number.isInteger(saved.channel)&&saved.channel>=0&&saved.channel<16?saved.channel:0,
@@ -3323,7 +3326,8 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
   input:oldInput,
   inputRoute:['synth','lan','both'].includes(saved.inputRoute)?saved.inputRoute:oldInput?'lan':'synth',
   output:saved.output??oldOutput,
-  rtpAddress:validRtpAddress(saved.rtpAddress)?.origin||$('rtp-address').defaultValue,
+  rtpAddress:publishedCifras&&(!savedRtpAddress||savedRtpAddress===defaultRtpAddress)
+   ?'wss://192.168.200.10:8765':savedRtpAddress||defaultRtpAddress,
   velocity:Number.isInteger(saved.velocity)&&saved.velocity>=1&&saved.velocity<=127?saved.velocity:100
  };
  const routes=['internal','app','usb','bluetooth','ble','lan','rtp'];
@@ -3362,7 +3366,9 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
   if(prefs.destination==='lan')return networkReady()?'Canal MIDI da rede local aberto.':'Rede local: conecte os aparelhos pelo menu Wi-Fi.';
   if(prefs.destination==='rtp'){
    if(rtpOutput)return 'RTP conectado à sessão '+rtpOutput.name+(rtpOutput.https?' por HTTPS':'')+'. Confirme a entrada no REAPER.';
-   return rtpMessage||(
+   if(rtpMessage)return rtpMessage;
+   if(publishedCifras)return 'Conectar RTP abre a ponte local do REAPER.';
+   return (
     rtpInvite?.origin===$('rtp-address').value
      ?'Convite carregado. Toque em Conectar RTP.'
      :'Abra o link do controlador para carregar o convite.'
@@ -3716,6 +3722,15 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
   const url=validRtpAddress($('rtp-address').value.trim());
   if(url)rememberRtpAddress(url);
   const local=isLocalRtpBridge(url);
+  if(publishedCifras&&url){
+   rtpMessage='Abrindo a ponte local do REAPER…';
+   refreshStatus();
+   const shortcut=rtpInvite?.origin===url.origin
+    ?'/controlador/'+rtpInvite.pathname.slice('/rtp/'.length)
+    :'/rtp/conexao';
+   location.assign('https://'+url.host+shortcut+'?conectar=1');
+   return;
+  }
   if(!url||(!local&&rtpInvite?.origin!==url.origin)){
    rtpMessage=url
     ?'Abra o atalho /rtp/conexao da ponte ou cole o endereço completo do convite neste campo.'
@@ -3795,6 +3810,11 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
  function readRtpInvite(){
   const embedded=validRtpAddress(document.querySelector('meta[name="cifras-rtp-invite"]')?.content);
   const localInvite=embedded?.host===location.host&&location.protocol==='https:';
+  if(publishedCifras&&location.hash==='#reaper'){
+   changeDestination('rtp');
+   try{history.replaceState(history.state,'',location.pathname+location.search)}catch{}
+   return true;
+  }
   const fragment=new URLSearchParams(location.hash.slice(1)).get('rtp');
   const url=localInvite?embedded:validRtpAddress(fragment);
   if(!url||url.pathname==='/')return false;
@@ -3803,8 +3823,16 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
    prefs.monitor=false;
    changeDestination('rtp');
   }
-  const cleanPath=localInvite&&location.pathname.startsWith('/controlador/')?'/cifras.html':location.pathname;
-  try{history.replaceState(history.state,'',cleanPath+location.search)}catch{}
+  const autoConnect=localInvite&&document.querySelector('meta[name="cifras-rtp-autoconnect"]')?.content==='1';
+  const parameters=new URLSearchParams(location.search);
+  if(autoConnect){
+   parameters.delete('conectar');
+   parameters.delete('local');
+  }
+  const cleanPath=localInvite&&location.pathname.startsWith('/controlador/')?
+   (autoConnect?'/rtp/conexao':'/cifras.html'):location.pathname;
+  try{history.replaceState(history.state,'',cleanPath+(parameters.size?'?'+parameters:''))}catch{}
+  if(autoConnect)queueMicrotask(toggleRtp);
   return true;
  }
  function bleDisconnected(target){

@@ -608,6 +608,30 @@ async function checkRtp(browser){
  await page.waitForFunction(()=>document.querySelector('#ntvi-midi-log').value.includes('80 3C 00'));
  await Promise.all([page.waitForRequest(request=>request.url().endsWith('/rtp-http/sessao-https/close')),page.locator(midiId('rtp-connect')).click()]);
  assert.deepEqual(sentHttps.slice(0,2),[[0x90,60,100],[0x80,60,0]]);
+
+ const publicCifras='https://renansc.github.io/Cifras/cifras.html';
+ const bridgeOrigin='https://192.168.200.10:8765';
+ const bridgeShortcut=bridgeOrigin+'/rtp/conexao';
+ const bridgeInvite='wss://192.168.200.10:8765/rtp/pareamento-de-teste-publicacao';
+ await page.route(publicCifras,route=>route.fulfill({contentType:'text/html; charset=utf-8',body:html}));
+ await page.route(bridgeShortcut+'?conectar=1',route=>route.fulfill({
+  contentType:'text/html; charset=utf-8',
+  body:html.replace('<head>', '<head><base href="/"><meta name="cifras-rtp-invite" content="'+bridgeInvite+'"><meta name="cifras-rtp-autoconnect" content="1">')
+ }));
+ let publicHandoff=0;
+ await page.route(bridgeOrigin+'/rtp-http/connect',route=>{
+  publicHandoff++;
+  return route.fulfill({json:{type:'ready',id:'sessao-github',name:'Renan-Note'}});
+ });
+ await page.route(bridgeOrigin+'/rtp-http/sessao-github/close',route=>route.fulfill({json:{type:'ok'}}));
+ await page.goto(publicCifras+'#reaper');
+ await waitText(page,midiId('state'),'abre a ponte local');
+ assert.equal(await address.inputValue(),'wss://192.168.200.10:8765');
+ await page.locator(midiId('rtp-connect')).click();
+ await waitText(page,midiId('state'),'Renan-Note por HTTPS');
+ assert.equal(page.url(),bridgeShortcut);
+ assert.equal(publicHandoff,1);
+ await page.locator(midiId('rtp-connect')).click();
  assert.deepEqual(errors,[]);
  await context.close();
 }
