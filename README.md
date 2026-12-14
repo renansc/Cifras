@@ -184,6 +184,8 @@ negociação WebRTC.
 
 Depois que o canal MIDI fica conectado, cada aparelho salva localmente o papel e o identificador da sessão. Ao recarregar a página ou voltar de segundo plano, o WebSocket se reconecta e os aparelhos negociam um novo canal WebRTC usando a sessão salva. O botão DESCONECTAR em qualquer aparelho encerra a sessão nos dois. A conexão só pode ser retomada no mesmo perfil/origem do navegador que fez o pareamento inicial.
 
+Depois de ler o QR, o tablet mostra quando o servidor confirma a entrega da resposta ao outro aparelho. A indicação **Canal MIDI da rede local aberto** aparece quando as notas já podem ser transmitidas. Se a entrega for confirmada e o canal continuar fechado, confira se os dois aparelhos permanecem na mesma rede e se ela permite comunicação entre clientes Wi-Fi.
+
 O endereço padrão é wss://192.168.200.10:8766. Para usar outro serviço, edite o campo e clique SALVAR ENDEREÇO; o valor é guardado nesse aparelho e será usado no próximo pareamento.
 
 Em **Instrumento MIDI > MIDI**, selecione a porta do controlador físico em **Entrada MIDI** e escolha **Outro Cifras por Wi-Fi** em **Tocar entrada em** para encaminhar as notas ao outro aparelho. Para encaminhar as notas recebidas da rede a um sintetizador neste aparelho, selecione sua porta de saída e mantenha a sessão Wi-Fi aberta.
@@ -374,6 +376,8 @@ Playwright e Chromium disponíveis. Use `CIFRAS_CHROMIUM` para apontar para
 um Chromium já instalado. O teste usa Web Audio do navegador e portas MIDI
 simuladas para verificar comandos, polifonia, troca de porta, entrada RTP
 exposta pelo sistema, encaminhamento Wi-Fi e pacotes BLE MIDI.
+
+Com o serviço de sinalização ativo, `node testes/conexao-wifi.test.cjs` verifica o convite por QR, notas MIDI entre duas sessões do Chromium e a retomada após recarregar o tablet. Use `CIFRAS_LAN_TEST_URL` para indicar o endereço HTTPS da sinalização local (padrão `https://127.0.0.1:8766`).
 
 ### Sintetizador editável
 
