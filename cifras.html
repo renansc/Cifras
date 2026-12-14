@@ -543,6 +543,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 @media(max-width:600px){#nt-midi-panel .ntm-row{gap:5px}}
 
 </style>
+
 <style>
 
 /* NT_CIFRAS_VIRTUAL_INSTRUMENT_V1 — layout teclado inferior 50% */
@@ -607,6 +608,13 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 #ntvi-synth-panel[hidden],#ntvi-synth-toggle[hidden],#ntvi-seq-panel [hidden],#ntvi-seq-panel[hidden],#ntvi-seq-toggle[hidden]{display:none}
 #ntvi-seq-panel{flex:0 1 auto;min-height:0;max-height:52%;overflow:auto;overscroll-behavior:contain;padding:7px 8px;background:#101f16;border:1px solid #55715b;border-radius:8px;display:grid;gap:6px}
 #nt-vi-panel #ntvi-seq-panel:not([hidden]) ~ .ntvi-keyboard-wrap{min-height:56px}
+#nt-vi-panel .ntvi-head,#nt-vi-panel .ntvi-controls,#nt-vi-panel .ntvi-effects,#ntvi-pads{flex-shrink:0}
+#ntvi-pads:not([hidden]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#ntvi-pads button{min-height:34px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ntvi-pads button:disabled{opacity:.55}
+#ntvi-pads button[aria-pressed=true],#nt-vi-panel #ntvi-live-arp[aria-pressed=true]{background:#b8ff56;color:#102013}
+#ntvi-pad-settings{display:grid;gap:4px}
+#ntvi-pad-settings select{min-width:0}
 #ntvi-seq-panel strong,#ntvi-seq-position{color:#c4ef9a}
 #ntvi-seq-panel select{max-width:min(50vw,250px)}
 #ntvi-seq-panel .ntvi-seq-options{display:grid;gap:5px}
@@ -849,6 +857,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   <button type="button" class="ntp-brand" id="ntp-source" title="Alternar entre YouTube e arquivo local">♫ YOUTUBE ▾</button>
   <button type="button" id="ntp-midi-open" title="Reproduzir arquivo MIDI">♫ MIDI</button>
   <button type="button" id="ntp-instrument-open" title="Abrir instrumento virtual">♫ INSTRUMENTO</button>
+
   <button type="button" id="ntp-visualizar">▶ VISUALIZAR VÍDEO</button>
   <button type="button" id="ntp-search" hidden>⌕ BUSCAR VÍDEO</button>
   <button type="button" id="ntp-play">▶/Ⅱ</button>
@@ -1809,6 +1818,20 @@ async function atualizarDrive(silent=false){
   for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('nanotech_note_'))localStorage.removeItem(k);}
   for(const [k,v] of Object.entries(x.notes||{}))if(k.startsWith('nanotech_note_')&&ids.has(k.slice(14)))localStorage.setItem(k,v);
   if(x.settings){
+   if(x.date && (x.settings.synth || x.settings.songSynth) && localStorage.getItem('nt_timbres_publicados_v1')!==x.date){
+    if(document.readyState==='loading')await new Promise(resolve=>document.addEventListener('DOMContentLoaded',resolve,{once:true}));
+    const published=x.settings.synth;
+    if(Array.isArray(published?.presets)){
+     const local=JSON.parse(localStorage.getItem('cifras-synth-v1')||'null');
+     const presets=local?.presets||[];
+     const missing=published.presets.filter(item=>!presets.some(existing=>existing.name===item.name));
+     if(missing.length)window.ntRestoreSynth({...(local||published),presets:[...presets,...missing]});
+    }
+    const songs=window.ntSongSynthBackup()||{};
+    const missing=Object.entries(x.settings.songSynth||{}).filter(([id])=>ids.has(id)&&!Object.hasOwn(songs,id));
+    if(missing.length)window.ntRestoreSongSynth(Object.fromEntries(missing));
+    localStorage.setItem('nt_timbres_publicados_v1',x.date);
+   }
    if(x.settings.font)localStorage.palco_fonte=x.settings.font;
    if(x.settings.theme)localStorage.palco_tema=x.settings.theme;
   }
@@ -2650,6 +2673,11 @@ window.addEventListener('load',()=>{ntApplyMode();if(ntMode==='normal')ntClose()
 </script>
 
 
+
+
+
+
+
 <div id="nt-vi-panel" aria-label="Instrumento virtual">
  <section class="ntvi-shell">
   <div class="ntvi-head"><span class="ntvi-title">♫ CONTROLADOR MIDI — CIFRAS</span><button type="button" id="ntvi-audio-enable">ATIVAR ÁUDIO</button><button type="button" id="ntvi-fullscreen">TELA CHEIA</button><button type="button" id="ntvi-audio-toggle" aria-controls="ntvi-audio-panel" aria-expanded="false">SAÍDA DE ÁUDIO</button><button type="button" id="ntvi-seq-toggle" aria-controls="ntvi-seq-panel" aria-expanded="false" hidden>Sequenciador</button><button type="button" id="ntvi-midi-toggle" aria-controls="ntvi-midi-panel" aria-expanded="false">MIDI</button><button type="button" id="ntvi-network-toggle">CONEXÃO WI-FI</button><button type="button" id="ntvi-close">FECHAR ✕</button></div>
@@ -2672,6 +2700,7 @@ window.addEventListener('load',()=>{ntApplyMode();if(ntMode==='normal')ntClose()
      <option value="synth">Sintetizador editável</option>
     </select>
    </label>
+   <button type="button" id="ntvi-live-arp" aria-pressed="false">Arpejador</button>
    <button type="button" id="ntvi-synth-toggle" aria-controls="ntvi-synth-panel" aria-expanded="false" hidden>Editar synth</button>
    <button type="button" id="ntvi-instrument-view" hidden>Mostrar teclas</button>
    <div class="ntvi-neck-scroll" id="ntvi-neck-scroll" aria-label="Navegar pelo braço" hidden>
@@ -2683,6 +2712,7 @@ window.addEventListener('load',()=>{ntApplyMode();if(ntMode==='normal')ntClose()
    <label>VOLUME <input type="range" id="ntvi-volume" min="0" max="100" value="70"></label>
    <strong class="ntvi-harmony" id="ntvi-harmony-name" role="status" aria-atomic="true"></strong>
   </div>
+  <div id="ntvi-pads" role="group" aria-label="Pads de timbre da cifra" hidden></div>
   <div class="ntvi-effects">
    <label>REVERB <input type="range" id="ntvi-reverb" min="0" max="100" value="22"></label>
    <label>CHORUS <input type="range" id="ntvi-chorus" min="0" max="100" value="12"></label>
@@ -2716,14 +2746,19 @@ window.addEventListener('load',()=>{ntApplyMode();if(ntMode==='normal')ntClose()
   </section>
   <section id="ntvi-seq-panel" aria-label="Timbres da cifra e sequenciador" hidden>
    <strong id="ntvi-seq-song"></strong>
+   <div id="ntvi-pad-settings"></div>
    <div class="ntvi-network-row">
     <label>Timbre ao abrir <select id="ntvi-seq-openingTone"></select></label>
-    <label>Timbre da sequência <select id="ntvi-seq-sequenceTone"></select></label>
    </div>
    <div class="ntvi-network-row">
-    <label>Modo <select id="ntvi-seq-mode"><option value="steps">Sequência</option><option value="arp">Arpejador</option></select></label>
     <label>BPM <input type="number" id="ntvi-seq-bpm" min="35" max="240" value="110"></label>
     <label>Divisão <select id="ntvi-seq-division"><option value="1">Semínimas</option><option value="2">Colcheias</option><option value="4">Semicolcheias</option></select></label>
+    <label>Ordem <select id="ntvi-seq-direction"><option value="up">Crescente</option><option value="down">Decrescente</option><option value="bounce">Sobe e desce</option></select></label>
+   </div>
+   <details><summary>Sequência de notas</summary>
+   <div class="ntvi-network-row">
+    <label>Timbre da sequência <select id="ntvi-seq-sequenceTone"></select></label>
+    <label>Modo <select id="ntvi-seq-mode"><option value="steps">Sequência</option><option value="arp">Arpejador</option></select></label>
     <button type="button" id="ntvi-seq-play">Tocar</button>
     <output id="ntvi-seq-position" aria-live="off"></output>
    </div>
@@ -2735,9 +2770,7 @@ window.addEventListener('load',()=>{ntApplyMode();if(ntMode==='normal')ntClose()
      <label><input type="checkbox" id="ntvi-seq-repeat"> Repetir</label>
     </div>
    </div>
-   <div id="ntvi-seq-arp-options" hidden>
-    <label>Ordem <select id="ntvi-seq-direction"><option value="up">Crescente</option><option value="down">Decrescente</option><option value="bounce">Sobe e desce</option></select></label>
-   </div>
+   </details>
    <small id="ntvi-seq-status" role="status"></small>
   </section>
   <section class="ntvi-network" id="ntvi-midi-panel" aria-label="Conexões MIDI">
@@ -4504,18 +4537,56 @@ function ntCreateSynthEditor({panel,onPatch,preview,onPresets}){
 }
 
 
-/* NT_CIFRAS_SONG_SEQUENCER_V1 */
-function ntCreateSongSequencer({panel,tones,onTone,playNote,onStart,highlight,noteName}){
+/* NT_CIFRAS_PRESET_PADS_V1 */
+function ntCreateSongSequencer({panel,padBar,arpButton,tones,onTone,playNote,playArpNote,onStart,releaseKeys,highlight,noteName}){
  const $=key=>panel.querySelector('#ntvi-seq-'+key);
  const storageKey='cifras-sequencias-v1';
- const defaults={openingTone:'',sequenceTone:'',mode:'steps',bpm:110,division:2,direction:'up',steps:'',repeat:true};
+ const padCount=4;
+ const readPads=raw=>Array.from({length:padCount},(_,index)=>{
+  const pad=raw?.[index];
+  return {tone:typeof pad?.tone==='string'?pad.tone.slice(0,60):'',arp:pad?.arp===true};
+ });
+ const defaults={pads:readPads(),openingTone:'',sequenceTone:'',mode:'steps',bpm:110,division:2,direction:'up',steps:'',repeat:true};
  const tracks=new Map();
  const pressed=new Map();
  const fields=['openingTone','sequenceTone','mode','bpm','division','direction','steps','repeat'];
  let songId='',data={...defaults},run=null,index=0,nextAt=0,tickTimer=0,gateTimer=0,release=null,recording=false;
 
+ let activePad=-1,liveArp=false;
+ const pads=Array.from({length:padCount},(_,index)=>{
+  const label='Pad '+(index+1);
+  const button=document.createElement('button');
+  button.type='button';
+  button.addEventListener('click',()=>selectPad(index));
+  padBar.append(button);
+
+  const row=document.createElement('div');
+  row.className='ntvi-network-row';
+  const toneLabel=document.createElement('label'),arpLabel=document.createElement('label');
+  const select=document.createElement('select'),arp=document.createElement('input');
+  select.setAttribute('aria-label',label);
+  arp.type='checkbox';
+  arp.setAttribute('aria-label','Arpejador do '+label);
+  toneLabel.append(label,select);
+  arpLabel.append(arp,'Arpejador');
+  row.append(toneLabel,arpLabel);
+  panel.querySelector('#ntvi-pad-settings').append(row);
+  select.addEventListener('change',()=>{
+   updatePad(index,{tone:select.value});
+   if(activePad===index){
+    if(select.value)selectPad(index);
+    else clearPad();
+   }
+  });
+  arp.addEventListener('change',()=>{
+   updatePad(index,{arp:arp.checked});
+   if(activePad===index)setLiveArp(arp.checked);
+  });
+  return {label,button,select,arp};
+ });
+
  function sanitize(raw){
-  const patch={...defaults};
+  const patch={...defaults,pads:readPads(raw?.pads)};
   for(const key of ['openingTone','sequenceTone','steps']){
    if(typeof raw?.[key]==='string')patch[key]=raw[key].slice(0,key==='steps'?280:60);
   }
@@ -4546,21 +4617,63 @@ function ntCreateSongSequencer({panel,tones,onTone,playNote,onStart,highlight,no
  }
  function refreshTones(){
   const options=tones();
-  for(const [key,label] of [['openingTone','Piano suave (padrão)'],['sequenceTone','Mesmo timbre do teclado']]){
-   const select=$(key);
+  function fill(select,label,value){
    select.replaceChildren(new Option(label,''),...options.map(item=>new Option(item.name,item.id)));
-   if(data[key]&&!options.some(item=>item.id===data[key])){
-    const missing=new Option('Timbre ausente · '+data[key].split(':').slice(1).join(':'),data[key]);
+   if(value&&!options.some(item=>item.id===value)){
+    const missing=new Option('Timbre ausente · '+value.split(':').slice(1).join(':'),value);
     missing.disabled=true;
     select.add(missing);
    }
-   select.value=data[key];
+   select.value=value;
   }
+  fill($('openingTone'),'Primeiro pad ou piano',data.openingTone);
+  fill($('sequenceTone'),'Mesmo timbre do teclado',data.sequenceTone);
+  pads.forEach(({label,button,select,arp},index)=>{
+   const slot=data.pads[index];
+   const tone=options.find(item=>item.id===slot.tone);
+   fill(select,'Escolher timbre',slot.tone);
+   arp.checked=slot.arp;
+   arp.disabled=!tone;
+   button.disabled=!tone;
+   button.textContent=label+' · '+(tone?.name||(slot.tone?'Ausente':'Vazio'));
+   button.title=button.textContent;
+  });
+  displaySelection();
  }
+ function displaySelection(){
+  pads.forEach(({button},index)=>button.setAttribute('aria-pressed',String(index===activePad&&!button.disabled)));
+ }
+ function updatePad(index,change){
+  save({...data,pads:data.pads.map((pad,i)=>i===index?{...pad,...change}:pad)});
+  refreshTones();
+ }
+ function arm(value){
+  liveArp=value;
+  arpButton.setAttribute('aria-pressed',String(value));
+ }
+ function setLiveArp(value){
+  releaseKeys();
+  arm(value);
+ }
+ function clearPad(){
+  activePad=-1;
+  setLiveArp(false);
+  displaySelection();
+ }
+ function selectPad(index){
+  const slot=data.pads[index];
+  if(!slot?.tone||pads[index].button.disabled)return;
+  onTone(slot.tone);
+  activePad=index;
+  arm(slot.arp);
+  displaySelection();
+ }
+ arpButton.addEventListener('click',()=>{
+  setLiveArp(!liveArp);
+  if(activePad>=0)updatePad(activePad,{arp:liveArp});
+ });
  function refreshMode(){
-  const arp=data.mode==='arp';
-  $('step-options').hidden=arp;
-  $('arp-options').hidden=!arp;
+  $('step-options').hidden=data.mode==='arp';
  }
  function refresh(){
   refreshTones();
@@ -4624,7 +4737,7 @@ function ntCreateSongSequencer({panel,tones,onTone,playNote,onStart,highlight,no
  }
  function tick(){
   if(!run)return;
-  const arp=run.mode==='arp';
+  const arp=run.mode!=='steps';
   const notes=arp?[...pressed.keys()].sort((a,b)=>a-b):run.notes;
   if(!notes.length)return;
   if(arp&&run.direction==='down')notes.reverse();
@@ -4633,7 +4746,9 @@ function ntCreateSongSequencer({panel,tones,onTone,playNote,onStart,highlight,no
   const step=index++%notes.length;
   $('position').textContent=arp?noteName(notes[step]):'Passo '+(step+1)+' de '+notes.length;
   release?.();
-  release=notes[step]===null?null:playNote(notes[step],run.sequenceTone);
+  const note=notes[step];
+  if(run.mode==='live')release=playArpNote(note,[...pressed.get(note).values()]);
+  else release=note===null?null:playNote(note,run.sequenceTone);
   clearTimeout(gateTimer);
   gateTimer=setTimeout(()=>{release?.();release=null},run.period*.72);
   nextAt=Math.max(nextAt+run.period,performance.now()+20);
@@ -4648,6 +4763,7 @@ function ntCreateSongSequencer({panel,tones,onTone,playNote,onStart,highlight,no
    $('status').textContent='Adicione pelo menos uma nota.';
    return;
   }
+  arm(false);
   onStart(data.sequenceTone,notes.filter(note=>note!==null));
   setRecording(false);
   run={...data,notes,period:60000/data.bpm/data.division};
@@ -4667,46 +4783,59 @@ function ntCreateSongSequencer({panel,tones,onTone,playNote,onStart,highlight,no
    save({...data,[key]:value});
    if(key==='mode')refreshMode();
    if(key==='bpm')input.value=data.bpm;
-   if(key==='openingTone')onTone(data.openingTone);
+   if(key==='openingTone')onTone(openingPreset());
   });
  }
- $('play').addEventListener('click',()=>run?stop():start());
+ $('play').addEventListener('click',()=>run&&run.mode!=='live'?stop():start());
  $('record').addEventListener('click',()=>{
   const next=!recording;
   if(run)stop();
+  if(next){releaseKeys();arm(false)}
   setRecording(next);
   $('status').textContent=next?'Toque as notas na ordem desejada.':'';
  });
  $('rest').addEventListener('click',()=>appendStep('-'));
 
+ function openingPreset(){
+  const index=data.pads.findIndex((slot,i)=>!pads[i].button.disabled&&(!data.openingTone||slot.tone===data.openingTone));
+  activePad=index;
+  arm(index>=0&&data.pads[index].arp);
+  displaySelection();
+  return data.openingTone||data.pads[index]?.tone||'';
+ }
+ function releaseInput(note,source){
+  const sources=pressed.get(note);
+  if(!sources?.delete(source))return;
+  if(!sources.size){pressed.delete(note);highlight(note,false)}
+  if(!pressed.size){silence();$('position').textContent=''}
+ }
  return {
   setSong(id,title=''){
    stop();
    songId=id;
    data=tracks.get(id)||{...defaults};
+   padBar.hidden=!id;
    $('song').textContent=title;
    refresh();
-   return data.openingTone;
+   return openingPreset();
   },
-  key(note,source,down){
-   if(!songId)return false;
+  key(note,source,down,velocity,sound){
    if(down&&recording)appendStep(noteName(note));
-   if(run?.mode!=='arp')return false;
+   if(down&&liveArp&&!run){
+    run={...data,mode:'live',period:60000/data.bpm/data.division};
+   }
+   if(run?.mode!=='live'&&run?.mode!=='arp')return false;
    if(down){
     const first=!pressed.size;
-    if(!pressed.has(note))pressed.set(note,new Set());
-    pressed.get(note).add(source);
+    if(!pressed.has(note))pressed.set(note,new Map());
+    pressed.get(note).set(source,{source,velocity,sound});
     highlight(note,true);
     if(first){index=0;nextAt=performance.now();tick()}
-   }else{
-    const sources=pressed.get(note);
-    sources?.delete(source);
-    if(!sources?.size){pressed.delete(note);highlight(note,false)}
-    if(!pressed.size){silence();$('position').textContent=''}
-   }
+   }else releaseInput(note,source);
    return true;
   },
-  refreshTones,stop,backup,
+  releaseSource(source){for(const note of pressed.keys())releaseInput(note,source)},
+  refreshTones,clearPad,stop,backup,
   stopRecording(){if(recording)setRecording(false)},
   restore(raw){
    if(!raw||typeof raw!=='object'||Array.isArray(raw))return;
@@ -5116,7 +5245,8 @@ function ntCreateFileInstrument({volume,synthSettings,onError}){
   panel:synthPanel,onPatch:applySynthPatch,preview:previewSynth,onPresets:()=>sequence.refreshTones()
  });
  const sequence=ntCreateSongSequencer({
-  panel:seqPanel,tones:()=>[...instruments.map(option=>({id:'inst:'+option.value,name:option.textContent})),...synth.tones()],
+  panel:seqPanel,padBar:$('ntvi-pads'),arpButton:$('ntvi-live-arp'),releaseKeys:releaseAll,
+  playArpNote,tones:()=>[...instruments.map(option=>({id:'inst:'+option.value,name:option.textContent})),...synth.tones()],
   onTone:applySongTone,playNote:playSequenceNote,onStart:prepareSequence,highlight:drawNote,noteName
  });
  window.ntSongSynthBackup=sequence.backup;
@@ -5424,17 +5554,27 @@ function ntCreateFileInstrument({volume,synthSettings,onError}){
   if(audioRoute.value==='files')void fileInstrument.prepare(tone,notes,patch);
   else ensureAudio();
  }
- function playSequenceNote(note,key){
+ function playSequenceNote(note,key,velocity=92){
   const {tone,patch}=sequenceVoice(key);
-  const voice=makeVoice(tone,note,92,patch);
+  const voice=makeVoice(tone,note,velocity,patch);
   return immediate=>{
    if(voice?.releaseTimed)voice.releaseTimed(immediate);
    else releaseAudioVoice(voice);
   };
  }
+ function playArpNote(note,inputs){
+  const velocity=Math.max(...inputs.map(input=>input.velocity));
+  const send=inputs.some(input=>isManual(input.source));
+  const release=inputs.some(input=>input.sound)?playSequenceNote(note,'',velocity):null;
+  if(send)midi.send(0x90,note,velocity);
+  return immediate=>{
+   if(send)midi.send(0x80,note,0);
+   release?.(immediate);
+  };
+ }
  function down(note,source,velocity,sound=midi.monitor()){
   if(!Number.isInteger(note)||note<0||note>127)return;
-  if(isSequenceInput(source)&&sequence.key(note,source,true))return;
+  if(isSequenceInput(source)&&sequence.key(note,source,true,velocity,sound))return;
   const pad=preset==='drums'?ntDrumPads.get(note):null;
   if(preset==='drums'&&!pad)return;
   let held=active.get(note);
@@ -5704,6 +5844,7 @@ function ntCreateFileInstrument({volume,synthSettings,onError}){
   if(status===0x90&&velocity>0)down(note,source,velocity,sound);
   else if(status===0x80||(status===0x90&&velocity===0))up(note,source);
   else if(status===0xb0&&[120,123].includes(note)){
+   sequence.releaseSource(source);
    for(const held of active.keys())up(held,source);
   }
  }
@@ -5925,6 +6066,7 @@ function ntCreateFileInstrument({volume,synthSettings,onError}){
    standaloneTone=event.target.value;
    try{localStorage.setItem('cifras-timbre-controlador-v1',standaloneTone)}catch{}
   }
+  sequence.clearPad();
   selectInstrument(event.target.value,true);
  });
  $('ntvi-volume').addEventListener('input',e=>{fileInstrument.updateVolume();if(master)master.gain.setTargetAtTime(Number(e.target.value)/100,audio.currentTime,0.015)});

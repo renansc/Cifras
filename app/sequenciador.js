@@ -1,15 +1,53 @@
-/* NT_CIFRAS_SONG_SEQUENCER_V1 */
-function ntCreateSongSequencer({panel,tones,onTone,playNote,onStart,highlight,noteName}){
+/* NT_CIFRAS_PRESET_PADS_V1 */
+function ntCreateSongSequencer({panel,padBar,arpButton,tones,onTone,playNote,playArpNote,onStart,releaseKeys,highlight,noteName}){
  const $=key=>panel.querySelector('#ntvi-seq-'+key);
  const storageKey='cifras-sequencias-v1';
- const defaults={openingTone:'',sequenceTone:'',mode:'steps',bpm:110,division:2,direction:'up',steps:'',repeat:true};
+ const padCount=4;
+ const readPads=raw=>Array.from({length:padCount},(_,index)=>{
+  const pad=raw?.[index];
+  return {tone:typeof pad?.tone==='string'?pad.tone.slice(0,60):'',arp:pad?.arp===true};
+ });
+ const defaults={pads:readPads(),openingTone:'',sequenceTone:'',mode:'steps',bpm:110,division:2,direction:'up',steps:'',repeat:true};
  const tracks=new Map();
  const pressed=new Map();
  const fields=['openingTone','sequenceTone','mode','bpm','division','direction','steps','repeat'];
  let songId='',data={...defaults},run=null,index=0,nextAt=0,tickTimer=0,gateTimer=0,release=null,recording=false;
 
+ let activePad=-1,liveArp=false;
+ const pads=Array.from({length:padCount},(_,index)=>{
+  const label='Pad '+(index+1);
+  const button=document.createElement('button');
+  button.type='button';
+  button.addEventListener('click',()=>selectPad(index));
+  padBar.append(button);
+
+  const row=document.createElement('div');
+  row.className='ntvi-network-row';
+  const toneLabel=document.createElement('label'),arpLabel=document.createElement('label');
+  const select=document.createElement('select'),arp=document.createElement('input');
+  select.setAttribute('aria-label',label);
+  arp.type='checkbox';
+  arp.setAttribute('aria-label','Arpejador do '+label);
+  toneLabel.append(label,select);
+  arpLabel.append(arp,'Arpejador');
+  row.append(toneLabel,arpLabel);
+  panel.querySelector('#ntvi-pad-settings').append(row);
+  select.addEventListener('change',()=>{
+   updatePad(index,{tone:select.value});
+   if(activePad===index){
+    if(select.value)selectPad(index);
+    else clearPad();
+   }
+  });
+  arp.addEventListener('change',()=>{
+   updatePad(index,{arp:arp.checked});
+   if(activePad===index)setLiveArp(arp.checked);
+  });
+  return {label,button,select,arp};
+ });
+
  function sanitize(raw){
-  const patch={...defaults};
+  const patch={...defaults,pads:readPads(raw?.pads)};
   for(const key of ['openingTone','sequenceTone','steps']){
    if(typeof raw?.[key]==='string')patch[key]=raw[key].slice(0,key==='steps'?280:60);
   }
@@ -40,21 +78,63 @@ function ntCreateSongSequencer({panel,tones,onTone,playNote,onStart,highlight,no
  }
  function refreshTones(){
   const options=tones();
-  for(const [key,label] of [['openingTone','Piano suave (padrão)'],['sequenceTone','Mesmo timbre do teclado']]){
-   const select=$(key);
+  function fill(select,label,value){
    select.replaceChildren(new Option(label,''),...options.map(item=>new Option(item.name,item.id)));
-   if(data[key]&&!options.some(item=>item.id===data[key])){
-    const missing=new Option('Timbre ausente · '+data[key].split(':').slice(1).join(':'),data[key]);
+   if(value&&!options.some(item=>item.id===value)){
+    const missing=new Option('Timbre ausente · '+value.split(':').slice(1).join(':'),value);
     missing.disabled=true;
     select.add(missing);
    }
-   select.value=data[key];
+   select.value=value;
   }
+  fill($('openingTone'),'Primeiro pad ou piano',data.openingTone);
+  fill($('sequenceTone'),'Mesmo timbre do teclado',data.sequenceTone);
+  pads.forEach(({label,button,select,arp},index)=>{
+   const slot=data.pads[index];
+   const tone=options.find(item=>item.id===slot.tone);
+   fill(select,'Escolher timbre',slot.tone);
+   arp.checked=slot.arp;
+   arp.disabled=!tone;
+   button.disabled=!tone;
+   button.textContent=label+' · '+(tone?.name||(slot.tone?'Ausente':'Vazio'));
+   button.title=button.textContent;
+  });
+  displaySelection();
  }
+ function displaySelection(){
+  pads.forEach(({button},index)=>button.setAttribute('aria-pressed',String(index===activePad&&!button.disabled)));
+ }
+ function updatePad(index,change){
+  save({...data,pads:data.pads.map((pad,i)=>i===index?{...pad,...change}:pad)});
+  refreshTones();
+ }
+ function arm(value){
+  liveArp=value;
+  arpButton.setAttribute('aria-pressed',String(value));
+ }
+ function setLiveArp(value){
+  releaseKeys();
+  arm(value);
+ }
+ function clearPad(){
+  activePad=-1;
+  setLiveArp(false);
+  displaySelection();
+ }
+ function selectPad(index){
+  const slot=data.pads[index];
+  if(!slot?.tone||pads[index].button.disabled)return;
+  onTone(slot.tone);
+  activePad=index;
+  arm(slot.arp);
+  displaySelection();
+ }
+ arpButton.addEventListener('click',()=>{
+  setLiveArp(!liveArp);
+  if(activePad>=0)updatePad(activePad,{arp:liveArp});
+ });
  function refreshMode(){
-  const arp=data.mode==='arp';
-  $('step-options').hidden=arp;
-  $('arp-options').hidden=!arp;
+  $('step-options').hidden=data.mode==='arp';
  }
  function refresh(){
   refreshTones();
@@ -118,7 +198,7 @@ function ntCreateSongSequencer({panel,tones,onTone,playNote,onStart,highlight,no
  }
  function tick(){
   if(!run)return;
-  const arp=run.mode==='arp';
+  const arp=run.mode!=='steps';
   const notes=arp?[...pressed.keys()].sort((a,b)=>a-b):run.notes;
   if(!notes.length)return;
   if(arp&&run.direction==='down')notes.reverse();
@@ -127,7 +207,9 @@ function ntCreateSongSequencer({panel,tones,onTone,playNote,onStart,highlight,no
   const step=index++%notes.length;
   $('position').textContent=arp?noteName(notes[step]):'Passo '+(step+1)+' de '+notes.length;
   release?.();
-  release=notes[step]===null?null:playNote(notes[step],run.sequenceTone);
+  const note=notes[step];
+  if(run.mode==='live')release=playArpNote(note,[...pressed.get(note).values()]);
+  else release=note===null?null:playNote(note,run.sequenceTone);
   clearTimeout(gateTimer);
   gateTimer=setTimeout(()=>{release?.();release=null},run.period*.72);
   nextAt=Math.max(nextAt+run.period,performance.now()+20);
@@ -142,6 +224,7 @@ function ntCreateSongSequencer({panel,tones,onTone,playNote,onStart,highlight,no
    $('status').textContent='Adicione pelo menos uma nota.';
    return;
   }
+  arm(false);
   onStart(data.sequenceTone,notes.filter(note=>note!==null));
   setRecording(false);
   run={...data,notes,period:60000/data.bpm/data.division};
@@ -161,46 +244,59 @@ function ntCreateSongSequencer({panel,tones,onTone,playNote,onStart,highlight,no
    save({...data,[key]:value});
    if(key==='mode')refreshMode();
    if(key==='bpm')input.value=data.bpm;
-   if(key==='openingTone')onTone(data.openingTone);
+   if(key==='openingTone')onTone(openingPreset());
   });
  }
- $('play').addEventListener('click',()=>run?stop():start());
+ $('play').addEventListener('click',()=>run&&run.mode!=='live'?stop():start());
  $('record').addEventListener('click',()=>{
   const next=!recording;
   if(run)stop();
+  if(next){releaseKeys();arm(false)}
   setRecording(next);
   $('status').textContent=next?'Toque as notas na ordem desejada.':'';
  });
  $('rest').addEventListener('click',()=>appendStep('-'));
 
+ function openingPreset(){
+  const index=data.pads.findIndex((slot,i)=>!pads[i].button.disabled&&(!data.openingTone||slot.tone===data.openingTone));
+  activePad=index;
+  arm(index>=0&&data.pads[index].arp);
+  displaySelection();
+  return data.openingTone||data.pads[index]?.tone||'';
+ }
+ function releaseInput(note,source){
+  const sources=pressed.get(note);
+  if(!sources?.delete(source))return;
+  if(!sources.size){pressed.delete(note);highlight(note,false)}
+  if(!pressed.size){silence();$('position').textContent=''}
+ }
  return {
   setSong(id,title=''){
    stop();
    songId=id;
    data=tracks.get(id)||{...defaults};
+   padBar.hidden=!id;
    $('song').textContent=title;
    refresh();
-   return data.openingTone;
+   return openingPreset();
   },
-  key(note,source,down){
-   if(!songId)return false;
+  key(note,source,down,velocity,sound){
    if(down&&recording)appendStep(noteName(note));
-   if(run?.mode!=='arp')return false;
+   if(down&&liveArp&&!run){
+    run={...data,mode:'live',period:60000/data.bpm/data.division};
+   }
+   if(run?.mode!=='live'&&run?.mode!=='arp')return false;
    if(down){
     const first=!pressed.size;
-    if(!pressed.has(note))pressed.set(note,new Set());
-    pressed.get(note).add(source);
+    if(!pressed.has(note))pressed.set(note,new Map());
+    pressed.get(note).set(source,{source,velocity,sound});
     highlight(note,true);
     if(first){index=0;nextAt=performance.now();tick()}
-   }else{
-    const sources=pressed.get(note);
-    sources?.delete(source);
-    if(!sources?.size){pressed.delete(note);highlight(note,false)}
-    if(!pressed.size){silence();$('position').textContent=''}
-   }
+   }else releaseInput(note,source);
    return true;
   },
-  refreshTones,stop,backup,
+  releaseSource(source){for(const note of pressed.keys())releaseInput(note,source)},
+  refreshTones,clearPad,stop,backup,
   stopRecording(){if(recording)setRecording(false)},
   restore(raw){
    if(!raw||typeof raw!=='object'||Array.isArray(raw))return;

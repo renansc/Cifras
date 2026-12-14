@@ -54,6 +54,20 @@ async function atualizarDrive(silent=false){
   for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('nanotech_note_'))localStorage.removeItem(k);}
   for(const [k,v] of Object.entries(x.notes||{}))if(k.startsWith('nanotech_note_')&&ids.has(k.slice(14)))localStorage.setItem(k,v);
   if(x.settings){
+   if(x.date && (x.settings.synth || x.settings.songSynth) && localStorage.getItem('nt_timbres_publicados_v1')!==x.date){
+    if(document.readyState==='loading')await new Promise(resolve=>document.addEventListener('DOMContentLoaded',resolve,{once:true}));
+    const published=x.settings.synth;
+    if(Array.isArray(published?.presets)){
+     const local=JSON.parse(localStorage.getItem('cifras-synth-v1')||'null');
+     const presets=local?.presets||[];
+     const missing=published.presets.filter(item=>!presets.some(existing=>existing.name===item.name));
+     if(missing.length)window.ntRestoreSynth({...(local||published),presets:[...presets,...missing]});
+    }
+    const songs=window.ntSongSynthBackup()||{};
+    const missing=Object.entries(x.settings.songSynth||{}).filter(([id])=>ids.has(id)&&!Object.hasOwn(songs,id));
+    if(missing.length)window.ntRestoreSongSynth(Object.fromEntries(missing));
+    localStorage.setItem('nt_timbres_publicados_v1',x.date);
+   }
    if(x.settings.font)localStorage.palco_fonte=x.settings.font;
    if(x.settings.theme)localStorage.palco_tema=x.settings.theme;
   }

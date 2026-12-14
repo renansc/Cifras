@@ -403,25 +403,32 @@ depois que o aplicativo é carregado.
 
 ### Timbres e sequenciador por cifra
 
-Abra a música e use **Áudio > Instrumento > Sequenciador**. Em **Timbre ao
-abrir**, escolha um timbre salvo ou um instrumento. O Cifras aplica essa
-preferência quando você abre o instrumento da cifra ou muda de música com
-ele aberto. O controlador do menu principal mantém sua própria seleção.
+Abra a música e entre em **Áudio > Instrumento > Sequenciador**. Escolha
+um instrumento ou um preset de synth para cada um dos quatro pads. Por
+exemplo, associe piano ao pad 1 para a introdução, cordas ao 2 para o verso
+e um lead ao 3 para o solo. Feche o painel de configuração. Os pads ficam
+acima do teclado e um toque seleciona o timbre indicado para as próximas
+notas. O pad selecionado fica destacado. Você pode deixar pads vazios.
 
-Em **Timbre da sequência**, escolha o som do segundo instrumento. No modo
-**Sequência**, digite até 32 passos como C4 E4 G4 - ou toque em **Gravar pelas
-teclas** para inserir notas pelo teclado virtual ou pela entrada MIDI. O
-hífen e o botão **Adicionar pausa** inserem um silêncio de um passo. Escolha
-BPM, divisão e se deseja repetir. Use **Tocar** e toque sobre a sequência
-com o timbre principal. No modo **Arpejador**, toque em **Tocar** e segure
-um acorde. O andamento e a ordem determinam como as notas pressionadas são tocadas
-uma por vez com o timbre escolhido para a sequência.
+Marque **Arpejador** nos pads que precisam dele. Ao escolher um desses pads,
+segure um acorde para ouvir suas notas em sequência com o timbre do pad.
+**BPM**, **Divisão** e **Ordem** valem para a música. O botão **Arpejador**
+junto ao seletor de timbre também permite ligar ou desligar o efeito enquanto
+toca. Com um pad selecionado, essa escolha fica salva nele. No instrumento
+aberto pelo menu principal, o botão atua sobre o timbre atual.
 
-A sequência usa o sintetizador interno, inclusive na rota **Compatibilidade
-com fone**. Ela para ao trocar de cifra, fechar o instrumento ou sair do
-app. O **Backup** JSON inclui timbres salvos, preferências por cifra e as
-sequências criadas. **Restaurar** mantém esses vínculos ao migrar o backup
-para outro dispositivo.
+Cada cifra guarda seus quatro pads neste navegador. **Timbre ao abrir**
+define o som inicial. Se ficar em **Primeiro pad ou piano**, o instrumento
+abre com o primeiro pad configurado e usa piano quando todos estão vazios.
+O **Backup** e o **Restaurar** incluem os pads, o arpejo de cada pad, os
+timbres salvos e as sequências de notas.
+
+Para tocar um acompanhamento, expanda **Sequência de notas**, escolha o
+timbre e digite até 32 passos, como `C4 E4 G4 -`. **Gravar pelas teclas**
+captura as notas do teclado virtual ou da entrada MIDI. O hífen ou
+**Adicionar pausa** insere um silêncio. Use **Tocar** para iniciar. O modo
+**Arpejador** desse acompanhamento usa o timbre da sequência. A troca de pad
+encerra o acompanhamento e libera as notas do timbre anterior.
 
 ### Contrabaixo elétrico
 
@@ -519,6 +526,8 @@ o navegador consulta o JSON mais recente e sincroniza os repertórios; a opção
 **Manutenção > Atualizar** permite repetir a consulta sem fechar a página.
 A sincronização automática tenta preservar uma cópia local antes de substituir
 os dados existentes. Edite o JSON no GitHub, aguarde o deploy e recarregue o site.
+
+Ao receber uma nova edição do catálogo, o site também importa os presets e as configurações por cifra que faltam neste navegador. Um preset de mesmo nome ou uma cifra já configurada conserva os ajustes locais.
 
 ### Vídeos do YouTube
 

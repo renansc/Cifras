@@ -745,7 +745,34 @@ async function checkSongSequencer(browser){
  assert.equal(await preset.inputValue(),'piano');
  await page.locator('#ntvi-seq-toggle').click();
  const toolbar=page.getByRole('region',{name:'Timbres da cifra e sequenciador'});
+ const buttons=page.getByRole('group',{name:'Pads de timbre da cifra'}).getByRole('button');
+ const arp=page.locator('#ntvi-live-arp');
+ assert.equal(await buttons.count(),4);
+ assert.ok(await buttons.nth(3).isDisabled());
+ const assignments=['saved:Baixo para cifra','inst:strings','factory:2','saved:Solo para cifra'];
+ for(const [index,value] of assignments.entries()){
+  await toolbar.getByLabel('Pad '+(index+1),{exact:true}).selectOption(value);
+ }
+ await toolbar.getByLabel('Arpejador do Pad 4').check();
+ await page.locator('#ntvi-seq-toggle').click();
+ for(const [index,tone] of ['synth','strings','synth','synth'].entries()){
+  await buttons.nth(index).click();
+  assert.equal(await preset.inputValue(),tone);
+  assert.equal(await buttons.nth(index).getAttribute('aria-pressed'),'true');
+  assert.equal(await arp.getAttribute('aria-pressed'),String(index===3));
+ }
+ assert.equal(await page.locator('#ntvi-synth-presets').inputValue(),assignments[3]);
+ await pointer(page,60,68,'pointerdown');
+ await pointer(page,64,69,'pointerdown');
+ await page.waitForFunction(()=>document.querySelector('#ntvi-seq-position').textContent==='E4');
+ await buttons.first().click();
+ await pointer(page,60,68,'pointerup');
+ await pointer(page,64,69,'pointerup');
+ assert.equal(await arp.getAttribute('aria-pressed'),'false');
+ assert.equal(await page.locator('#ntvi-seq-position').textContent(),'');
+ await page.locator('#ntvi-seq-toggle').click();
  await toolbar.getByLabel('Timbre ao abrir').selectOption('saved:Baixo para cifra');
+ await toolbar.getByText('Sequência de notas',{exact:true}).click();
  await toolbar.getByLabel('Timbre da sequência').selectOption('saved:Solo para cifra');
  assert.equal(await preset.inputValue(),'synth');
  assert.equal(await page.locator('#ntvi-synth-presets').inputValue(),'saved:Baixo para cifra');
@@ -790,6 +817,7 @@ async function checkSongSequencer(browser){
  await page.getByRole('button',{name:'Próxima',exact:true}).click();
  assert.equal(await preset.inputValue(),'piano');
  assert.equal(await page.locator('#ntvi-seq-song').textContent(),'Sequência 1');
+ assert.equal(await page.locator('#ntvi-pads button:enabled').count(),0);
  await page.getByRole('button',{name:'Anterior',exact:true}).click();
  assert.equal(await preset.inputValue(),'synth');
  assert.equal(await page.locator('#ntvi-synth-presets').inputValue(),'saved:Baixo para cifra');
@@ -798,12 +826,31 @@ async function checkSongSequencer(browser){
  assert.equal(patch.openingTone,'saved:Baixo para cifra');
  assert.equal(patch.sequenceTone,'saved:Solo para cifra');
  assert.equal(patch.mode,'arp');
+ assert.deepEqual(patch.pads,assignments.map((tone,index)=>({tone,arp:index===3})));
+ await page.evaluate(()=>window.ntRestoreSongSynth({'seq-test-a':{pads:[
+  {tone:'inst:pluck',arp:true},{tone:'saved:Ausente',arp:true}
+ ]}}));
+ assert.equal(await preset.inputValue(),'pluck');
+ assert.equal(await arp.getAttribute('aria-pressed'),'true');
+ assert.ok(await buttons.nth(1).isDisabled());
+ await arp.click();
+ assert.equal(await page.evaluate(()=>window.ntSongSynthBackup()['seq-test-a'].pads[0].arp),false);
+ await page.evaluate(()=>window.ntRestoreSongSynth({'seq-test-a':{openingTone:'inst:grand',steps:'C4'}}));
+ assert.equal(await preset.inputValue(),'grand');
+ assert.ok(await buttons.first().isDisabled());
 
  await page.locator('#ntvi-close').click();
  await page.getByRole('button',{name:'Voltar',exact:true}).click();
  await page.getByRole('button',{name:'Instrumento MIDI',exact:true}).click();
  assert.equal(await preset.inputValue(),'organ');
  assert.equal(await page.locator('#ntvi-seq-toggle').isVisible(),false);
+ await arp.click();
+ await pointer(page,60,80,'pointerdown');
+ await pointer(page,64,81,'pointerdown');
+ await page.waitForFunction(()=>document.querySelector('#ntvi-seq-position').textContent==='E4');
+ await pointer(page,60,80,'pointerup');
+ await pointer(page,64,81,'pointerup');
+ assert.equal(await page.locator('#ntvi-seq-position').textContent(),'');
  assert.deepEqual(errors,[]);
  await context.close();
 }

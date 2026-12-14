@@ -5,7 +5,7 @@ target = Path("saida/NanotechSoft-Cifras.html")
 html = target.read_text(encoding="utf-8")
 
 MARK = "NT_CIFRAS_VIRTUAL_INSTRUMENT_V1"
-if MARK in html and "NT_CIFRAS_SONG_SEQUENCER_V1" in html:
+if MARK in html and "NT_CIFRAS_PRESET_PADS_V1" in html:
     print("Instrumento virtual já aplicado.")
     raise SystemExit(0)
 if MARK in html:
@@ -111,6 +111,13 @@ css = r"""
 #ntvi-synth-panel[hidden],#ntvi-synth-toggle[hidden],#ntvi-seq-panel [hidden],#ntvi-seq-panel[hidden],#ntvi-seq-toggle[hidden]{display:none}
 #ntvi-seq-panel{flex:0 1 auto;min-height:0;max-height:52%;overflow:auto;overscroll-behavior:contain;padding:7px 8px;background:#101f16;border:1px solid #55715b;border-radius:8px;display:grid;gap:6px}
 #nt-vi-panel #ntvi-seq-panel:not([hidden]) ~ .ntvi-keyboard-wrap{min-height:56px}
+#nt-vi-panel .ntvi-head,#nt-vi-panel .ntvi-controls,#nt-vi-panel .ntvi-effects,#ntvi-pads{flex-shrink:0}
+#ntvi-pads:not([hidden]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#ntvi-pads button{min-height:34px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ntvi-pads button:disabled{opacity:.55}
+#ntvi-pads button[aria-pressed=true],#nt-vi-panel #ntvi-live-arp[aria-pressed=true]{background:#b8ff56;color:#102013}
+#ntvi-pad-settings{display:grid;gap:4px}
+#ntvi-pad-settings select{min-width:0}
 #ntvi-seq-panel strong,#ntvi-seq-position{color:#c4ef9a}
 #ntvi-seq-panel select{max-width:min(50vw,250px)}
 #ntvi-seq-panel .ntvi-seq-options{display:grid;gap:5px}
@@ -164,6 +171,7 @@ panel = r"""
      <option value="synth">Sintetizador editável</option>
     </select>
    </label>
+   <button type="button" id="ntvi-live-arp" aria-pressed="false">Arpejador</button>
    <button type="button" id="ntvi-synth-toggle" aria-controls="ntvi-synth-panel" aria-expanded="false" hidden>Editar synth</button>
    <button type="button" id="ntvi-instrument-view" hidden>Mostrar teclas</button>
    <div class="ntvi-neck-scroll" id="ntvi-neck-scroll" aria-label="Navegar pelo braço" hidden>
@@ -175,6 +183,7 @@ panel = r"""
    <label>VOLUME <input type="range" id="ntvi-volume" min="0" max="100" value="70"></label>
    <strong class="ntvi-harmony" id="ntvi-harmony-name" role="status" aria-atomic="true"></strong>
   </div>
+  <div id="ntvi-pads" role="group" aria-label="Pads de timbre da cifra" hidden></div>
   <div class="ntvi-effects">
    <label>REVERB <input type="range" id="ntvi-reverb" min="0" max="100" value="22"></label>
    <label>CHORUS <input type="range" id="ntvi-chorus" min="0" max="100" value="12"></label>
@@ -208,14 +217,19 @@ panel = r"""
   </section>
   <section id="ntvi-seq-panel" aria-label="Timbres da cifra e sequenciador" hidden>
    <strong id="ntvi-seq-song"></strong>
+   <div id="ntvi-pad-settings"></div>
    <div class="ntvi-network-row">
     <label>Timbre ao abrir <select id="ntvi-seq-openingTone"></select></label>
-    <label>Timbre da sequência <select id="ntvi-seq-sequenceTone"></select></label>
    </div>
    <div class="ntvi-network-row">
-    <label>Modo <select id="ntvi-seq-mode"><option value="steps">Sequência</option><option value="arp">Arpejador</option></select></label>
     <label>BPM <input type="number" id="ntvi-seq-bpm" min="35" max="240" value="110"></label>
     <label>Divisão <select id="ntvi-seq-division"><option value="1">Semínimas</option><option value="2">Colcheias</option><option value="4">Semicolcheias</option></select></label>
+    <label>Ordem <select id="ntvi-seq-direction"><option value="up">Crescente</option><option value="down">Decrescente</option><option value="bounce">Sobe e desce</option></select></label>
+   </div>
+   <details><summary>Sequência de notas</summary>
+   <div class="ntvi-network-row">
+    <label>Timbre da sequência <select id="ntvi-seq-sequenceTone"></select></label>
+    <label>Modo <select id="ntvi-seq-mode"><option value="steps">Sequência</option><option value="arp">Arpejador</option></select></label>
     <button type="button" id="ntvi-seq-play">Tocar</button>
     <output id="ntvi-seq-position" aria-live="off"></output>
    </div>
@@ -227,9 +241,7 @@ panel = r"""
      <label><input type="checkbox" id="ntvi-seq-repeat"> Repetir</label>
     </div>
    </div>
-   <div id="ntvi-seq-arp-options" hidden>
-    <label>Ordem <select id="ntvi-seq-direction"><option value="up">Crescente</option><option value="down">Decrescente</option><option value="bounce">Sobe e desce</option></select></label>
-   </div>
+   </details>
    <small id="ntvi-seq-status" role="status"></small>
   </section>
   <!-- NT_CIFRAS_MIDI_PANEL -->
@@ -272,7 +284,8 @@ js = r"""
   panel:synthPanel,onPatch:applySynthPatch,preview:previewSynth,onPresets:()=>sequence.refreshTones()
  });
  const sequence=ntCreateSongSequencer({
-  panel:seqPanel,tones:()=>[...instruments.map(option=>({id:'inst:'+option.value,name:option.textContent})),...synth.tones()],
+  panel:seqPanel,padBar:$('ntvi-pads'),arpButton:$('ntvi-live-arp'),releaseKeys:releaseAll,
+  playArpNote,tones:()=>[...instruments.map(option=>({id:'inst:'+option.value,name:option.textContent})),...synth.tones()],
   onTone:applySongTone,playNote:playSequenceNote,onStart:prepareSequence,highlight:drawNote,noteName
  });
  window.ntSongSynthBackup=sequence.backup;
@@ -580,17 +593,27 @@ js = r"""
   if(audioRoute.value==='files')void fileInstrument.prepare(tone,notes,patch);
   else ensureAudio();
  }
- function playSequenceNote(note,key){
+ function playSequenceNote(note,key,velocity=92){
   const {tone,patch}=sequenceVoice(key);
-  const voice=makeVoice(tone,note,92,patch);
+  const voice=makeVoice(tone,note,velocity,patch);
   return immediate=>{
    if(voice?.releaseTimed)voice.releaseTimed(immediate);
    else releaseAudioVoice(voice);
   };
  }
+ function playArpNote(note,inputs){
+  const velocity=Math.max(...inputs.map(input=>input.velocity));
+  const send=inputs.some(input=>isManual(input.source));
+  const release=inputs.some(input=>input.sound)?playSequenceNote(note,'',velocity):null;
+  if(send)midi.send(0x90,note,velocity);
+  return immediate=>{
+   if(send)midi.send(0x80,note,0);
+   release?.(immediate);
+  };
+ }
  function down(note,source,velocity,sound=midi.monitor()){
   if(!Number.isInteger(note)||note<0||note>127)return;
-  if(isSequenceInput(source)&&sequence.key(note,source,true))return;
+  if(isSequenceInput(source)&&sequence.key(note,source,true,velocity,sound))return;
   const pad=preset==='drums'?ntDrumPads.get(note):null;
   if(preset==='drums'&&!pad)return;
   let held=active.get(note);
@@ -860,6 +883,7 @@ js = r"""
   if(status===0x90&&velocity>0)down(note,source,velocity,sound);
   else if(status===0x80||(status===0x90&&velocity===0))up(note,source);
   else if(status===0xb0&&[120,123].includes(note)){
+   sequence.releaseSource(source);
    for(const held of active.keys())up(held,source);
   }
  }
@@ -1081,6 +1105,7 @@ js = r"""
    standaloneTone=event.target.value;
    try{localStorage.setItem('cifras-timbre-controlador-v1',standaloneTone)}catch{}
   }
+  sequence.clearPad();
   selectInstrument(event.target.value,true);
  });
  $('ntvi-volume').addEventListener('input',e=>{fileInstrument.updateVolume();if(master)master.gain.setTargetAtTime(Number(e.target.value)/100,audio.currentTime,0.015)});
