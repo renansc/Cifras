@@ -604,7 +604,17 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 #nt-vi-panel .ntvi-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:nowrap;color:#aebfb1;font-size:9px;min-height:14px}
 @media(max-width:600px){#nt-vi-panel .ntvi-shell{padding:5px 5px 3px;gap:2px}#nt-vi-panel .ntvi-title{font-size:11px}#nt-vi-panel .ntvi-head{min-height:25px}#nt-vi-panel .ntvi-controls{gap:4px;min-height:28px;flex-wrap:wrap}#nt-vi-panel .ntvi-harmony{flex:1 1 125px}#nt-vi-panel .ntvi-effects{gap:7px;min-height:19px}#nt-vi-panel .ntvi-effects label{font-size:8px}#nt-vi-panel .ntvi-effects input{width:48px}#nt-vi-panel button,#nt-vi-panel select{padding:5px 6px;font-size:9px}#nt-vi-panel label{font-size:9px;gap:3px}#nt-vi-panel input[type=range]{width:48px}#nt-vi-panel .ntvi-foot{font-size:8px}}
 @media(max-height:420px){#nt-vi-panel .ntvi-foot{display:none}#nt-vi-panel .ntvi-head{min-height:22px}#nt-vi-panel .ntvi-controls{min-height:24px}}
-#ntvi-synth-panel[hidden],#ntvi-synth-toggle[hidden]{display:none}
+#ntvi-synth-panel[hidden],#ntvi-synth-toggle[hidden],#ntvi-seq-panel [hidden],#ntvi-seq-panel[hidden],#ntvi-seq-toggle[hidden]{display:none}
+#ntvi-seq-panel{flex:0 1 auto;min-height:0;max-height:52%;overflow:auto;overscroll-behavior:contain;padding:7px 8px;background:#101f16;border:1px solid #55715b;border-radius:8px;display:grid;gap:6px}
+#nt-vi-panel #ntvi-seq-panel:not([hidden]) ~ .ntvi-keyboard-wrap{min-height:56px}
+#ntvi-seq-panel strong,#ntvi-seq-position{color:#c4ef9a}
+#ntvi-seq-panel select{max-width:min(50vw,250px)}
+#ntvi-seq-panel .ntvi-seq-options{display:grid;gap:5px}
+#ntvi-seq-panel input[type=text],#ntvi-seq-panel input[type=number]{min-width:0;background:#07100d;color:#f4fff4;border:1px solid #66836b;border-radius:6px;padding:6px}
+#ntvi-seq-panel input[type=number]{width:6.5ch}
+#ntvi-seq-panel input[type=text]{flex:1;font-family:monospace}
+#ntvi-seq-record[aria-pressed=true]{background:#b8ff56;color:#102013}
+#ntvi-seq-status,#ntvi-seq-position{font-size:11px}
 #ntvi-synth-panel{flex:0 1 auto;min-height:0;max-height:50%;overflow:auto;overscroll-behavior:contain;padding:6px 8px;background:#101f16;border:1px solid #55715b;border-radius:8px}
 #nt-vi-panel #ntvi-synth-panel:not([hidden]) ~ .ntvi-keyboard-wrap{min-height:56px}
 #ntvi-synth-panel form,#ntvi-synth-fields{display:grid;gap:6px}
@@ -1630,7 +1640,7 @@ function load(){
 }
 function save(){try{localStorage.setItem(K,JSON.stringify(db))}catch(e){alert("Armazenamento cheio. Exporte seu backup antes de continuar. Nenhum dado antigo foi apagado automaticamente.");throw e}}
 function song(id){return db.songs.find(x=>x.id===id)}function R(id){return db.reps.find(x=>x.id===id)}
-function view(id){document.querySelectorAll(".view").forEach(x=>x.classList.remove("on"));$(id).classList.add("on");$("stage").classList.remove("on");$("shell").style.display="block";window.ntCloseStagePanel?.();window.ntRememberStageView?.()}
+function view(id){document.querySelectorAll(".view").forEach(x=>x.classList.remove("on"));$(id).classList.add("on");$("stage").classList.remove("on");$("shell").style.display="block";window.ntCloseStagePanel?.();window.ntCloseSongController?.();window.ntRememberStageView?.()}
 function limparOrfaos(){const usados=new Set(db.reps.flatMap(r=>r.songs||[]));const removidos=db.songs.filter(s=>!usados.has(s.id));if(!removidos.length)return 0;const ids=new Set(removidos.map(s=>String(s.id)));db.songs=db.songs.filter(s=>!ids.has(String(s.id)));ids.forEach(id=>{selectedSongIds.delete(id);localStorage.removeItem("nanotech_note_"+id)});return removidos.length}
 function limpezaSegura(){const usados=new Set(db.reps.flatMap(r=>r.songs||[]));const qtd=db.songs.filter(s=>!usados.has(s.id)).length;if(!qtd)return alert("Nenhuma cifra sem repertório encontrada.");if(!confirm("Excluir "+qtd+" cifras que não pertencem a nenhum repertório? Faça backup antes. Esta ação não pode ser desfeita."))return;limparOrfaos();save();library();alert(qtd+" cifras removidas. Exporte um novo backup para verificar a redução.")}
 function visibleSongs(){const q=($("libq")?.value||"").toLowerCase();return db.songs.filter(s=>(s.title+" "+s.artist+" "+s.key).toLowerCase().includes(q))}
@@ -1698,6 +1708,7 @@ function stage(id,rid){
  renderStageChart(song(id));
  reading.scrollTop=0;
  reading.focus({preventScroll:true});
+ window.ntControllerSongChanged?.(id);
  window.ntRememberStageView?.();
 }
 function renderStageChart(s){
@@ -1749,7 +1760,7 @@ function importtxt(){
   }catch(e){alert("Erro ao importar: "+e.message)}
  };rd.readAsText(f)};inp.click()
 }
-function backup(){let n={};const ids=new Set(db.songs.map(s=>String(s.id)));for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i);if(k&&k.startsWith("nanotech_note_")&&ids.has(k.slice(14)))n[k]=localStorage.getItem(k)}let x={app:"NanotechSoft-Cifras",version:7,date:new Date().toISOString(),db,notes:n,settings:{font:localStorage.palco_fonte||"19",theme:localStorage.palco_tema||"light",synth:window.ntSynthBackup?.()}},b=new Blob([JSON.stringify(x)],{type:"application/json"}),a=document.createElement("a"),url=URL.createObjectURL(b);a.href=url;a.download="backup_NanotechSoft-Cifras_v7.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}
+function backup(){let n={};const ids=new Set(db.songs.map(s=>String(s.id)));for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i);if(k&&k.startsWith("nanotech_note_")&&ids.has(k.slice(14)))n[k]=localStorage.getItem(k)}let x={app:"NanotechSoft-Cifras",version:7,date:new Date().toISOString(),db,notes:n,settings:{font:localStorage.palco_fonte||"19",theme:localStorage.palco_tema||"light",synth:window.ntSynthBackup?.(),songSynth:window.ntSongSynthBackup?.()}},b=new Blob([JSON.stringify(x)],{type:"application/json"}),a=document.createElement("a"),url=URL.createObjectURL(b);a.href=url;a.download="backup_NanotechSoft-Cifras_v7.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}
 const NT_DATA_URL='/Cifras/Dados_App_Cifras.json';
 const NT_SYNC_KEY='nt_github_backup_last_applied_v1';
 async function atualizarDrive(silent=false){
@@ -1811,7 +1822,7 @@ async function atualizarDrive(silent=false){
   else console.warn('Falha na atualização do GitHub',e);
  }
 }
-function restore(){let i=document.createElement("input");i.type="file";i.accept=".json";i.onchange=()=>{if(!i.files||!i.files[0])return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(x.version!==7||!x.db||!Array.isArray(x.db.songs)||!Array.isArray(x.db.reps))throw Error("Backup incompatível ou incompleto");const old=db;db=x.db;try{save()}catch(e){db=old;return}const ids=new Set(db.songs.map(s=>String(s.id)));for(let j=localStorage.length-1;j>=0;j--){let k=localStorage.key(j);if(k&&k.startsWith("nanotech_note_"))localStorage.removeItem(k)}for(let [k,v] of Object.entries(x.notes||{})){if(k.startsWith("nanotech_note_")&&ids.has(k.slice(14))){try{localStorage.setItem(k,v)}catch(e){alert("Biblioteca importada, mas o espaço acabou ao importar anotações.");break}}}if(x.settings){try{localStorage.palco_fonte=x.settings.font||"19";localStorage.palco_tema=x.settings.theme||"light";window.ntRestoreSynth?.(x.settings.synth)}catch(e){}}selectedSongIds.clear();selectedRepIds.clear();reps();alert("Backup restaurado.")}catch(e){alert(e.message)}};r.readAsText(i.files[0])};i.click()}function closem(id){$(id).classList.remove("on")}load();setTimeout(applycols,0);if(localStorage.palco_tema==="dark")$("stage").classList.add("dark");reps();atualizarDrive(true);</script><script>(function(){
+function restore(){let i=document.createElement("input");i.type="file";i.accept=".json";i.onchange=()=>{if(!i.files||!i.files[0])return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(x.version!==7||!x.db||!Array.isArray(x.db.songs)||!Array.isArray(x.db.reps))throw Error("Backup incompatível ou incompleto");const old=db;db=x.db;try{save()}catch(e){db=old;return}const ids=new Set(db.songs.map(s=>String(s.id)));for(let j=localStorage.length-1;j>=0;j--){let k=localStorage.key(j);if(k&&k.startsWith("nanotech_note_"))localStorage.removeItem(k)}for(let [k,v] of Object.entries(x.notes||{})){if(k.startsWith("nanotech_note_")&&ids.has(k.slice(14))){try{localStorage.setItem(k,v)}catch(e){alert("Biblioteca importada, mas o espaço acabou ao importar anotações.");break}}}if(x.settings){try{localStorage.palco_fonte=x.settings.font||"19";localStorage.palco_tema=x.settings.theme||"light";window.ntRestoreSynth?.(x.settings.synth);window.ntRestoreSongSynth?.(x.settings.songSynth)}catch(e){}}selectedSongIds.clear();selectedRepIds.clear();reps();alert("Backup restaurado.")}catch(e){alert(e.message)}};r.readAsText(i.files[0])};i.click()}function closem(id){$(id).classList.remove("on")}load();setTimeout(applycols,0);if(localStorage.palco_tema==="dark")$("stage").classList.add("dark");reps();atualizarDrive(true);</script><script>(function(){
  const stageRoot=document.getElementById("stage");
  const controls=[...stageRoot.querySelectorAll("[data-stage-panel]")];
  const reading=document.getElementById("nt-chart-scroll");
@@ -2641,7 +2652,7 @@ window.addEventListener('load',()=>{ntApplyMode();if(ntMode==='normal')ntClose()
 
 <div id="nt-vi-panel" aria-label="Instrumento virtual">
  <section class="ntvi-shell">
-  <div class="ntvi-head"><span class="ntvi-title">♫ CONTROLADOR MIDI — CIFRAS</span><button type="button" id="ntvi-audio-enable">ATIVAR ÁUDIO</button><button type="button" id="ntvi-fullscreen">TELA CHEIA</button><button type="button" id="ntvi-audio-toggle" aria-controls="ntvi-audio-panel" aria-expanded="false">SAÍDA DE ÁUDIO</button><button type="button" id="ntvi-midi-toggle" aria-controls="ntvi-midi-panel" aria-expanded="false">MIDI</button><button type="button" id="ntvi-network-toggle">CONEXÃO WI-FI</button><button type="button" id="ntvi-close">FECHAR ✕</button></div>
+  <div class="ntvi-head"><span class="ntvi-title">♫ CONTROLADOR MIDI — CIFRAS</span><button type="button" id="ntvi-audio-enable">ATIVAR ÁUDIO</button><button type="button" id="ntvi-fullscreen">TELA CHEIA</button><button type="button" id="ntvi-audio-toggle" aria-controls="ntvi-audio-panel" aria-expanded="false">SAÍDA DE ÁUDIO</button><button type="button" id="ntvi-seq-toggle" aria-controls="ntvi-seq-panel" aria-expanded="false" hidden>Sequenciador</button><button type="button" id="ntvi-midi-toggle" aria-controls="ntvi-midi-panel" aria-expanded="false">MIDI</button><button type="button" id="ntvi-network-toggle">CONEXÃO WI-FI</button><button type="button" id="ntvi-close">FECHAR ✕</button></div>
   <div class="ntvi-controls">
    <label>TIMBRE
     <select id="ntvi-preset">
@@ -2702,6 +2713,32 @@ window.addEventListener('load',()=>{ntApplyMode();if(ntMode==='normal')ntClose()
     </div>
     <div id="ntvi-synth-fields"></div>
    </form>
+  </section>
+  <section id="ntvi-seq-panel" aria-label="Timbres da cifra e sequenciador" hidden>
+   <strong id="ntvi-seq-song"></strong>
+   <div class="ntvi-network-row">
+    <label>Timbre ao abrir <select id="ntvi-seq-openingTone"></select></label>
+    <label>Timbre da sequência <select id="ntvi-seq-sequenceTone"></select></label>
+   </div>
+   <div class="ntvi-network-row">
+    <label>Modo <select id="ntvi-seq-mode"><option value="steps">Sequência</option><option value="arp">Arpejador</option></select></label>
+    <label>BPM <input type="number" id="ntvi-seq-bpm" min="35" max="240" value="110"></label>
+    <label>Divisão <select id="ntvi-seq-division"><option value="1">Semínimas</option><option value="2">Colcheias</option><option value="4">Semicolcheias</option></select></label>
+    <button type="button" id="ntvi-seq-play">Tocar</button>
+    <output id="ntvi-seq-position" aria-live="off"></output>
+   </div>
+   <div class="ntvi-seq-options" id="ntvi-seq-step-options">
+    <label>Notas <input type="text" id="ntvi-seq-steps" placeholder="C4 E4 G4 -" maxlength="280" autocomplete="off" spellcheck="false"></label>
+    <div class="ntvi-network-row">
+     <button type="button" id="ntvi-seq-record" aria-pressed="false">Gravar pelas teclas</button>
+     <button type="button" id="ntvi-seq-rest">Adicionar pausa</button>
+     <label><input type="checkbox" id="ntvi-seq-repeat"> Repetir</label>
+    </div>
+   </div>
+   <div id="ntvi-seq-arp-options" hidden>
+    <label>Ordem <select id="ntvi-seq-direction"><option value="up">Crescente</option><option value="down">Decrescente</option><option value="bounce">Sobe e desce</option></select></label>
+   </div>
+   <small id="ntvi-seq-status" role="status"></small>
   </section>
   <section class="ntvi-network" id="ntvi-midi-panel" aria-label="Conexões MIDI">
  <div class="ntvi-network-row">
@@ -4305,7 +4342,7 @@ function ntCreateSynthVoice(audio,destination,frequency,velocity,patch){
  };
 }
 
-function ntCreateSynthEditor({panel,onPatch,preview}){
+function ntCreateSynthEditor({panel,onPatch,preview,onPresets}){
  const fieldArea=panel.querySelector('#ntvi-synth-fields');
  const select=panel.querySelector('#ntvi-synth-presets');
  const name=panel.querySelector('#ntvi-synth-name');
@@ -4316,10 +4353,12 @@ function ntCreateSynthEditor({panel,onPatch,preview}){
  const controls=new Map();
  const maxPresets=60;
  let state={presets:[],selected:'factory:0',draft:ntSynthFactory[0].patch};
+ let songSelection=null;
+ const current=()=>songSelection||state;
  const presetId=entry=>'saved:'+entry.name;
  const readName=value=>typeof value==='string'?value.trim().slice(0,48):'';
  const lookup=key=>key.startsWith('saved:')?state.presets.find(entry=>presetId(entry)===key)
-  :ntSynthFactory[Number(key.slice(8))];
+  :/^factory:[0-3]$/.test(key)?ntSynthFactory[Number(key.slice(8))]:undefined;
 
  function readState(data){
   if(!Array.isArray(data?.presets))return;
@@ -4365,10 +4404,10 @@ function ntCreateSynthEditor({panel,onPatch,preview}){
    controls.set(id,{input,value});
    input.addEventListener('input',()=>{
     const next=numeric?Number(input.value):input.value;
-    state.draft={...state.draft,[id]:next};
+    current().draft={...current().draft,[id]:next};
     if(value)value.textContent=next;
     message.textContent='';
-    onPatch(state.draft);
+    onPatch(current().draft);
    });
    input.addEventListener('change',persist);
   }
@@ -4383,23 +4422,25 @@ function ntCreateSynthEditor({panel,onPatch,preview}){
    for(const entry of state.presets)group.append(new Option(entry.name,presetId(entry)));
    select.append(group);
   }
-  select.value=state.selected;
-  const custom=state.selected.startsWith('saved:');
-  name.value=custom?lookup(state.selected).name:'';
+  const selection=current();
+  select.value=selection.selected;
+  const custom=lookup(selection.selected)&&selection.selected.startsWith('saved:');
+  name.value=custom?lookup(selection.selected).name:'';
   remove.disabled=!custom;
   for(const [id,{input,value}] of controls){
-   input.value=state.draft[id];
+   input.value=selection.draft[id];
    if(value)value.textContent=input.value;
   }
  }
 
  select.addEventListener('change',()=>{
-  state.selected=select.value;
-  state.draft=lookup(state.selected).patch;
+  const selection=current();
+  selection.selected=select.value;
+  selection.draft=lookup(selection.selected).patch;
   message.textContent='';
   refresh();
   persist();
-  onPatch(state.draft);
+  onPatch(selection.draft);
  });
  form.addEventListener('submit',event=>{
   event.preventDefault();
@@ -4407,36 +4448,271 @@ function ntCreateSynthEditor({panel,onPatch,preview}){
   if(!label){message.textContent='Informe um nome para o timbre.';name.focus();return}
   const index=state.presets.findIndex(entry=>entry.name===label);
   if(index<0&&state.presets.length>=maxPresets){message.textContent='Limite de 60 timbres salvos.';return}
-  if(index>=0&&state.selected!==presetId(state.presets[index])){
+  if(index>=0&&current().selected!==presetId(state.presets[index])){
    message.textContent='Esse nome já existe. Escolha outro nome ou selecione o timbre para editá-lo.';
    return;
   }
-  const entry={name:label,patch:state.draft};
+  const entry={name:label,patch:current().draft};
   if(index<0)state.presets.push(entry);
   else state.presets[index]=entry;
-  state.selected=presetId(entry);
+  current().selected=presetId(entry);
   refresh();
+  onPresets();
   if(persist())message.textContent='Timbre salvo.';
  });
  remove.addEventListener('click',()=>{
-  const entry=lookup(state.selected);
-  if(!entry||!confirm('Excluir o timbre "'+entry.name+'"?'))return;
+  const selected=current().selected;
+  const entry=lookup(selected);
+  if(!selected.startsWith('saved:')||!entry||!confirm('Excluir o timbre "'+entry.name+'"?'))return;
   state.presets=state.presets.filter(item=>item!==entry);
-  state.selected='factory:0';
+  if(state.selected===selected)state.selected='factory:0';
+  current().selected='factory:0';
   refresh();
+  onPresets();
   if(persist())message.textContent='Timbre excluído. O som atual fica disponível para salvar novamente.';
  });
  panel.querySelector('#ntvi-synth-preview').addEventListener('click',preview);
  refresh();
  return {
-  patch:()=>state.draft,
+  patch:()=>current().draft,
+  patchFor:key=>lookup(key)?.patch,
+  tones:()=>[
+   ...ntSynthFactory.map(({name},index)=>({name:'Synth · '+name,id:'factory:'+index})),
+   ...state.presets.map(({name})=>({name,id:'saved:'+name}))
+  ],
+  setSongPreset(key){
+   const entry=key===null?null:lookup(key);
+   songSelection=key===null?null:{selected:entry?key:'factory:0',draft:entry?.patch||ntSynthFactory[0].patch};
+   message.textContent='';
+   refresh();
+  },
   backup:()=>state.presets.length?state:undefined,
   restore(data){
    if(!Array.isArray(data?.presets))return;
    readState(data);
+   if(songSelection){
+    const key=songSelection.selected;
+    const entry=lookup(key);
+    songSelection={selected:entry?key:'factory:0',draft:entry?.patch||ntSynthFactory[0].patch};
+   }
    refresh();
    persist();
-   onPatch(state.draft);
+   onPresets();
+   onPatch(current().draft);
+  }
+ };
+}
+
+/* NT_CIFRAS_SONG_SEQUENCER_V1 */
+function ntCreateSongSequencer({panel,tones,onTone,playNote,onStart,highlight,noteName}){
+ const $=key=>panel.querySelector('#ntvi-seq-'+key);
+ const storageKey='cifras-sequencias-v1';
+ const defaults={openingTone:'',sequenceTone:'',mode:'steps',bpm:110,division:2,direction:'up',steps:'',repeat:true};
+ const tracks=new Map();
+ const pressed=new Map();
+ const fields=['openingTone','sequenceTone','mode','bpm','division','direction','steps','repeat'];
+ let songId='',data={...defaults},run=null,index=0,nextAt=0,tickTimer=0,gateTimer=0,release=null,recording=false;
+
+ function sanitize(raw){
+  const patch={...defaults};
+  for(const key of ['openingTone','sequenceTone','steps']){
+   if(typeof raw?.[key]==='string')patch[key]=raw[key].slice(0,key==='steps'?280:60);
+  }
+  if(Number.isFinite(raw?.bpm))patch.bpm=Math.min(240,Math.max(35,raw.bpm));
+  if([1,2,4].includes(raw?.division))patch.division=raw.division;
+  if(['steps','arp'].includes(raw?.mode))patch.mode=raw.mode;
+  if(['up','down','bounce'].includes(raw?.direction))patch.direction=raw.direction;
+  if(typeof raw?.repeat==='boolean')patch.repeat=raw.repeat;
+  return patch;
+ }
+
+ function read(raw){
+  if(!raw||typeof raw!=='object'||Array.isArray(raw))return;
+  for(const [id,settings] of Object.entries(raw))tracks.set(id,sanitize(settings));
+ }
+ try{read(JSON.parse(localStorage.getItem(storageKey)))}catch{}
+
+ function backup(){return tracks.size?Object.fromEntries(tracks):undefined}
+ function persist(){
+  try{localStorage.setItem(storageKey,JSON.stringify(backup()||{}))}
+  catch{$('status').textContent='O navegador não permitiu gravar a sequência.'}
+ }
+ function save(next){
+  if(!songId)return;
+  data=sanitize(next);
+  tracks.set(songId,data);
+  persist();
+ }
+ function refreshTones(){
+  const options=tones();
+  for(const [key,label] of [['openingTone','Piano suave (padrão)'],['sequenceTone','Mesmo timbre do teclado']]){
+   const select=$(key);
+   select.replaceChildren(new Option(label,''),...options.map(item=>new Option(item.name,item.id)));
+   if(data[key]&&!options.some(item=>item.id===data[key])){
+    const missing=new Option('Timbre ausente · '+data[key].split(':').slice(1).join(':'),data[key]);
+    missing.disabled=true;
+    select.add(missing);
+   }
+   select.value=data[key];
+  }
+ }
+ function refreshMode(){
+  const arp=data.mode==='arp';
+  $('step-options').hidden=arp;
+  $('arp-options').hidden=!arp;
+ }
+ function refresh(){
+  refreshTones();
+  for(const key of fields.filter(key=>!key.endsWith('Tone'))){
+   const input=$(key);
+   if(input.type==='checkbox')input.checked=data[key];
+   else input.value=data[key];
+  }
+  refreshMode();
+ }
+
+ function setRecording(value){
+  recording=value;
+  $('record').setAttribute('aria-pressed',String(value));
+  $('record').textContent=value?'Encerrar gravação':'Gravar pelas teclas';
+ }
+ function tokens(){return $('steps').value.trim().split(/[\s,;]+/).filter(Boolean)}
+ function appendStep(step){
+  const current=tokens();
+  if(current.length>=32){
+   setRecording(false);
+   $('status').textContent='Limite de 32 passos.';
+   return;
+  }
+  current.push(step);
+  $('steps').value=current.join(' ');
+  save({...data,steps:$('steps').value});
+  $('status').textContent=current.length+' de 32 passos.';
+ }
+ function parseSteps(){
+  const entries=tokens();
+  if(!entries.length||entries.length>32)throw new Error('Insira de 1 a 32 passos.');
+  const pitch={C:0,D:2,E:4,F:5,G:7,A:9,B:11,DO:0,RE:2,MI:4,FA:5,SOL:7,LA:9,SI:11};
+  return entries.map(token=>{
+   if(token==='-')return null;
+   const normalized=token.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace('♯','#').replace('♭','b').toUpperCase();
+   const parts=/^(SOL|DO|RE|MI|FA|LA|SI|[A-G])([#B]?)(-1|[0-9])$/.exec(normalized);
+   if(!parts)throw new Error('Nota inválida: '+token+'. Use C4, D#4, Eb4 ou - para uma pausa.');
+   const note=(Number(parts[3])+1)*12+pitch[parts[1]]+(parts[2]==='#'?1:parts[2]==='B'?-1:0);
+   if(note<0||note>127)throw new Error('Nota fora do intervalo MIDI: '+token+'.');
+   return note;
+  });
+ }
+
+ function silence(){
+  clearTimeout(tickTimer);
+  clearTimeout(gateTimer);
+  release?.(true);
+  release=null;
+ }
+ function stop(){
+  if(!run&&!recording)return;
+  silence();
+  run=null;
+  for(const note of pressed.keys())highlight(note,false);
+  pressed.clear();
+  setRecording(false);
+  $('play').textContent='Tocar';
+  $('position').textContent='';
+  $('status').textContent='';
+ }
+ function tick(){
+  if(!run)return;
+  const arp=run.mode==='arp';
+  const notes=arp?[...pressed.keys()].sort((a,b)=>a-b):run.notes;
+  if(!notes.length)return;
+  if(arp&&run.direction==='down')notes.reverse();
+  if(arp&&run.direction==='bounce')notes.push(...notes.slice(1,-1).reverse());
+  if(!arp&&!run.repeat&&index===notes.length){stop();return;}
+  const step=index++%notes.length;
+  $('position').textContent=arp?noteName(notes[step]):'Passo '+(step+1)+' de '+notes.length;
+  release?.();
+  release=notes[step]===null?null:playNote(notes[step],run.sequenceTone);
+  clearTimeout(gateTimer);
+  gateTimer=setTimeout(()=>{release?.();release=null},run.period*.72);
+  nextAt=Math.max(nextAt+run.period,performance.now()+20);
+  tickTimer=setTimeout(tick,Math.max(0,nextAt-performance.now()));
+ }
+
+ function start(){
+  let notes=[];
+  try{if(data.mode==='steps')notes=parseSteps()}
+  catch(error){$('status').textContent=error.message;return}
+  if(data.mode==='steps'&&notes.every(note=>note===null)){
+   $('status').textContent='Adicione pelo menos uma nota.';
+   return;
+  }
+  onStart(data.sequenceTone,notes.filter(note=>note!==null));
+  setRecording(false);
+  run={...data,notes,period:60000/data.bpm/data.division};
+  index=0;
+  nextAt=performance.now();
+  $('play').textContent='Parar';
+  $('status').textContent=run.mode==='arp'?'Segure uma ou mais teclas.':'';
+  if(run.mode==='steps')tick();
+ }
+
+ for(const key of fields){
+  const input=$(key);
+  input.addEventListener('change',()=>{
+   stop();
+   const value=input.type==='checkbox'?input.checked:
+    ['bpm','division'].includes(key)?Number(input.value):input.value;
+   save({...data,[key]:value});
+   if(key==='mode')refreshMode();
+   if(key==='bpm')input.value=data.bpm;
+   if(key==='openingTone')onTone(data.openingTone);
+  });
+ }
+ $('play').addEventListener('click',()=>run?stop():start());
+ $('record').addEventListener('click',()=>{
+  const next=!recording;
+  if(run)stop();
+  setRecording(next);
+  $('status').textContent=next?'Toque as notas na ordem desejada.':'';
+ });
+ $('rest').addEventListener('click',()=>appendStep('-'));
+
+ return {
+  setSong(id,title=''){
+   stop();
+   songId=id;
+   data=tracks.get(id)||{...defaults};
+   $('song').textContent=title;
+   refresh();
+   return data.openingTone;
+  },
+  key(note,source,down){
+   if(!songId)return false;
+   if(down&&recording)appendStep(noteName(note));
+   if(run?.mode!=='arp')return false;
+   if(down){
+    const first=!pressed.size;
+    if(!pressed.has(note))pressed.set(note,new Set());
+    pressed.get(note).add(source);
+    highlight(note,true);
+    if(first){index=0;nextAt=performance.now();tick()}
+   }else{
+    const sources=pressed.get(note);
+    sources?.delete(source);
+    if(!sources?.size){pressed.delete(note);highlight(note,false)}
+    if(!pressed.size){silence();$('position').textContent=''}
+   }
+   return true;
+  },
+  refreshTones,stop,backup,
+  stopRecording(){if(recording)setRecording(false)},
+  restore(raw){
+   if(!raw||typeof raw!=='object'||Array.isArray(raw))return;
+   read(raw);
+   persist();
+   const selected=this.setSong(songId,$('song').textContent);
+   if(songId)onTone(selected);
   }
  };
 }
@@ -4708,8 +4984,8 @@ function ntCreateFileInstrument({volume,synthSettings,onError}){
   return {file:ntWavFile(samples,sampleRate),release:voice?.release||0.12};
  }
 
- function sample(preset,root){
-  const patch=preset==='synth'?synthSettings():undefined;
+ function sample(preset,root,settings){
+  const patch=preset==='synth'?settings??synthSettings():undefined;
   const key=preset+':'+root+(patch?':'+JSON.stringify(patch):'');
   let clip=clips.get(key);
   if(!clip){
@@ -4724,12 +5000,12 @@ function ntCreateFileInstrument({volume,synthSettings,onError}){
   return clip;
  }
 
- async function prepare(preset,notes){
+ async function prepare(preset,notes,patch){
   const generation=++preparation;
   const roots=new Set(notes.map(note=>rootNote(preset,note)));
   for(const note of roots){
    if(generation!==preparation)return;
-   try{await sample(preset,note)}catch{return}
+   try{await sample(preset,note,patch)}catch{return}
   }
  }
 
@@ -4766,7 +5042,7 @@ function ntCreateFileInstrument({volume,synthSettings,onError}){
   hit.timer=setTimeout(fade,delay);
  }
 
- function play(preset,note,velocity){
+ function play(preset,note,velocity,patch){
   const oneShot=preset==='drums';
   if(oneShot&&note===42){
    for(const hit of playing)if(hit.preset==='drums'&&hit.note===46)stop(hit);
@@ -4775,7 +5051,7 @@ function ntCreateFileInstrument({volume,synthSettings,onError}){
   const hit={preset,note,velocity,fade:1,started:0,player:null,url:null,released:false,timer:0};
   playing.add(hit);
   const root=rootNote(preset,note);
-  const ready=sample(preset,root).then(clip=>{
+  const ready=sample(preset,root,patch).then(clip=>{
    if(!playing.has(hit))return;
    hit.releaseTime=clip.release;
    hit.url=URL.createObjectURL(clip.file);
@@ -4796,7 +5072,10 @@ function ntCreateFileInstrument({volume,synthSettings,onError}){
    stop(hit);
    onError(error);
   });
-  return {oneShot,ready,stop:()=>stop(hit),releaseFile:()=>release(hit)};
+  return {
+   oneShot,ready,stop:()=>stop(hit),releaseFile:()=>release(hit),
+   releaseTimed(immediate){if(immediate||!hit.started)stop(hit);else release(hit)}
+  };
  }
 
  return {
@@ -4825,7 +5104,22 @@ function ntCreateFileInstrument({volume,synthSettings,onError}){
  const audioRoute=$('ntvi-audio-route');
  const synthPanel=$('ntvi-synth-panel'), synthToggle=$('ntvi-synth-toggle');
  let synthWarmup=0, synthPreviewTimer=0;
- const synth=ntCreateSynthEditor({panel:synthPanel,onPatch:applySynthPatch,preview:previewSynth});
+ const seqPanel=$('ntvi-seq-panel'),seqToggle=$('ntvi-seq-toggle'),presetSelect=$('ntvi-preset');
+ const instruments=[...presetSelect.options].filter(option=>option.value!=='synth');
+ let controllerSong=null,standaloneTone='piano';
+ try{
+  const saved=localStorage.getItem('cifras-timbre-controlador-v1');
+  if([...presetSelect.options].some(option=>option.value===saved))standaloneTone=saved;
+ }catch{}
+ const synth=ntCreateSynthEditor({
+  panel:synthPanel,onPatch:applySynthPatch,preview:previewSynth,onPresets:()=>sequence.refreshTones()
+ });
+ const sequence=ntCreateSongSequencer({
+  panel:seqPanel,tones:()=>[...instruments.map(option=>({id:'inst:'+option.value,name:option.textContent})),...synth.tones()],
+  onTone:applySongTone,playNote:playSequenceNote,onStart:prepareSequence,highlight:drawNote,noteName
+ });
+ window.ntSongSynthBackup=sequence.backup;
+ window.ntRestoreSongSynth=raw=>sequence.restore(raw);
  window.ntSynthBackup=synth.backup;
  window.ntRestoreSynth=synth.restore;
  const fileInstrument=ntCreateFileInstrument({
@@ -5107,8 +5401,39 @@ function ntCreateFileInstrument({volume,synthSettings,onError}){
   updateHarmony();
  }
  function isManual(source){return typeof source==='number'||typeof source==='symbol'}
+ function isSequenceInput(source){return isManual(source)||/^(entrada|lan):/.test(source)}
+ function makeVoice(tone,note,velocity,patch){
+  try{
+   if(audioRoute.value==='files')return fileProbe?null:fileInstrument.play(tone,note,velocity,patch);
+   if(ensureAudio())return voices.play(tone,note,velocity,patch);
+  }catch(error){status('Áudio interno: '+error.message)}
+  return null;
+ }
+ function sequenceVoice(key){
+  if(!key)return {tone:preset,patch:preset==='synth'?synth.patch():undefined};
+  const patch=synth.patchFor(key);
+  if(patch)return {tone:'synth',patch};
+  const option=instruments.find(option=>'inst:'+option.value===key);
+  return {tone:option?.value||'piano',patch:undefined};
+ }
+ function prepareSequence(key,notes){
+  releaseAll();
+  stopAudioProbe();
+  const {tone,patch}=sequenceVoice(key);
+  if(audioRoute.value==='files')void fileInstrument.prepare(tone,notes,patch);
+  else ensureAudio();
+ }
+ function playSequenceNote(note,key){
+  const {tone,patch}=sequenceVoice(key);
+  const voice=makeVoice(tone,note,92,patch);
+  return immediate=>{
+   if(voice?.releaseTimed)voice.releaseTimed(immediate);
+   else releaseAudioVoice(voice);
+  };
+ }
  function down(note,source,velocity,sound=midi.monitor()){
   if(!Number.isInteger(note)||note<0||note>127)return;
+  if(isSequenceInput(source)&&sequence.key(note,source,true))return;
   const pad=preset==='drums'?ntDrumPads.get(note):null;
   if(preset==='drums'&&!pad)return;
   let held=active.get(note);
@@ -5117,14 +5442,7 @@ function ntCreateFileInstrument({volume,synthSettings,onError}){
    active.set(note,held);
   }
   if(held.sources.has(source))return;
-  if(sound&&!held.voice){
-   try{
-    if(audioRoute.value==='files'){
-     if(!fileProbe)held.voice=fileInstrument.play(preset,note,velocity);
-    }else if(ensureAudio())held.voice=voices.play(preset,note,velocity,preset==='synth'?synth.patch():undefined);
-   }
-   catch(error){status('Áudio interno: '+error.message)}
-  }
+  if(sound&&!held.voice)held.voice=makeVoice(preset,note,velocity,preset==='synth'?synth.patch():undefined);
   if(isManual(source)&&![...held.sources].some(isManual)){
    midi.send(0x90,note,velocity);
   }
@@ -5133,6 +5451,7 @@ function ntCreateFileInstrument({volume,synthSettings,onError}){
   $('ntvi-note').textContent=pad?'Peça: '+pad.name:'Nota: '+noteName(note);
  }
  function up(note,source){
+  if(isSequenceInput(source)&&sequence.key(note,source,false))return;
   const held=active.get(note);
   if(!held||!held.sources.delete(source))return;
   if(isManual(source)&&![...held.sources].some(isManual)){
@@ -5143,6 +5462,9 @@ function ntCreateFileInstrument({volume,synthSettings,onError}){
  function releaseVoice(note,voice){
   active.delete(note);
   drawNote(note,false);
+  releaseAudioVoice(voice);
+ }
+ function releaseAudioVoice(voice){
   if(!voice||voice.oneShot)return;
   if(voice.releaseFile){voice.releaseFile();return}
   if(voice.releaseSynth){voice.releaseSynth();return}
@@ -5153,6 +5475,7 @@ function ntCreateFileInstrument({volume,synthSettings,onError}){
   voice.oscillators.forEach(o=>{try{o.stop(now+release+0.02)}catch(e){}});
  }
  function releaseAll(panic=false){
+  sequence.stop();
   midi.stop(panic===true);
   voices?.stopPercussion();
   fileInstrument.stopAll();
@@ -5420,11 +5743,24 @@ function ntCreateFileInstrument({volume,synthSettings,onError}){
   panel.style.setProperty('--ntvi-menu-top',top+'px');
  }
  if(window.ResizeObserver)new ResizeObserver(positionControllerMenus).observe(controllerHead);
+ function showSequencePanel(visible){
+  seqPanel.hidden=!visible;
+  seqToggle.setAttribute('aria-expanded',String(visible));
+  if(visible){
+   if(window.innerHeight<=440&&!panel.classList.contains('controller-full'))openController(true);
+   sequence.refreshTones();
+   showSynthPanel(false);
+   showMidiPanel(false);
+   showNetworkPanel(false);
+   showAudioPanel(false);
+  }else sequence.stopRecording();
+ }
  function showSynthPanel(visible){
   synthPanel.hidden=!visible;
   synthToggle.setAttribute('aria-expanded',String(visible));
   if(visible){
    if(window.innerHeight<=440&&!panel.classList.contains('controller-full'))openController(true);
+   showSequencePanel(false);
    showMidiPanel(false);
    showNetworkPanel(false);
    showAudioPanel(false);
@@ -5438,12 +5774,13 @@ function ntCreateFileInstrument({volume,synthSettings,onError}){
    showNetworkPanel(false);
    showAudioPanel(false);
    showSynthPanel(false);
+   showSequencePanel(false);
    midi.restore();
   }
  }
  function showNetworkPanel(visible){
   $('ntvi-network').classList.toggle('open',visible);
-  if(visible){positionControllerMenus();showMidiPanel(false);showAudioPanel(false);showSynthPanel(false);}
+  if(visible){positionControllerMenus();showMidiPanel(false);showAudioPanel(false);showSynthPanel(false);showSequencePanel(false);}
  }
  function showAudioPanel(visible){
   $('ntvi-audio-panel').classList.toggle('open',visible);
@@ -5453,6 +5790,7 @@ function ntCreateFileInstrument({volume,synthSettings,onError}){
    showMidiPanel(false);
    showNetworkPanel(false);
    showSynthPanel(false);
+   showSequencePanel(false);
    setAudioMessage('');
   }else stopAudioProbe();
  }
@@ -5465,8 +5803,40 @@ function ntCreateFileInstrument({volume,synthSettings,onError}){
   $('ntvi-fullscreen').textContent=full?'SAIR DA TELA CHEIA':'TELA CHEIA';
   midi.restore();
  }
- window.NTopenController=()=>openController();
- open.addEventListener('click',()=>openController());
+ function applySongTone(key){
+  const tone=key?sequenceVoice(key).tone:'piano';
+  releaseAll();
+  synth.setSongPreset(key);
+  selectInstrument(tone,false);
+ }
+ function useSong(id){
+  if(controllerSong===id)return;
+  controllerSong=id;
+  seqToggle.hidden=!id;
+  const favorite=sequence.setSong(id,id?song(id)?.title:'');
+  if(id)applySongTone(favorite);
+  else{
+   showSequencePanel(false);
+   synth.setSongPreset(null);
+   selectInstrument(standaloneTone,false);
+  }
+ }
+ function openStandalone(){
+  useSong(null);
+  openController();
+ }
+ window.NTopenController=openStandalone;
+ window.ntControllerSongChanged=id=>{
+  if(controllerSong!==null&&panel.classList.contains('open'))useSong(id);
+ };
+ window.ntCloseSongController=()=>{
+  if(controllerSong!==null)closeController();
+ };
+ open.addEventListener('click',()=>{
+  useSong(sid);
+  openController();
+ });
+ seqToggle.addEventListener('click',()=>showSequencePanel(seqPanel.hidden));
  $('ntvi-midi-toggle').addEventListener('click',()=>showMidiPanel(!$('ntvi-midi-panel').classList.contains('open')));
  $('ntvi-network-toggle').addEventListener('click',()=>showNetworkPanel(!$('ntvi-network').classList.contains('open')));
  $('ntvi-offer').addEventListener('click',()=>{midi.selectNetwork();makeOffer()});$('ntvi-disconnect').addEventListener('click',disconnectSession);$('ntvi-save-signal').addEventListener('click',saveSignalSetting);
@@ -5503,7 +5873,19 @@ function ntCreateFileInstrument({volume,synthSettings,onError}){
   else ensureAudio();
  });
  synthToggle.addEventListener('click',()=>showSynthPanel(synthPanel.hidden));
- $('ntvi-close').addEventListener('click',()=>{showSynthPanel(false);releaseAll();stopQrScan();showMidiPanel(false);showNetworkPanel(false);showAudioPanel(false);panel.classList.remove('open','controller-full');document.body.classList.remove('ntvi-open')});
+ function closeController(){
+  releaseAll();
+  stopQrScan();
+  showSynthPanel(false);
+  showSequencePanel(false);
+  showMidiPanel(false);
+  showNetworkPanel(false);
+  showAudioPanel(false);
+  panel.classList.remove('open','controller-full');
+  document.body.classList.remove('ntvi-open');
+  useSong(null);
+ }
+ $('ntvi-close').addEventListener('click',closeController);
  $('ntvi-instrument-view').addEventListener('click',()=>{
   instrumentViews[preset]=instrumentViews[preset]==='surface'?'keys':'surface';
   render();
@@ -5519,10 +5901,11 @@ function ntCreateFileInstrument({volume,synthSettings,onError}){
  $('ntvi-neck-next').addEventListener('click',()=>keyboardWrap.scrollBy({left:keyboardWrap.clientWidth*.75}));
  $('ntvi-oct-down').addEventListener('click',()=>{base=Math.max(preset==='bass'?12:24,base-12);render()});
  $('ntvi-oct-up').addEventListener('click',()=>{base=Math.min(84,base+12);render()});
- $('ntvi-preset').addEventListener('change',event=>{
+ function selectInstrument(tone,edit){
   const previousTone=preset;
   const previous=preset in instrumentViews?preset:'keyboard';
-  preset=event.target.value;
+  preset=tone;
+  presetSelect.value=tone;
   const next=preset in instrumentViews?preset:'keyboard';
   if(next!==previous){
    octaveBases[previous]=base;
@@ -5533,8 +5916,15 @@ function ntCreateFileInstrument({volume,synthSettings,onError}){
    prepareFileInstrument();
   }
   synthToggle.hidden=preset!=='synth';
-  showSynthPanel(preset==='synth');
-  status('Timbre selecionado: '+event.target.selectedOptions[0].textContent);
+  showSynthPanel(edit&&preset==='synth');
+  status('Timbre selecionado: '+presetSelect.selectedOptions[0].textContent);
+ }
+ presetSelect.addEventListener('change',event=>{
+  if(controllerSong===null){
+   standaloneTone=event.target.value;
+   try{localStorage.setItem('cifras-timbre-controlador-v1',standaloneTone)}catch{}
+  }
+  selectInstrument(event.target.value,true);
  });
  $('ntvi-volume').addEventListener('input',e=>{fileInstrument.updateVolume();if(master)master.gain.setTargetAtTime(Number(e.target.value)/100,audio.currentTime,0.015)});
  $('ntvi-reverb').addEventListener('input',e=>{if(reverbWet)reverbWet.gain.setTargetAtTime(Number(e.target.value)/100*0.65,audio.currentTime,0.02)});
@@ -5549,7 +5939,7 @@ function ntCreateFileInstrument({volume,synthSettings,onError}){
   }
  });
  document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAll();else if(savedSession()){if(!signalSocket||signalSocket.readyState!==WebSocket.OPEN)resumeSavedSession();else if(sessionRole==='offer'&&peer&&peer.connectionState!=='connected')createReconnectOffer();else if(sessionRole==='answer'&&peer&&peer.connectionState!=='connected')signalSocket.send(JSON.stringify({type:'reconnect-request',code:sessionCode}))}});
- updateAudioControls();initSignalSetting();render();updateHarmony();
+ updateAudioControls();initSignalSetting();selectInstrument(standaloneTone,false);render();updateHarmony();
  if(midi.readRtpInvite()){openController();showMidiPanel(true)}
  setTimeout(resumeSavedSession,500);
 })();

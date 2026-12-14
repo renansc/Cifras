@@ -104,7 +104,7 @@ function ntCreateSynthVoice(audio,destination,frequency,velocity,patch){
  };
 }
 
-function ntCreateSynthEditor({panel,onPatch,preview}){
+function ntCreateSynthEditor({panel,onPatch,preview,onPresets}){
  const fieldArea=panel.querySelector('#ntvi-synth-fields');
  const select=panel.querySelector('#ntvi-synth-presets');
  const name=panel.querySelector('#ntvi-synth-name');
@@ -115,10 +115,12 @@ function ntCreateSynthEditor({panel,onPatch,preview}){
  const controls=new Map();
  const maxPresets=60;
  let state={presets:[],selected:'factory:0',draft:ntSynthFactory[0].patch};
+ let songSelection=null;
+ const current=()=>songSelection||state;
  const presetId=entry=>'saved:'+entry.name;
  const readName=value=>typeof value==='string'?value.trim().slice(0,48):'';
  const lookup=key=>key.startsWith('saved:')?state.presets.find(entry=>presetId(entry)===key)
-  :ntSynthFactory[Number(key.slice(8))];
+  :/^factory:[0-3]$/.test(key)?ntSynthFactory[Number(key.slice(8))]:undefined;
 
  function readState(data){
   if(!Array.isArray(data?.presets))return;
@@ -164,10 +166,10 @@ function ntCreateSynthEditor({panel,onPatch,preview}){
    controls.set(id,{input,value});
    input.addEventListener('input',()=>{
     const next=numeric?Number(input.value):input.value;
-    state.draft={...state.draft,[id]:next};
+    current().draft={...current().draft,[id]:next};
     if(value)value.textContent=next;
     message.textContent='';
-    onPatch(state.draft);
+    onPatch(current().draft);
    });
    input.addEventListener('change',persist);
   }
@@ -182,23 +184,25 @@ function ntCreateSynthEditor({panel,onPatch,preview}){
    for(const entry of state.presets)group.append(new Option(entry.name,presetId(entry)));
    select.append(group);
   }
-  select.value=state.selected;
-  const custom=state.selected.startsWith('saved:');
-  name.value=custom?lookup(state.selected).name:'';
+  const selection=current();
+  select.value=selection.selected;
+  const custom=lookup(selection.selected)&&selection.selected.startsWith('saved:');
+  name.value=custom?lookup(selection.selected).name:'';
   remove.disabled=!custom;
   for(const [id,{input,value}] of controls){
-   input.value=state.draft[id];
+   input.value=selection.draft[id];
    if(value)value.textContent=input.value;
   }
  }
 
  select.addEventListener('change',()=>{
-  state.selected=select.value;
-  state.draft=lookup(state.selected).patch;
+  const selection=current();
+  selection.selected=select.value;
+  selection.draft=lookup(selection.selected).patch;
   message.textContent='';
   refresh();
   persist();
-  onPatch(state.draft);
+  onPatch(selection.draft);
  });
  form.addEventListener('submit',event=>{
   event.preventDefault();
@@ -206,36 +210,57 @@ function ntCreateSynthEditor({panel,onPatch,preview}){
   if(!label){message.textContent='Informe um nome para o timbre.';name.focus();return}
   const index=state.presets.findIndex(entry=>entry.name===label);
   if(index<0&&state.presets.length>=maxPresets){message.textContent='Limite de 60 timbres salvos.';return}
-  if(index>=0&&state.selected!==presetId(state.presets[index])){
+  if(index>=0&&current().selected!==presetId(state.presets[index])){
    message.textContent='Esse nome já existe. Escolha outro nome ou selecione o timbre para editá-lo.';
    return;
   }
-  const entry={name:label,patch:state.draft};
+  const entry={name:label,patch:current().draft};
   if(index<0)state.presets.push(entry);
   else state.presets[index]=entry;
-  state.selected=presetId(entry);
+  current().selected=presetId(entry);
   refresh();
+  onPresets();
   if(persist())message.textContent='Timbre salvo.';
  });
  remove.addEventListener('click',()=>{
-  const entry=lookup(state.selected);
-  if(!entry||!confirm('Excluir o timbre "'+entry.name+'"?'))return;
+  const selected=current().selected;
+  const entry=lookup(selected);
+  if(!selected.startsWith('saved:')||!entry||!confirm('Excluir o timbre "'+entry.name+'"?'))return;
   state.presets=state.presets.filter(item=>item!==entry);
-  state.selected='factory:0';
+  if(state.selected===selected)state.selected='factory:0';
+  current().selected='factory:0';
   refresh();
+  onPresets();
   if(persist())message.textContent='Timbre excluído. O som atual fica disponível para salvar novamente.';
  });
  panel.querySelector('#ntvi-synth-preview').addEventListener('click',preview);
  refresh();
  return {
-  patch:()=>state.draft,
+  patch:()=>current().draft,
+  patchFor:key=>lookup(key)?.patch,
+  tones:()=>[
+   ...ntSynthFactory.map(({name},index)=>({name:'Synth · '+name,id:'factory:'+index})),
+   ...state.presets.map(({name})=>({name,id:'saved:'+name}))
+  ],
+  setSongPreset(key){
+   const entry=key===null?null:lookup(key);
+   songSelection=key===null?null:{selected:entry?key:'factory:0',draft:entry?.patch||ntSynthFactory[0].patch};
+   message.textContent='';
+   refresh();
+  },
   backup:()=>state.presets.length?state:undefined,
   restore(data){
    if(!Array.isArray(data?.presets))return;
    readState(data);
+   if(songSelection){
+    const key=songSelection.selected;
+    const entry=lookup(key);
+    songSelection={selected:entry?key:'factory:0',draft:entry?.patch||ntSynthFactory[0].patch};
+   }
    refresh();
    persist();
-   onPatch(state.draft);
+   onPresets();
+   onPatch(current().draft);
   }
  };
 }

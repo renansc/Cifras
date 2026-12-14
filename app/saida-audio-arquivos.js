@@ -45,8 +45,8 @@ function ntCreateFileInstrument({volume,synthSettings,onError}){
   return {file:ntWavFile(samples,sampleRate),release:voice?.release||0.12};
  }
 
- function sample(preset,root){
-  const patch=preset==='synth'?synthSettings():undefined;
+ function sample(preset,root,settings){
+  const patch=preset==='synth'?settings??synthSettings():undefined;
   const key=preset+':'+root+(patch?':'+JSON.stringify(patch):'');
   let clip=clips.get(key);
   if(!clip){
@@ -61,12 +61,12 @@ function ntCreateFileInstrument({volume,synthSettings,onError}){
   return clip;
  }
 
- async function prepare(preset,notes){
+ async function prepare(preset,notes,patch){
   const generation=++preparation;
   const roots=new Set(notes.map(note=>rootNote(preset,note)));
   for(const note of roots){
    if(generation!==preparation)return;
-   try{await sample(preset,note)}catch{return}
+   try{await sample(preset,note,patch)}catch{return}
   }
  }
 
@@ -103,7 +103,7 @@ function ntCreateFileInstrument({volume,synthSettings,onError}){
   hit.timer=setTimeout(fade,delay);
  }
 
- function play(preset,note,velocity){
+ function play(preset,note,velocity,patch){
   const oneShot=preset==='drums';
   if(oneShot&&note===42){
    for(const hit of playing)if(hit.preset==='drums'&&hit.note===46)stop(hit);
@@ -112,7 +112,7 @@ function ntCreateFileInstrument({volume,synthSettings,onError}){
   const hit={preset,note,velocity,fade:1,started:0,player:null,url:null,released:false,timer:0};
   playing.add(hit);
   const root=rootNote(preset,note);
-  const ready=sample(preset,root).then(clip=>{
+  const ready=sample(preset,root,patch).then(clip=>{
    if(!playing.has(hit))return;
    hit.releaseTime=clip.release;
    hit.url=URL.createObjectURL(clip.file);
@@ -133,7 +133,10 @@ function ntCreateFileInstrument({volume,synthSettings,onError}){
    stop(hit);
    onError(error);
   });
-  return {oneShot,ready,stop:()=>stop(hit),releaseFile:()=>release(hit)};
+  return {
+   oneShot,ready,stop:()=>stop(hit),releaseFile:()=>release(hit),
+   releaseTimed(immediate){if(immediate||!hit.started)stop(hit);else release(hit)}
+  };
  }
 
  return {

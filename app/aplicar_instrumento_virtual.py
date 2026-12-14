@@ -5,7 +5,7 @@ target = Path("saida/NanotechSoft-Cifras.html")
 html = target.read_text(encoding="utf-8")
 
 MARK = "NT_CIFRAS_VIRTUAL_INSTRUMENT_V1"
-if MARK in html and "NT_CIFRAS_EDITABLE_SYNTH_V1" in html:
+if MARK in html and "NT_CIFRAS_SONG_SEQUENCER_V1" in html:
     print("Instrumento virtual já aplicado.")
     raise SystemExit(0)
 if MARK in html:
@@ -108,7 +108,17 @@ css = r"""
 #nt-vi-panel .ntvi-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:nowrap;color:#aebfb1;font-size:9px;min-height:14px}
 @media(max-width:600px){#nt-vi-panel .ntvi-shell{padding:5px 5px 3px;gap:2px}#nt-vi-panel .ntvi-title{font-size:11px}#nt-vi-panel .ntvi-head{min-height:25px}#nt-vi-panel .ntvi-controls{gap:4px;min-height:28px;flex-wrap:wrap}#nt-vi-panel .ntvi-harmony{flex:1 1 125px}#nt-vi-panel .ntvi-effects{gap:7px;min-height:19px}#nt-vi-panel .ntvi-effects label{font-size:8px}#nt-vi-panel .ntvi-effects input{width:48px}#nt-vi-panel button,#nt-vi-panel select{padding:5px 6px;font-size:9px}#nt-vi-panel label{font-size:9px;gap:3px}#nt-vi-panel input[type=range]{width:48px}#nt-vi-panel .ntvi-foot{font-size:8px}}
 @media(max-height:420px){#nt-vi-panel .ntvi-foot{display:none}#nt-vi-panel .ntvi-head{min-height:22px}#nt-vi-panel .ntvi-controls{min-height:24px}}
-#ntvi-synth-panel[hidden],#ntvi-synth-toggle[hidden]{display:none}
+#ntvi-synth-panel[hidden],#ntvi-synth-toggle[hidden],#ntvi-seq-panel [hidden],#ntvi-seq-panel[hidden],#ntvi-seq-toggle[hidden]{display:none}
+#ntvi-seq-panel{flex:0 1 auto;min-height:0;max-height:52%;overflow:auto;overscroll-behavior:contain;padding:7px 8px;background:#101f16;border:1px solid #55715b;border-radius:8px;display:grid;gap:6px}
+#nt-vi-panel #ntvi-seq-panel:not([hidden]) ~ .ntvi-keyboard-wrap{min-height:56px}
+#ntvi-seq-panel strong,#ntvi-seq-position{color:#c4ef9a}
+#ntvi-seq-panel select{max-width:min(50vw,250px)}
+#ntvi-seq-panel .ntvi-seq-options{display:grid;gap:5px}
+#ntvi-seq-panel input[type=text],#ntvi-seq-panel input[type=number]{min-width:0;background:#07100d;color:#f4fff4;border:1px solid #66836b;border-radius:6px;padding:6px}
+#ntvi-seq-panel input[type=number]{width:6.5ch}
+#ntvi-seq-panel input[type=text]{flex:1;font-family:monospace}
+#ntvi-seq-record[aria-pressed=true]{background:#b8ff56;color:#102013}
+#ntvi-seq-status,#ntvi-seq-position{font-size:11px}
 #ntvi-synth-panel{flex:0 1 auto;min-height:0;max-height:50%;overflow:auto;overscroll-behavior:contain;padding:6px 8px;background:#101f16;border:1px solid #55715b;border-radius:8px}
 #nt-vi-panel #ntvi-synth-panel:not([hidden]) ~ .ntvi-keyboard-wrap{min-height:56px}
 #ntvi-synth-panel form,#ntvi-synth-fields{display:grid;gap:6px}
@@ -134,7 +144,7 @@ html = html.replace("</head>", "<style>\n" + css + "\n" + fretboard_css + "\n</s
 panel = r"""
 <div id="nt-vi-panel" aria-label="Instrumento virtual">
  <section class="ntvi-shell">
-  <div class="ntvi-head"><span class="ntvi-title">♫ CONTROLADOR MIDI — CIFRAS</span><button type="button" id="ntvi-audio-enable">ATIVAR ÁUDIO</button><button type="button" id="ntvi-fullscreen">TELA CHEIA</button><button type="button" id="ntvi-audio-toggle" aria-controls="ntvi-audio-panel" aria-expanded="false">SAÍDA DE ÁUDIO</button><button type="button" id="ntvi-midi-toggle" aria-controls="ntvi-midi-panel" aria-expanded="false">MIDI</button><button type="button" id="ntvi-network-toggle">CONEXÃO WI-FI</button><button type="button" id="ntvi-close">FECHAR ✕</button></div>
+  <div class="ntvi-head"><span class="ntvi-title">♫ CONTROLADOR MIDI — CIFRAS</span><button type="button" id="ntvi-audio-enable">ATIVAR ÁUDIO</button><button type="button" id="ntvi-fullscreen">TELA CHEIA</button><button type="button" id="ntvi-audio-toggle" aria-controls="ntvi-audio-panel" aria-expanded="false">SAÍDA DE ÁUDIO</button><button type="button" id="ntvi-seq-toggle" aria-controls="ntvi-seq-panel" aria-expanded="false" hidden>Sequenciador</button><button type="button" id="ntvi-midi-toggle" aria-controls="ntvi-midi-panel" aria-expanded="false">MIDI</button><button type="button" id="ntvi-network-toggle">CONEXÃO WI-FI</button><button type="button" id="ntvi-close">FECHAR ✕</button></div>
   <div class="ntvi-controls">
    <label>TIMBRE
     <select id="ntvi-preset">
@@ -196,6 +206,32 @@ panel = r"""
     <div id="ntvi-synth-fields"></div>
    </form>
   </section>
+  <section id="ntvi-seq-panel" aria-label="Timbres da cifra e sequenciador" hidden>
+   <strong id="ntvi-seq-song"></strong>
+   <div class="ntvi-network-row">
+    <label>Timbre ao abrir <select id="ntvi-seq-openingTone"></select></label>
+    <label>Timbre da sequência <select id="ntvi-seq-sequenceTone"></select></label>
+   </div>
+   <div class="ntvi-network-row">
+    <label>Modo <select id="ntvi-seq-mode"><option value="steps">Sequência</option><option value="arp">Arpejador</option></select></label>
+    <label>BPM <input type="number" id="ntvi-seq-bpm" min="35" max="240" value="110"></label>
+    <label>Divisão <select id="ntvi-seq-division"><option value="1">Semínimas</option><option value="2">Colcheias</option><option value="4">Semicolcheias</option></select></label>
+    <button type="button" id="ntvi-seq-play">Tocar</button>
+    <output id="ntvi-seq-position" aria-live="off"></output>
+   </div>
+   <div class="ntvi-seq-options" id="ntvi-seq-step-options">
+    <label>Notas <input type="text" id="ntvi-seq-steps" placeholder="C4 E4 G4 -" maxlength="280" autocomplete="off" spellcheck="false"></label>
+    <div class="ntvi-network-row">
+     <button type="button" id="ntvi-seq-record" aria-pressed="false">Gravar pelas teclas</button>
+     <button type="button" id="ntvi-seq-rest">Adicionar pausa</button>
+     <label><input type="checkbox" id="ntvi-seq-repeat"> Repetir</label>
+    </div>
+   </div>
+   <div id="ntvi-seq-arp-options" hidden>
+    <label>Ordem <select id="ntvi-seq-direction"><option value="up">Crescente</option><option value="down">Decrescente</option><option value="bounce">Sobe e desce</option></select></label>
+   </div>
+   <small id="ntvi-seq-status" role="status"></small>
+  </section>
   <!-- NT_CIFRAS_MIDI_PANEL -->
   <div class="ntvi-status" id="ntvi-status">Toque nas teclas para ouvir. Se usar fone Bluetooth, selecione-o como saída de mídia no Android.</div>
   <div class="ntvi-keyboard-wrap"><div class="ntvi-keyboard" id="ntvi-keyboard" role="group" aria-label="Teclado de duas oitavas"></div></div>
@@ -225,7 +261,22 @@ js = r"""
  const audioRoute=$('ntvi-audio-route');
  const synthPanel=$('ntvi-synth-panel'), synthToggle=$('ntvi-synth-toggle');
  let synthWarmup=0, synthPreviewTimer=0;
- const synth=ntCreateSynthEditor({panel:synthPanel,onPatch:applySynthPatch,preview:previewSynth});
+ const seqPanel=$('ntvi-seq-panel'),seqToggle=$('ntvi-seq-toggle'),presetSelect=$('ntvi-preset');
+ const instruments=[...presetSelect.options].filter(option=>option.value!=='synth');
+ let controllerSong=null,standaloneTone='piano';
+ try{
+  const saved=localStorage.getItem('cifras-timbre-controlador-v1');
+  if([...presetSelect.options].some(option=>option.value===saved))standaloneTone=saved;
+ }catch{}
+ const synth=ntCreateSynthEditor({
+  panel:synthPanel,onPatch:applySynthPatch,preview:previewSynth,onPresets:()=>sequence.refreshTones()
+ });
+ const sequence=ntCreateSongSequencer({
+  panel:seqPanel,tones:()=>[...instruments.map(option=>({id:'inst:'+option.value,name:option.textContent})),...synth.tones()],
+  onTone:applySongTone,playNote:playSequenceNote,onStart:prepareSequence,highlight:drawNote,noteName
+ });
+ window.ntSongSynthBackup=sequence.backup;
+ window.ntRestoreSongSynth=raw=>sequence.restore(raw);
  window.ntSynthBackup=synth.backup;
  window.ntRestoreSynth=synth.restore;
  const fileInstrument=ntCreateFileInstrument({
@@ -507,8 +558,39 @@ js = r"""
   updateHarmony();
  }
  function isManual(source){return typeof source==='number'||typeof source==='symbol'}
+ function isSequenceInput(source){return isManual(source)||/^(entrada|lan):/.test(source)}
+ function makeVoice(tone,note,velocity,patch){
+  try{
+   if(audioRoute.value==='files')return fileProbe?null:fileInstrument.play(tone,note,velocity,patch);
+   if(ensureAudio())return voices.play(tone,note,velocity,patch);
+  }catch(error){status('Áudio interno: '+error.message)}
+  return null;
+ }
+ function sequenceVoice(key){
+  if(!key)return {tone:preset,patch:preset==='synth'?synth.patch():undefined};
+  const patch=synth.patchFor(key);
+  if(patch)return {tone:'synth',patch};
+  const option=instruments.find(option=>'inst:'+option.value===key);
+  return {tone:option?.value||'piano',patch:undefined};
+ }
+ function prepareSequence(key,notes){
+  releaseAll();
+  stopAudioProbe();
+  const {tone,patch}=sequenceVoice(key);
+  if(audioRoute.value==='files')void fileInstrument.prepare(tone,notes,patch);
+  else ensureAudio();
+ }
+ function playSequenceNote(note,key){
+  const {tone,patch}=sequenceVoice(key);
+  const voice=makeVoice(tone,note,92,patch);
+  return immediate=>{
+   if(voice?.releaseTimed)voice.releaseTimed(immediate);
+   else releaseAudioVoice(voice);
+  };
+ }
  function down(note,source,velocity,sound=midi.monitor()){
   if(!Number.isInteger(note)||note<0||note>127)return;
+  if(isSequenceInput(source)&&sequence.key(note,source,true))return;
   const pad=preset==='drums'?ntDrumPads.get(note):null;
   if(preset==='drums'&&!pad)return;
   let held=active.get(note);
@@ -517,14 +599,7 @@ js = r"""
    active.set(note,held);
   }
   if(held.sources.has(source))return;
-  if(sound&&!held.voice){
-   try{
-    if(audioRoute.value==='files'){
-     if(!fileProbe)held.voice=fileInstrument.play(preset,note,velocity);
-    }else if(ensureAudio())held.voice=voices.play(preset,note,velocity,preset==='synth'?synth.patch():undefined);
-   }
-   catch(error){status('Áudio interno: '+error.message)}
-  }
+  if(sound&&!held.voice)held.voice=makeVoice(preset,note,velocity,preset==='synth'?synth.patch():undefined);
   if(isManual(source)&&![...held.sources].some(isManual)){
    midi.send(0x90,note,velocity);
   }
@@ -533,6 +608,7 @@ js = r"""
   $('ntvi-note').textContent=pad?'Peça: '+pad.name:'Nota: '+noteName(note);
  }
  function up(note,source){
+  if(isSequenceInput(source)&&sequence.key(note,source,false))return;
   const held=active.get(note);
   if(!held||!held.sources.delete(source))return;
   if(isManual(source)&&![...held.sources].some(isManual)){
@@ -543,6 +619,9 @@ js = r"""
  function releaseVoice(note,voice){
   active.delete(note);
   drawNote(note,false);
+  releaseAudioVoice(voice);
+ }
+ function releaseAudioVoice(voice){
   if(!voice||voice.oneShot)return;
   if(voice.releaseFile){voice.releaseFile();return}
   if(voice.releaseSynth){voice.releaseSynth();return}
@@ -553,6 +632,7 @@ js = r"""
   voice.oscillators.forEach(o=>{try{o.stop(now+release+0.02)}catch(e){}});
  }
  function releaseAll(panic=false){
+  sequence.stop();
   midi.stop(panic===true);
   voices?.stopPercussion();
   fileInstrument.stopAll();
@@ -820,11 +900,24 @@ js = r"""
   panel.style.setProperty('--ntvi-menu-top',top+'px');
  }
  if(window.ResizeObserver)new ResizeObserver(positionControllerMenus).observe(controllerHead);
+ function showSequencePanel(visible){
+  seqPanel.hidden=!visible;
+  seqToggle.setAttribute('aria-expanded',String(visible));
+  if(visible){
+   if(window.innerHeight<=440&&!panel.classList.contains('controller-full'))openController(true);
+   sequence.refreshTones();
+   showSynthPanel(false);
+   showMidiPanel(false);
+   showNetworkPanel(false);
+   showAudioPanel(false);
+  }else sequence.stopRecording();
+ }
  function showSynthPanel(visible){
   synthPanel.hidden=!visible;
   synthToggle.setAttribute('aria-expanded',String(visible));
   if(visible){
    if(window.innerHeight<=440&&!panel.classList.contains('controller-full'))openController(true);
+   showSequencePanel(false);
    showMidiPanel(false);
    showNetworkPanel(false);
    showAudioPanel(false);
@@ -838,12 +931,13 @@ js = r"""
    showNetworkPanel(false);
    showAudioPanel(false);
    showSynthPanel(false);
+   showSequencePanel(false);
    midi.restore();
   }
  }
  function showNetworkPanel(visible){
   $('ntvi-network').classList.toggle('open',visible);
-  if(visible){positionControllerMenus();showMidiPanel(false);showAudioPanel(false);showSynthPanel(false);}
+  if(visible){positionControllerMenus();showMidiPanel(false);showAudioPanel(false);showSynthPanel(false);showSequencePanel(false);}
  }
  function showAudioPanel(visible){
   $('ntvi-audio-panel').classList.toggle('open',visible);
@@ -853,6 +947,7 @@ js = r"""
    showMidiPanel(false);
    showNetworkPanel(false);
    showSynthPanel(false);
+   showSequencePanel(false);
    setAudioMessage('');
   }else stopAudioProbe();
  }
@@ -865,8 +960,40 @@ js = r"""
   $('ntvi-fullscreen').textContent=full?'SAIR DA TELA CHEIA':'TELA CHEIA';
   midi.restore();
  }
- window.NTopenController=()=>openController();
- open.addEventListener('click',()=>openController());
+ function applySongTone(key){
+  const tone=key?sequenceVoice(key).tone:'piano';
+  releaseAll();
+  synth.setSongPreset(key);
+  selectInstrument(tone,false);
+ }
+ function useSong(id){
+  if(controllerSong===id)return;
+  controllerSong=id;
+  seqToggle.hidden=!id;
+  const favorite=sequence.setSong(id,id?song(id)?.title:'');
+  if(id)applySongTone(favorite);
+  else{
+   showSequencePanel(false);
+   synth.setSongPreset(null);
+   selectInstrument(standaloneTone,false);
+  }
+ }
+ function openStandalone(){
+  useSong(null);
+  openController();
+ }
+ window.NTopenController=openStandalone;
+ window.ntControllerSongChanged=id=>{
+  if(controllerSong!==null&&panel.classList.contains('open'))useSong(id);
+ };
+ window.ntCloseSongController=()=>{
+  if(controllerSong!==null)closeController();
+ };
+ open.addEventListener('click',()=>{
+  useSong(sid);
+  openController();
+ });
+ seqToggle.addEventListener('click',()=>showSequencePanel(seqPanel.hidden));
  $('ntvi-midi-toggle').addEventListener('click',()=>showMidiPanel(!$('ntvi-midi-panel').classList.contains('open')));
  $('ntvi-network-toggle').addEventListener('click',()=>showNetworkPanel(!$('ntvi-network').classList.contains('open')));
  $('ntvi-offer').addEventListener('click',()=>{midi.selectNetwork();makeOffer()});$('ntvi-disconnect').addEventListener('click',disconnectSession);$('ntvi-save-signal').addEventListener('click',saveSignalSetting);
@@ -903,7 +1030,19 @@ js = r"""
   else ensureAudio();
  });
  synthToggle.addEventListener('click',()=>showSynthPanel(synthPanel.hidden));
- $('ntvi-close').addEventListener('click',()=>{showSynthPanel(false);releaseAll();stopQrScan();showMidiPanel(false);showNetworkPanel(false);showAudioPanel(false);panel.classList.remove('open','controller-full');document.body.classList.remove('ntvi-open')});
+ function closeController(){
+  releaseAll();
+  stopQrScan();
+  showSynthPanel(false);
+  showSequencePanel(false);
+  showMidiPanel(false);
+  showNetworkPanel(false);
+  showAudioPanel(false);
+  panel.classList.remove('open','controller-full');
+  document.body.classList.remove('ntvi-open');
+  useSong(null);
+ }
+ $('ntvi-close').addEventListener('click',closeController);
  $('ntvi-instrument-view').addEventListener('click',()=>{
   instrumentViews[preset]=instrumentViews[preset]==='surface'?'keys':'surface';
   render();
@@ -919,10 +1058,11 @@ js = r"""
  $('ntvi-neck-next').addEventListener('click',()=>keyboardWrap.scrollBy({left:keyboardWrap.clientWidth*.75}));
  $('ntvi-oct-down').addEventListener('click',()=>{base=Math.max(preset==='bass'?12:24,base-12);render()});
  $('ntvi-oct-up').addEventListener('click',()=>{base=Math.min(84,base+12);render()});
- $('ntvi-preset').addEventListener('change',event=>{
+ function selectInstrument(tone,edit){
   const previousTone=preset;
   const previous=preset in instrumentViews?preset:'keyboard';
-  preset=event.target.value;
+  preset=tone;
+  presetSelect.value=tone;
   const next=preset in instrumentViews?preset:'keyboard';
   if(next!==previous){
    octaveBases[previous]=base;
@@ -933,8 +1073,15 @@ js = r"""
    prepareFileInstrument();
   }
   synthToggle.hidden=preset!=='synth';
-  showSynthPanel(preset==='synth');
-  status('Timbre selecionado: '+event.target.selectedOptions[0].textContent);
+  showSynthPanel(edit&&preset==='synth');
+  status('Timbre selecionado: '+presetSelect.selectedOptions[0].textContent);
+ }
+ presetSelect.addEventListener('change',event=>{
+  if(controllerSong===null){
+   standaloneTone=event.target.value;
+   try{localStorage.setItem('cifras-timbre-controlador-v1',standaloneTone)}catch{}
+  }
+  selectInstrument(event.target.value,true);
  });
  $('ntvi-volume').addEventListener('input',e=>{fileInstrument.updateVolume();if(master)master.gain.setTargetAtTime(Number(e.target.value)/100,audio.currentTime,0.015)});
  $('ntvi-reverb').addEventListener('input',e=>{if(reverbWet)reverbWet.gain.setTargetAtTime(Number(e.target.value)/100*0.65,audio.currentTime,0.02)});
@@ -949,7 +1096,7 @@ js = r"""
   }
  });
  document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAll();else if(savedSession()){if(!signalSocket||signalSocket.readyState!==WebSocket.OPEN)resumeSavedSession();else if(sessionRole==='offer'&&peer&&peer.connectionState!=='connected')createReconnectOffer();else if(sessionRole==='answer'&&peer&&peer.connectionState!=='connected')signalSocket.send(JSON.stringify({type:'reconnect-request',code:sessionCode}))}});
- updateAudioControls();initSignalSetting();render();updateHarmony();
+ updateAudioControls();initSignalSetting();selectInstrument(standaloneTone,false);render();updateHarmony();
  if(midi.readRtpInvite()){openController();showMidiPanel(true)}
  setTimeout(resumeSavedSession,500);
 })();
@@ -959,8 +1106,9 @@ qr_library = Path("app/qrcode.js").read_text(encoding="utf-8")
 midi_bluetooth = Path("app/midi-bluetooth.js").read_text(encoding="utf-8")
 midi_destination = Path("app/midi-saida.js").read_text(encoding="utf-8")
 synth_editor = Path("app/synth-editavel.js").read_text(encoding="utf-8")
+song_sequence = Path("app/sequenciador.js").read_text(encoding="utf-8")
 voices = Path("app/vozes-instrumento.js").read_text(encoding="utf-8")
 audio_files = Path("app/saida-audio-arquivos.js").read_text(encoding="utf-8")
-html = html.replace("</body>", "<script>\n" + qr_library + "\n</script>\n<script>\n" + midi_bluetooth + "\n" + midi_destination + "\n" + synth_editor + "\n" + voices + "\n" + audio_files + "\n</script>\n" + js + "\n</body>", 1)
+html = html.replace("</body>", "<script>\n" + qr_library + "\n</script>\n<script>\n" + midi_bluetooth + "\n" + midi_destination + "\n" + synth_editor + "\n" + song_sequence + "\n" + voices + "\n" + audio_files + "\n</script>\n" + js + "\n</body>", 1)
 target.write_text(html, encoding="utf-8")
 print("Instrumento virtual integrado ao HTML gerado.")

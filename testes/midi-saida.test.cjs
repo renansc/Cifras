@@ -439,6 +439,7 @@ async function run(browser){
  await bass.context.close();
  await checkInstruments(browser);
  await checkEditableSynth(browser);
+ await checkSongSequencer(browser);
  await checkAudioRouting(browser);
  await checkRtp(browser);
  console.log('MIDI, RTP, instrumentos, editor de synth, presets e rotas de áudio verificados.');
@@ -720,6 +721,89 @@ async function checkEditableSynth(browser){
  await editor.locator('#ntvi-synth-wave1').selectOption('square');
  await editor.getByRole('button',{name:'Ouvir Dó'}).click();
  await page.waitForFunction(()=>synthOffline.includes('square'));
+ assert.deepEqual(errors,[]);
+ await context.close();
+}
+
+async function checkSongSequencer(browser){
+ const {context,page,errors}=await scenario(browser);
+ const preset=page.locator('#ntvi-preset');
+ await preset.selectOption('organ');
+ await page.locator('#ntvi-close').click();
+ await page.evaluate(()=>{
+  const ids=['seq-test-a','seq-test-b'];
+  db.songs.push(...ids.map((id,index)=>({id,title:'Sequência '+index,artist:'Teste',key:'C',text:'@ C'})));
+  db.reps.push({id:'seq-test',name:'Sequenciador',songs:ids});
+  window.ntRestoreSynth({presets:[
+   {name:'Baixo para cifra',patch:{wave1:'triangle'}},
+   {name:'Solo para cifra',patch:{wave1:'square',wave2:'sine'}}
+  ]});
+  stage(ids[0],'seq-test');
+ });
+ await page.getByRole('button',{name:'Áudio',exact:true}).click();
+ await page.locator('#ntp-instrument-open').click();
+ assert.equal(await preset.inputValue(),'piano');
+ await page.locator('#ntvi-seq-toggle').click();
+ const toolbar=page.getByRole('region',{name:'Timbres da cifra e sequenciador'});
+ await toolbar.getByLabel('Timbre ao abrir').selectOption('saved:Baixo para cifra');
+ await toolbar.getByLabel('Timbre da sequência').selectOption('saved:Solo para cifra');
+ assert.equal(await preset.inputValue(),'synth');
+ assert.equal(await page.locator('#ntvi-synth-presets').inputValue(),'saved:Baixo para cifra');
+ await toolbar.getByRole('button',{name:'Gravar pelas teclas'}).click();
+ await pointer(page,60,70,'pointerdown');
+ await pointer(page,60,70,'pointerup');
+ await toolbar.getByRole('button',{name:'Adicionar pausa'}).click();
+ await pointer(page,64,71,'pointerdown');
+ await pointer(page,64,71,'pointerup');
+ await toolbar.getByRole('button',{name:'Encerrar gravação'}).click();
+ assert.equal(await toolbar.getByLabel('Notas').inputValue(),'C4 - E4');
+ await toolbar.getByLabel('BPM').fill('220');
+ await toolbar.getByLabel('BPM').press('Tab');
+ await toolbar.getByLabel('Divisão').selectOption('4');
+ await toolbar.getByLabel('Repetir').uncheck();
+
+ await page.evaluate(()=>{
+  window.sequenceWaves=[];
+  const make=AudioContext.prototype.createOscillator;
+  AudioContext.prototype.createOscillator=function(){
+   const osc=make.call(this);
+   const start=osc.start.bind(osc);
+   osc.start=(...args)=>{sequenceWaves.push(osc.type);start(...args)};
+   return osc;
+  };
+ });
+ await toolbar.getByRole('button',{name:'Tocar',exact:true}).click();
+ await page.waitForFunction(()=>sequenceWaves.length>=4);
+ await toolbar.getByRole('button',{name:'Tocar',exact:true}).waitFor();
+ assert.deepEqual(await page.evaluate(()=>sequenceWaves),['square','sine','square','sine']);
+ assert.equal(await toolbar.locator('#ntvi-seq-position').textContent(),'');
+ await toolbar.getByLabel('Modo').selectOption('arp');
+ await toolbar.getByRole('button',{name:'Tocar',exact:true}).click();
+ await pointer(page,60,72,'pointerdown');
+ await pointer(page,64,73,'pointerdown');
+ await page.waitForFunction(()=>sequenceWaves.length>=8);
+ await pointer(page,60,72,'pointerup');
+ await pointer(page,64,73,'pointerup');
+ assert.equal(await toolbar.locator('#ntvi-seq-position').textContent(),'');
+ await toolbar.getByRole('button',{name:'Parar',exact:true}).click();
+
+ await page.getByRole('button',{name:'Próxima',exact:true}).click();
+ assert.equal(await preset.inputValue(),'piano');
+ assert.equal(await page.locator('#ntvi-seq-song').textContent(),'Sequência 1');
+ await page.getByRole('button',{name:'Anterior',exact:true}).click();
+ assert.equal(await preset.inputValue(),'synth');
+ assert.equal(await page.locator('#ntvi-synth-presets').inputValue(),'saved:Baixo para cifra');
+ assert.equal(await toolbar.getByLabel('Notas').inputValue(),'C4 - E4');
+ const patch=await page.evaluate(()=>window.ntSongSynthBackup()['seq-test-a']);
+ assert.equal(patch.openingTone,'saved:Baixo para cifra');
+ assert.equal(patch.sequenceTone,'saved:Solo para cifra');
+ assert.equal(patch.mode,'arp');
+
+ await page.locator('#ntvi-close').click();
+ await page.getByRole('button',{name:'Voltar',exact:true}).click();
+ await page.getByRole('button',{name:'Instrumento MIDI',exact:true}).click();
+ assert.equal(await preset.inputValue(),'organ');
+ assert.equal(await page.locator('#ntvi-seq-toggle').isVisible(),false);
  assert.deepEqual(errors,[]);
  await context.close();
 }

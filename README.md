@@ -401,6 +401,28 @@ sustentadas. Em **Compatibilidade com fone**, os ajustes entram nas próximas
 notas, que são renderizadas em WAV pelo navegador. Tudo funciona offline
 depois que o aplicativo é carregado.
 
+### Timbres e sequenciador por cifra
+
+Abra a música e use **Áudio > Instrumento > Sequenciador**. Em **Timbre ao
+abrir**, escolha um timbre salvo ou um instrumento. O Cifras aplica essa
+preferência quando você abre o instrumento da cifra ou muda de música com
+ele aberto. O controlador do menu principal mantém sua própria seleção.
+
+Em **Timbre da sequência**, escolha o som do segundo instrumento. No modo
+**Sequência**, digite até 32 passos como C4 E4 G4 - ou toque em **Gravar pelas
+teclas** para inserir notas pelo teclado virtual ou pela entrada MIDI. O
+hífen e o botão **Adicionar pausa** inserem um silêncio de um passo. Escolha
+BPM, divisão e se deseja repetir. Use **Tocar** e toque sobre a sequência
+com o timbre principal. No modo **Arpejador**, toque em **Tocar** e segure
+um acorde. O andamento e a ordem determinam como as notas pressionadas são tocadas
+uma por vez com o timbre escolhido para a sequência.
+
+A sequência usa o sintetizador interno, inclusive na rota **Compatibilidade
+com fone**. Ela para ao trocar de cifra, fechar o instrumento ou sair do
+app. O **Backup** JSON inclui timbres salvos, preferências por cifra e as
+sequências criadas. **Restaurar** mantém esses vínculos ao migrar o backup
+para outro dispositivo.
+
 ### Contrabaixo elétrico
 
 Abra **Instrumento MIDI > Timbre > Contrabaixo elétrico**. O instrumento
