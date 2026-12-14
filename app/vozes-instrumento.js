@@ -166,8 +166,9 @@ function ntCreateInstrumentVoices(audio,master){
   string.start(now);
   return {gain,filter,oscillators:[string],release:0.11};
  }
- function play(preset,note,velocity){
+ function play(preset,note,velocity,synthPatch){
   const freq=440*Math.pow(2,(note-69)/12);
+  if(preset==='synth')return ntCreateSynthVoice(audio,master,freq,velocity,synthPatch);
   if(preset==='bass')return makeBassVoice(freq,velocity);
   if(preset==='guitar')return guitar(freq,velocity);
   if(preset==='drums')return drum(note,velocity);

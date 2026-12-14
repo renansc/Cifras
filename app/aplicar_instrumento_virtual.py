@@ -5,7 +5,7 @@ target = Path("saida/NanotechSoft-Cifras.html")
 html = target.read_text(encoding="utf-8")
 
 MARK = "NT_CIFRAS_VIRTUAL_INSTRUMENT_V1"
-if MARK in html and "NT_CIFRAS_GUITAR_DRUMS_V1" in html:
+if MARK in html and "NT_CIFRAS_EDITABLE_SYNTH_V1" in html:
     print("Instrumento virtual já aplicado.")
     raise SystemExit(0)
 if MARK in html:
@@ -108,6 +108,22 @@ css = r"""
 #nt-vi-panel .ntvi-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:nowrap;color:#aebfb1;font-size:9px;min-height:14px}
 @media(max-width:600px){#nt-vi-panel .ntvi-shell{padding:5px 5px 3px;gap:2px}#nt-vi-panel .ntvi-title{font-size:11px}#nt-vi-panel .ntvi-head{min-height:25px}#nt-vi-panel .ntvi-controls{gap:4px;min-height:28px;flex-wrap:wrap}#nt-vi-panel .ntvi-harmony{flex:1 1 125px}#nt-vi-panel .ntvi-effects{gap:7px;min-height:19px}#nt-vi-panel .ntvi-effects label{font-size:8px}#nt-vi-panel .ntvi-effects input{width:48px}#nt-vi-panel button,#nt-vi-panel select{padding:5px 6px;font-size:9px}#nt-vi-panel label{font-size:9px;gap:3px}#nt-vi-panel input[type=range]{width:48px}#nt-vi-panel .ntvi-foot{font-size:8px}}
 @media(max-height:420px){#nt-vi-panel .ntvi-foot{display:none}#nt-vi-panel .ntvi-head{min-height:22px}#nt-vi-panel .ntvi-controls{min-height:24px}}
+#ntvi-synth-panel[hidden],#ntvi-synth-toggle[hidden]{display:none}
+#ntvi-synth-panel{flex:0 1 auto;min-height:0;max-height:50%;overflow:auto;overscroll-behavior:contain;padding:6px 8px;background:#101f16;border:1px solid #55715b;border-radius:8px}
+#nt-vi-panel #ntvi-synth-panel:not([hidden]) ~ .ntvi-keyboard-wrap{min-height:56px}
+#ntvi-synth-panel form,#ntvi-synth-fields{display:grid;gap:6px}
+#ntvi-synth-panel .ntvi-synth-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#ntvi-synth-presets,#ntvi-synth-name{max-width:100%}
+#ntvi-synth-name{width:12ch;padding:5px;background:#07100d;color:#f4fff4;border:1px solid #66836b;border-radius:7px}
+#ntvi-synth-fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+#ntvi-synth-fields fieldset{min-width:0;margin:0;padding:5px;border:1px solid #55715b;border-radius:6px}
+#ntvi-synth-fields legend{padding:0 3px;color:#c4ef9a;font-size:11px}
+#ntvi-synth-fields label{display:grid;grid-template-columns:auto minmax(18px,1fr) auto;min-height:24px;gap:5px}
+#ntvi-synth-fields input[type=range]{width:100%;min-width:0;margin:0;touch-action:pan-y}
+#ntvi-synth-fields select{grid-column:2/-1;min-width:0}
+#ntvi-synth-fields output{text-align:right;min-width:3ch;font-variant-numeric:tabular-nums}
+#ntvi-synth-status{color:#c4ef9a;font-size:11px}
+@media(max-width:600px){#ntvi-synth-fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}}
 @media print{#nt-vi-panel{display:none!important}}
 """
 if "</head>" not in html:
@@ -135,8 +151,10 @@ panel = r"""
      <option value="pad">Synth Pad</option>
      <option value="lead">Synth Lead</option>
      <option value="pluck">Pluck</option>
+     <option value="synth">Sintetizador editável</option>
     </select>
    </label>
+   <button type="button" id="ntvi-synth-toggle" aria-controls="ntvi-synth-panel" aria-expanded="false" hidden>Editar synth</button>
    <button type="button" id="ntvi-instrument-view" hidden>Mostrar teclas</button>
    <div class="ntvi-neck-scroll" id="ntvi-neck-scroll" aria-label="Navegar pelo braço" hidden>
     <button type="button" id="ntvi-neck-back" aria-label="Casas anteriores">‹</button>
@@ -165,6 +183,19 @@ panel = r"""
    <small id="ntvi-audio-files-help" hidden>Modo com até 12 notas simultâneas. Reverb, chorus e delay ficam disponíveis em Áudio direto e Saída de mídia.</small>
    <div class="ntvi-net-state" id="ntvi-audio-status" role="status"></div>
   </section>
+  <section id="ntvi-synth-panel" aria-label="Editor de sintetizador" hidden>
+   <form aria-label="Timbres do sintetizador">
+    <div class="ntvi-synth-actions">
+     <label>Timbre <select id="ntvi-synth-presets"></select></label>
+     <label>Nome <input id="ntvi-synth-name" type="text" maxlength="48" autocomplete="off"></label>
+     <button type="submit">Salvar timbre</button>
+     <button type="button" id="ntvi-synth-delete" disabled>Excluir</button>
+     <button type="button" id="ntvi-synth-preview">Ouvir Dó</button>
+     <small id="ntvi-synth-status" role="status"></small>
+    </div>
+    <div id="ntvi-synth-fields"></div>
+   </form>
+  </section>
   <!-- NT_CIFRAS_MIDI_PANEL -->
   <div class="ntvi-status" id="ntvi-status">Toque nas teclas para ouvir. Se usar fone Bluetooth, selecione-o como saída de mídia no Android.</div>
   <div class="ntvi-keyboard-wrap"><div class="ntvi-keyboard" id="ntvi-keyboard" role="group" aria-label="Teclado de duas oitavas"></div></div>
@@ -192,8 +223,14 @@ js = r"""
  let fileProbe=null,fileProbeUrl='',instrumentProbe=null,audioTestRun=0;
  const audioRouteKey='cifras-saida-de-audio';
  const audioRoute=$('ntvi-audio-route');
+ const synthPanel=$('ntvi-synth-panel'), synthToggle=$('ntvi-synth-toggle');
+ let synthWarmup=0, synthPreviewTimer=0;
+ const synth=ntCreateSynthEditor({panel:synthPanel,onPatch:applySynthPatch,preview:previewSynth});
+ window.ntSynthBackup=synth.backup;
+ window.ntRestoreSynth=synth.restore;
  const fileInstrument=ntCreateFileInstrument({
   volume:()=>Number($('ntvi-volume').value)/100,
+  synthSettings:synth.patch,
   onError:error=>setAudioMessage(error.name==='NotAllowedError'
    ?'Toque em Testar som para liberar a reprodução neste navegador.'
    :'O navegador não conseguiu reproduzir o timbre por arquivos.')
@@ -484,7 +521,7 @@ js = r"""
    try{
     if(audioRoute.value==='files'){
      if(!fileProbe)held.voice=fileInstrument.play(preset,note,velocity);
-    }else if(ensureAudio())held.voice=voices.play(preset,note,velocity);
+    }else if(ensureAudio())held.voice=voices.play(preset,note,velocity,preset==='synth'?synth.patch():undefined);
    }
    catch(error){status('Áudio interno: '+error.message)}
   }
@@ -508,6 +545,7 @@ js = r"""
   drawNote(note,false);
   if(!voice||voice.oneShot)return;
   if(voice.releaseFile){voice.releaseFile();return}
+  if(voice.releaseSynth){voice.releaseSynth();return}
   const now=audio.currentTime,g=voice.gain.gain,release=voice.release;
   g.cancelScheduledValues(now);
   g.setValueAtTime(Math.max(g.value,0.0001),now);
@@ -578,6 +616,20 @@ js = r"""
    keyboard.appendChild(button);
    wire(button,note);
   }
+ }
+ function applySynthPatch(patch){
+  if(preset!=='synth')return;
+  for(const held of active.values())held.voice?.updateSynth?.(patch);
+  clearTimeout(synthWarmup);
+  if(audioRoute.value==='files')synthWarmup=setTimeout(prepareFileInstrument,160);
+ }
+ function previewSynth(){
+  const note=60,source='synth-preview';
+  clearTimeout(synthPreviewTimer);
+  up(note,source);
+  stopAudioProbe();
+  down(note,source,100,true);
+  synthPreviewTimer=setTimeout(()=>up(note,source),680);
  }
  function prepareFileInstrument(){
   if(audioRoute.value!=='files')return;
@@ -768,6 +820,16 @@ js = r"""
   panel.style.setProperty('--ntvi-menu-top',top+'px');
  }
  if(window.ResizeObserver)new ResizeObserver(positionControllerMenus).observe(controllerHead);
+ function showSynthPanel(visible){
+  synthPanel.hidden=!visible;
+  synthToggle.setAttribute('aria-expanded',String(visible));
+  if(visible){
+   if(window.innerHeight<=440&&!panel.classList.contains('controller-full'))openController(true);
+   showMidiPanel(false);
+   showNetworkPanel(false);
+   showAudioPanel(false);
+  }
+ }
  function showMidiPanel(visible){
   $('ntvi-midi-panel').classList.toggle('open',visible);
   $('ntvi-midi-toggle').setAttribute('aria-expanded',String(visible));
@@ -775,12 +837,13 @@ js = r"""
    positionControllerMenus();
    showNetworkPanel(false);
    showAudioPanel(false);
+   showSynthPanel(false);
    midi.restore();
   }
  }
  function showNetworkPanel(visible){
   $('ntvi-network').classList.toggle('open',visible);
-  if(visible){positionControllerMenus();showMidiPanel(false);showAudioPanel(false);}
+  if(visible){positionControllerMenus();showMidiPanel(false);showAudioPanel(false);showSynthPanel(false);}
  }
  function showAudioPanel(visible){
   $('ntvi-audio-panel').classList.toggle('open',visible);
@@ -789,6 +852,7 @@ js = r"""
    positionControllerMenus();
    showMidiPanel(false);
    showNetworkPanel(false);
+   showSynthPanel(false);
    setAudioMessage('');
   }else stopAudioProbe();
  }
@@ -838,7 +902,8 @@ js = r"""
   if(audioRoute.value==='files')prepareFileInstrument();
   else ensureAudio();
  });
- $('ntvi-close').addEventListener('click',()=>{releaseAll();stopQrScan();showMidiPanel(false);showNetworkPanel(false);showAudioPanel(false);panel.classList.remove('open','controller-full');document.body.classList.remove('ntvi-open')});
+ synthToggle.addEventListener('click',()=>showSynthPanel(synthPanel.hidden));
+ $('ntvi-close').addEventListener('click',()=>{showSynthPanel(false);releaseAll();stopQrScan();showMidiPanel(false);showNetworkPanel(false);showAudioPanel(false);panel.classList.remove('open','controller-full');document.body.classList.remove('ntvi-open')});
  $('ntvi-instrument-view').addEventListener('click',()=>{
   instrumentViews[preset]=instrumentViews[preset]==='surface'?'keys':'surface';
   render();
@@ -855,6 +920,7 @@ js = r"""
  $('ntvi-oct-down').addEventListener('click',()=>{base=Math.max(preset==='bass'?12:24,base-12);render()});
  $('ntvi-oct-up').addEventListener('click',()=>{base=Math.min(84,base+12);render()});
  $('ntvi-preset').addEventListener('change',event=>{
+  const previousTone=preset;
   const previous=preset in instrumentViews?preset:'keyboard';
   preset=event.target.value;
   const next=preset in instrumentViews?preset:'keyboard';
@@ -862,10 +928,12 @@ js = r"""
    octaveBases[previous]=base;
    base=octaveBases[next];
    render();
-  }else if(audioRoute.value==='files'){
+  }else if(audioRoute.value==='files'||preset==='synth'||previousTone==='synth'){
    releaseAll();
    prepareFileInstrument();
   }
+  synthToggle.hidden=preset!=='synth';
+  showSynthPanel(preset==='synth');
   status('Timbre selecionado: '+event.target.selectedOptions[0].textContent);
  });
  $('ntvi-volume').addEventListener('input',e=>{fileInstrument.updateVolume();if(master)master.gain.setTargetAtTime(Number(e.target.value)/100,audio.currentTime,0.015)});
@@ -890,8 +958,9 @@ js = r"""
 qr_library = Path("app/qrcode.js").read_text(encoding="utf-8")
 midi_bluetooth = Path("app/midi-bluetooth.js").read_text(encoding="utf-8")
 midi_destination = Path("app/midi-saida.js").read_text(encoding="utf-8")
+synth_editor = Path("app/synth-editavel.js").read_text(encoding="utf-8")
 voices = Path("app/vozes-instrumento.js").read_text(encoding="utf-8")
 audio_files = Path("app/saida-audio-arquivos.js").read_text(encoding="utf-8")
-html = html.replace("</body>", "<script>\n" + qr_library + "\n</script>\n<script>\n" + midi_bluetooth + "\n" + midi_destination + "\n" + voices + "\n" + audio_files + "\n</script>\n" + js + "\n</body>", 1)
+html = html.replace("</body>", "<script>\n" + qr_library + "\n</script>\n<script>\n" + midi_bluetooth + "\n" + midi_destination + "\n" + synth_editor + "\n" + voices + "\n" + audio_files + "\n</script>\n" + js + "\n</body>", 1)
 target.write_text(html, encoding="utf-8")
 print("Instrumento virtual integrado ao HTML gerado.")

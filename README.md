@@ -375,6 +375,32 @@ um Chromium já instalado. O teste usa Web Audio do navegador e portas MIDI
 simuladas para verificar comandos, polifonia, troca de porta, entrada RTP
 exposta pelo sistema, encaminhamento Wi-Fi e pacotes BLE MIDI.
 
+### Sintetizador editável
+
+Em **Instrumento MIDI > Timbre**, escolha **Sintetizador editável**.
+O editor abre acima do teclado. Toque nas teclas ou em **Ouvir Dó** enquanto
+ajusta o som. Use **Editar synth** para recolher ou reabrir os parâmetros.
+
+- **Osciladores 1 e 2** têm forma senoidal, triangular, dente de serra ou quadrada.
+  Regule a oitava, a afinação em cents e o nível de cada camada. Nível zero
+  silencia o oscilador.
+- **Filtro** oferece passa-baixas, passa-altas e passa-faixa, com frequência
+  de corte e ressonância.
+- **Envelope ADSR** ajusta ataque, decaimento, sustain e soltura. Ataque,
+  decaimento e soltura são medidos em milissegundos.
+
+Comece em **Inicial**, **Baixo redondo**, **Lead brilhante** ou **Pad suave**.
+Dê um nome e toque em **Salvar timbre**. Os timbres ficam em **Meus timbres**
+neste navegador. Para editar um timbre salvo, selecione-o, faça os ajustes e
+salve com o mesmo nome. O **Backup** da aplicação inclui os timbres salvos.
+Use **Restaurar** com esse arquivo para levá-los a outro aparelho.
+
+O teclado virtual e a entrada MIDI podem tocar esses timbres. Em **Áudio direto**
+e **Saída de mídia**, mudanças nos osciladores e no filtro afetam as notas
+sustentadas. Em **Compatibilidade com fone**, os ajustes entram nas próximas
+notas, que são renderizadas em WAV pelo navegador. Tudo funciona offline
+depois que o aplicativo é carregado.
+
 ### Contrabaixo elétrico
 
 Abra **Instrumento MIDI > Timbre > Contrabaixo elétrico**. O instrumento

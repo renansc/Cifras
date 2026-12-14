@@ -22,7 +22,7 @@ function ntWavFile(samples,sampleRate){
  return new Blob([bytes],{type:'audio/wav'});
 }
 
-function ntCreateFileInstrument({volume,onError}){
+function ntCreateFileInstrument({volume,synthSettings,onError}){
  const Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext;
  const supported=Boolean(Offline&&'preservesPitch' in HTMLMediaElement.prototype);
  const clips=new Map();
@@ -34,10 +34,10 @@ function ntCreateFileInstrument({volume,onError}){
   return preset==='drums'?note:Math.min(126,Math.round(note/6)*6);
  }
 
- async function renderClip(preset,note){
+ async function renderClip(preset,note,patch){
   const seconds=preset==='drums'?1.36:(preset==='bass'||preset==='guitar'?3.1:10);
   const context=new Offline(1,Math.ceil(sampleRate*seconds),sampleRate);
-  const voice=ntCreateInstrumentVoices(context,context.destination).play(preset,note,127);
+  const voice=ntCreateInstrumentVoices(context,context.destination).play(preset,note,127,patch);
   const buffer=await context.startRendering();
   const samples=buffer.getChannelData(0);
   const tail=Math.round(sampleRate*.025);
@@ -46,10 +46,11 @@ function ntCreateFileInstrument({volume,onError}){
  }
 
  function sample(preset,root){
-  const key=preset+':'+root;
+  const patch=preset==='synth'?synthSettings():undefined;
+  const key=preset+':'+root+(patch?':'+JSON.stringify(patch):'');
   let clip=clips.get(key);
   if(!clip){
-   clip=renderClip(preset,root).catch(error=>{
+   clip=renderClip(preset,root,patch).catch(error=>{
     if(clips.get(key)===clip)clips.delete(key);
     throw error;
    });

@@ -438,9 +438,10 @@ async function run(browser){
  assert.deepEqual(bass.errors,[]);
  await bass.context.close();
  await checkInstruments(browser);
+ await checkEditableSynth(browser);
  await checkAudioRouting(browser);
  await checkRtp(browser);
- console.log('MIDI, RTP, braços, inversão de cordas, bateria e rotas de áudio verificados.');
+ console.log('MIDI, RTP, instrumentos, editor de synth, presets e rotas de áudio verificados.');
 }
 
 async function checkInstruments(browser){
@@ -645,6 +646,80 @@ async function checkRtp(browser){
  assert.equal(page.url(),bridgeShortcut);
  assert.equal(publicHandoff,1);
  await page.locator(midiId('rtp-connect')).click();
+ assert.deepEqual(errors,[]);
+ await context.close();
+}
+
+async function checkEditableSynth(browser){
+ const {context,page,errors}=await scenario(browser);
+ const editor=page.getByRole('region',{name:'Editor de sintetizador'});
+ const preset=page.locator('#ntvi-preset');
+ await preset.selectOption('synth');
+ assert.equal(await editor.isVisible(),true);
+ assert.ok((await page.locator('#ntvi-keyboard').boundingBox()).height>=45);
+ await editor.locator('#ntvi-synth-wave1').selectOption('square');
+ const editNumber=(field,value)=>editor.locator('#ntvi-synth-'+field).evaluate((input,value)=>{
+  input.value=value;
+  input.dispatchEvent(new Event('input',{bubbles:true}));
+  input.dispatchEvent(new Event('change',{bubbles:true}));
+ },value);
+ await editNumber('cutoff',1200);
+ await editNumber('attack',250);
+ await page.evaluate(()=>{
+  window.synthOscillators=[];
+  const make=AudioContext.prototype.createOscillator;
+  AudioContext.prototype.createOscillator=function(){
+   const node=make.call(this);
+   const start=node.start.bind(node);
+   node.start=(...args)=>{synthOscillators.push(node);start(...args)};
+   return node;
+  };
+ });
+ await editor.getByRole('button',{name:'Ouvir Dó'}).click();
+ assert.deepEqual(await page.evaluate(()=>synthOscillators.slice(-2).map(osc=>osc.type)),['square','triangle']);
+ await editor.locator('#ntvi-synth-wave1').selectOption('sine');
+ assert.equal(await page.evaluate(()=>synthOscillators.at(-2).type),'sine');
+
+ await editor.locator('#ntvi-synth-name').fill('Meu primeiro timbre');
+ await editor.getByRole('button',{name:'Salvar timbre'}).click();
+ await waitText(page,'#ntvi-synth-status','Timbre salvo');
+ await editor.locator('#ntvi-synth-presets').selectOption('factory:3');
+ assert.equal(await editor.locator('#ntvi-synth-attack').inputValue(),'720');
+ await editor.locator('#ntvi-synth-presets').selectOption('saved:Meu primeiro timbre');
+ assert.equal(await editor.locator('#ntvi-synth-wave1').inputValue(),'sine');
+ assert.equal(await editor.locator('#ntvi-synth-cutoff').inputValue(),'1200');
+
+ const download=page.waitForEvent('download');
+ await page.evaluate(()=>backup());
+ const exported=JSON.parse(fs.readFileSync(await (await download).path(),'utf8'));
+ assert.equal(exported.settings.synth.presets[0].name,'Meu primeiro timbre');
+ assert.equal(exported.settings.synth.presets[0].patch.attack,250);
+
+ await page.reload();
+ await page.getByRole('button',{name:'Instrumento MIDI',exact:true}).click();
+ await preset.selectOption('synth');
+ assert.equal(await editor.locator('#ntvi-synth-presets').inputValue(),'saved:Meu primeiro timbre');
+ assert.equal(await editor.locator('#ntvi-synth-cutoff').inputValue(),'1200');
+ await page.evaluate(()=>{
+  window.synthOffline=[];
+  const make=OfflineAudioContext.prototype.createOscillator;
+  OfflineAudioContext.prototype.createOscillator=function(){
+   const node=make.call(this);
+   const start=node.start.bind(node);
+   node.start=(...args)=>{synthOffline.push(node.type);start(...args)};
+   return node;
+  };
+  HTMLMediaElement.prototype.play=function(){return Promise.resolve()};
+ });
+ await page.locator('#ntvi-audio-toggle').click();
+ await page.locator('#ntvi-audio-route').selectOption('files');
+ await page.locator('#ntvi-audio-toggle').click();
+ await page.locator('#ntvi-synth-toggle').click();
+ await editor.getByRole('button',{name:'Ouvir Dó'}).click();
+ await page.waitForFunction(()=>synthOffline.includes('sine'));
+ await editor.locator('#ntvi-synth-wave1').selectOption('square');
+ await editor.getByRole('button',{name:'Ouvir Dó'}).click();
+ await page.waitForFunction(()=>synthOffline.includes('square'));
  assert.deepEqual(errors,[]);
  await context.close();
 }
