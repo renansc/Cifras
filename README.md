@@ -186,6 +186,8 @@ Depois que o canal MIDI fica conectado, cada aparelho salva localmente o papel e
 
 Depois de ler o QR, o tablet mostra quando o servidor confirma a entrega da resposta ao outro aparelho. A indicação **Canal MIDI da rede local aberto** aparece quando as notas já podem ser transmitidas. Se a entrega for confirmada e o canal continuar fechado, confira se os dois aparelhos permanecem na mesma rede e se ela permite comunicação entre clientes Wi-Fi.
 
+Se a página for recarregada antes da primeira nota, os aparelhos podem retomar o convite salvo mesmo que o canal anterior ainda não tenha aberto. Quando ambos reaparecem, o notebook envia outra oferta. O tablet mostra se está aguardando o notebook entrar ou se já solicitou a oferta.
+
 O endereço padrão é wss://192.168.200.10:8766. Para usar outro serviço, edite o campo e clique SALVAR ENDEREÇO; o valor é guardado nesse aparelho e será usado no próximo pareamento.
 
 Em **Instrumento MIDI > MIDI**, selecione a porta do controlador físico em **Entrada MIDI** e escolha **Outro Cifras por Wi-Fi** em **Tocar entrada em** para encaminhar as notas ao outro aparelho. Para encaminhar as notas recebidas da rede a um sintetizador neste aparelho, selecione sua porta de saída e mantenha a sessão Wi-Fi aberta.

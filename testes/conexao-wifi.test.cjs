@@ -66,6 +66,20 @@ async function sendNote(from,to,note){
   await tablet.reload();
   await Promise.all([connected(host),connected(tablet)]);
   await sendNote(host,tablet,64);
-  console.log('QR, canal WebRTC, notas MIDI e retomada após recarregar o tablet verificados.');
+  // Reabre um convite existente que ainda não concluiu a primeira conexão.
+  for(const page of [host,tablet]){
+   await page.evaluate(()=>{
+    const key='cifras-midi-session-v1';
+    const saved=JSON.parse(localStorage.getItem(key));
+    localStorage.setItem(key,JSON.stringify({...saved,connected:false}));
+   });
+   await page.goto('about:blank');
+  }
+  await tablet.goto(pageUrl);
+  await tablet.waitForFunction(()=>document.querySelector('#ntvi-net-state').textContent.includes('Aguardando o outro aparelho'));
+  await host.goto(pageUrl);
+  await Promise.all([connected(host),connected(tablet)]);
+  await sendNote(tablet,host,67);
+  console.log('QR, canal WebRTC, notas MIDI e retomada após recarregar e recuperação de convite incompleto verificados.');
  }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});

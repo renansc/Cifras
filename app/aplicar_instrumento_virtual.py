@@ -5,7 +5,7 @@ target = Path("saida/NanotechSoft-Cifras.html")
 html = target.read_text(encoding="utf-8")
 
 MARK = "NT_CIFRAS_VIRTUAL_INSTRUMENT_V1"
-if MARK in html and "NT_CIFRAS_SIGNAL_ACK_V2" in html:
+if MARK in html and "NT_CIFRAS_SIGNAL_RESUME_V3" in html:
     print("Instrumento virtual já aplicado.")
     raise SystemExit(0)
 if MARK in html:
@@ -833,8 +833,23 @@ js = r"""
   const fret=Number(event.target.dataset.fret)+step[1];
   keyboard.querySelector('[data-row="'+row+'"][data-fret="'+fret+'"]')?.focus();
  });
- /* NT_CIFRAS_SIGNAL_ACK_V2 */
- let socketOpening=null, channelDeadline=0;
+ /* NT_CIFRAS_SIGNAL_RESUME_V3 */
+ let socketOpening=null, channelDeadline=0, offerTimer=0;
+ let bothPresent=false, qrOfferPending=false;
+ function waitForHostOffer(ws,attempt=0){
+  clearTimeout(offerTimer);
+  offerTimer=setTimeout(()=>{
+   if(ws!==signalSocket||ws.readyState!==WebSocket.OPEN||!bothPresent||sessionRole!=='answer'||dataChannel?.readyState==='open')return;
+   if(attempt===3){
+    netState('O notebook entrou na sessão, mas ainda não enviou uma oferta. Abra o Cifras no notebook e confira a conexão Wi-Fi.');
+    return;
+   }
+   ws.send(JSON.stringify({type:'reconnect-request',code:sessionCode}));
+   netState('Notebook presente • solicitando nova oferta de conexão.');
+   waitForHostOffer(ws,attempt+1);
+  },3000);
+ }
+
  function netState(t){$('ntvi-net-state').textContent=t}
  function newSessionCode(){return String(Math.floor(100000+Math.random()*900000))}
  function sessionPayload(desc){return JSON.stringify({app:"cifras-midi",code:sessionCode,description:desc,signalUrl:signalUrl})}
@@ -844,7 +859,7 @@ js = r"""
  function storeSession(connected){localStorage.setItem(SESSION_KEY,JSON.stringify({role:sessionRole,code:sessionCode,signalUrl,connected:!!connected}))}
  function signalWsUrl(url){const u=new URL(url);u.searchParams.set("client",clientId);return u.toString()}
  function clearPeer(){clearTimeout(channelDeadline);if(dataChannel){releaseAll();try{dataChannel.close()}catch(_){}dataChannel=null;midi.networkChanged()}if(peer){try{peer.close()}catch(_){}peer=null}}
- function stopLocalSession(notify=false){intentionalDisconnect=true;if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null}if(notify&&signalSocket&&signalSocket.readyState===WebSocket.OPEN){try{signalSocket.send(JSON.stringify({type:"disconnect",code:sessionCode}))}catch(_){}}clearPeer();if(signalSocket){try{signalSocket.close()}catch(_){}signalSocket=null}localStorage.removeItem(SESSION_KEY);sessionRole="";sessionCode="";signalUrl="";showSessionCode("");netState("Desconectado por solicitação.")}
+ function stopLocalSession(notify=false){clearTimeout(offerTimer);qrOfferPending=false;bothPresent=false;intentionalDisconnect=true;if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null}if(notify&&signalSocket&&signalSocket.readyState===WebSocket.OPEN){try{signalSocket.send(JSON.stringify({type:"disconnect",code:sessionCode}))}catch(_){}}clearPeer();if(signalSocket){try{signalSocket.close()}catch(_){}signalSocket=null}localStorage.removeItem(SESSION_KEY);sessionRole="";sessionCode="";signalUrl="";showSessionCode("");netState("Desconectado por solicitação.")}
  function scheduleResume(){if(intentionalDisconnect||reconnectTimer||!savedSession())return;const wait=reconnectDelay;reconnectDelay=Math.min(10000,reconnectDelay*2);reconnectTimer=setTimeout(()=>{reconnectTimer=null;resumeSavedSession()},wait)}
  async function resumeSavedSession(){
   const saved=savedSession();
@@ -852,22 +867,17 @@ js = r"""
   if(dataChannel?.readyState==='open'&&peer?.connectionState==='connected'&&signalSocket?.readyState===WebSocket.OPEN)return;
   sessionRole=saved.role;sessionCode=saved.code;signalUrl=saved.signalUrl;
   showSessionCode(sessionCode);
-  if(sessionRole==='offer'&&!saved.connected&&!peer?.remoteDescription){
-   if(!peer)netState('Sessão ainda não pareada; gere um novo QR.');
-   return;
-  }
   try{
    if(signalSocket?.readyState===WebSocket.OPEN){
-    if(!peer||['failed','disconnected','closed'].includes(peer.connectionState)||['failed','disconnected'].includes(peer.iceConnectionState)){
+    if(bothPresent&&!qrOfferPending&&(!peer||['failed','disconnected','closed'].includes(peer.connectionState)||['failed','disconnected'].includes(peer.iceConnectionState))){
      if(sessionRole==='offer')await createReconnectOffer();
      else signalSocket.send(JSON.stringify({type:'reconnect-request',code:sessionCode}));
     }
     return;
    }
    netState('Retomando conexão MIDI salva...');
-   await connectSignal(signalUrl);
+   await connectSignal(signalUrl,true);
    reconnectDelay=1000;
-   if(sessionRole==='answer'&&!saved.connected&&!peer)signalSocket.send(JSON.stringify({type:'reconnect-request',code:sessionCode}));
   }catch(e){if(!intentionalDisconnect){netState('Reconexão pendente: '+e.message);scheduleResume()}}
  }
  function initSignalSetting(){$('ntvi-signal-url').value=localStorage.getItem(SIGNAL_KEY)||DEFAULT_SIGNAL_URL}
@@ -902,7 +912,7 @@ js = r"""
   function renderQr(){const target=$("ntvi-qr");target.innerHTML="";target.style.display="block";try{const payload=$("ntvi-sdp").value;if(!payload)throw new Error("Os dados do convite ainda não foram gerados.");if(typeof QRCode!=="function")throw new Error("O gerador QR local não foi incorporado nesta versão.");new QRCode(target,{text:payload,width:340,height:340,colorDark:"#000000",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.L});netState("QR Code gerado localmente • mostre esta tela ao outro aparelho");}catch(e){target.textContent="Falha ao gerar QR Code: "+String(e.message);target.style.cssText="padding:14px;color:#111;background:#fff;font:12px Arial;overflow-wrap:anywhere";netState("Falha ao gerar QR Code: "+e.message)}}
  async function stopQrScan(){if(qrScanTimer){clearInterval(qrScanTimer);qrScanTimer=null}if(qrStream){qrStream.getTracks().forEach(t=>t.stop());qrStream=null}$("ntvi-qr-video").srcObject=null;$("ntvi-qr-video").classList.remove("scanning")}
  async function startQrScan(){try{if(!("BarcodeDetector" in window))throw new Error("Este navegador não oferece leitura de QR pela câmera integrada. Atualize o Chrome/Edge.");const detector=new BarcodeDetector({formats:["qr_code"]});qrStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});const video=$("ntvi-qr-video");video.srcObject=qrStream;video.classList.add("scanning");await video.play();netState("Aponte a câmera para o QR Code do computador");qrScanTimer=setInterval(async()=>{try{const codes=await detector.detect(video);if(codes.length){$("ntvi-sdp").value=codes[0].rawValue;await stopQrScan();const p=parsePayload($("ntvi-sdp").value);if(p.code)showSessionCode(p.code);if(p.signalUrl&&p.description&&p.description.type==="offer"){netState("QR lido • iniciando resposta automática...");await makeAnswer()}else netState("QR inválido: convite não reconhecido");}}catch(_){}},350)}catch(e){netState("Leitura indisponível: "+e.message)}}
- function connectSignal(url){
+ function connectSignal(url,resuming=false){
   const address=signalWsUrl(url);
   if(signalSocket?.url===address){
    if(signalSocket.readyState===WebSocket.OPEN)return Promise.resolve(signalSocket);
@@ -911,6 +921,7 @@ js = r"""
   if(signalSocket)signalSocket.close();
   const ws=new WebSocket(address);
   signalSocket=ws;
+  bothPresent=false;
   socketOpening=new Promise((resolve,reject)=>{
    const timeout=setTimeout(()=>{ws.close();reject(new Error('Tempo esgotado ao conectar ao serviço local.'))},10000);
    ws.onopen=()=>{clearTimeout(timeout);resolve(ws)};
@@ -919,7 +930,30 @@ js = r"""
     if(ws!==signalSocket)return;
     try{
      const msg=JSON.parse(e.data);
-     if(msg.type==='ready'){const saved=savedSession();if(msg.count===2&&saved&&saved.role==='offer'&&saved.connected)createReconnectOffer();else if(msg.count===1)netState('Aguardando o outro aparelho...')}else if(msg.type==='answer'&&peer&&msg.description){if(msg.code!==sessionCode)throw new Error('Código de sessão diferente.');await peer.setRemoteDescription(msg.description)}else if(msg.type==='offer'&&sessionRole==='answer'&&msg.description){if(msg.code!==sessionCode)throw new Error('Código de sessão diferente.');await answerIncomingOffer(msg.description)}else if(msg.type==='disconnect'){stopLocalSession(false)}else if(msg.type==='reconnect-request'&&sessionRole==='offer'){createReconnectOffer()}else if(msg.type==='relayed'){
+     if(msg.type==='ready'){
+      bothPresent=msg.count===2;
+      clearTimeout(offerTimer);
+      if(!bothPresent)netState('Aguardando o outro aparelho...');
+      else if(sessionRole==='offer'&&!qrOfferPending)await createReconnectOffer();
+      else if(sessionRole==='answer'&&(resuming||peer?.connectionState==='failed')){
+       if(dataChannel?.readyState!=='open'){
+        netState('Notebook presente • aguardando oferta de conexão.');
+        waitForHostOffer(ws);
+       }
+      }
+     }else if(msg.type==='answer'&&sessionRole==='offer'&&peer&&msg.description){
+      if(msg.code!==sessionCode)throw new Error('Código de sessão diferente.');
+      await peer.setRemoteDescription(msg.description);
+      qrOfferPending=false;
+     }else if(msg.type==='offer'&&sessionRole==='answer'&&msg.description){
+      if(msg.code!==sessionCode)throw new Error('Código de sessão diferente.');
+      clearTimeout(offerTimer);
+      await answerIncomingOffer(msg.description);
+     }else if(msg.type==='disconnect')stopLocalSession(false);
+     else if(msg.type==='reconnect-request'&&sessionRole==='offer'&&msg.code===sessionCode){
+      qrOfferPending=false;
+      await createReconnectOffer();
+     }else if(msg.type==='relayed'){
      const ack=pendingRelayAck;
      if(ack?.ws===ws&&msg.message_type===ack.expectedType){
       pendingRelayAck=null;
@@ -935,6 +969,7 @@ js = r"""
     reject(new Error('Canal WebSocket fechado.'));
     cancelRelay(ws,'Canal WebSocket fechou antes da confirmação.');
     if(signalSocket!==ws)return;
+    bothPresent=false;clearTimeout(offerTimer);
     signalSocket=null;
     if(!intentionalDisconnect){netState('Canal de sinalização interrompido • tentando retomar...');scheduleResume()}
    };
@@ -978,6 +1013,7 @@ js = r"""
   dataChannel=ch;
   ch.onopen=()=>{
    if(ch!==dataChannel)return;
+   clearTimeout(offerTimer);
    clearTimeout(channelDeadline);
    storeSession(true);
    reconnectDelay=1000;
@@ -1053,7 +1089,7 @@ js = r"""
    if(pc===peer&&pc.iceGatheringState==='complete')netState('Candidatos de rede local preparados');
   };
  }
- async function makeOffer(){try{const existing=savedSession();if(existing&&existing.connected){await resumeSavedSession();if(dataChannel?.readyState==='open')netState('Canal MIDI da rede local aberto • sessão salva');return}if(signalSocket&&signalSocket.readyState===WebSocket.OPEN){try{signalSocket.close()}catch(_){}signalSocket=null}intentionalDisconnect=false;sessionRole='offer';sessionCode=newSessionCode();const base=signalAddress();if(!/^wss:\/\//i.test(base))throw new Error('Endereço WSS inválido. Salve o endereço antes de conectar.');signalUrl=base+'/signal/'+(crypto.randomUUID?crypto.randomUUID().replace(/-/g,''):sessionCode+Date.now());storeSession(false);await connectSignal(signalUrl);createPeer('offer');const offer=await peer.createOffer();await peer.setLocalDescription(offer);netState('Preparando convite pela rede local...');await waitIce(peer);$('ntvi-sdp').value=sessionPayload(peer.localDescription);await renderQr();netState('QR pronto • leia no outro aparelho apenas no pareamento inicial')}catch(e){netState('Erro ao gerar convite: '+e.message)}}
+ async function makeOffer(){try{const existing=savedSession();if(existing&&existing.connected){await resumeSavedSession();if(dataChannel?.readyState==='open')netState('Canal MIDI da rede local aberto • sessão salva');return}if(signalSocket&&signalSocket.readyState===WebSocket.OPEN){try{signalSocket.close()}catch(_){}signalSocket=null}intentionalDisconnect=false;qrOfferPending=true;sessionRole='offer';sessionCode=newSessionCode();const base=signalAddress();if(!/^wss:\/\//i.test(base))throw new Error('Endereço WSS inválido. Salve o endereço antes de conectar.');signalUrl=base+'/signal/'+(crypto.randomUUID?crypto.randomUUID().replace(/-/g,''):sessionCode+Date.now());storeSession(false);await connectSignal(signalUrl);createPeer('offer');const offer=await peer.createOffer();await peer.setLocalDescription(offer);netState('Preparando convite pela rede local...');await waitIce(peer);$('ntvi-sdp').value=sessionPayload(peer.localDescription);await renderQr();netState('QR pronto • leia no outro aparelho apenas no pareamento inicial')}catch(e){netState('Erro ao gerar convite: '+e.message)}}
  async function makeAnswer(){try{const payload=parsePayload($('ntvi-sdp').value.trim()),offer=payload.description;if(!offer||offer.type!=='offer'||!payload.signalUrl)throw new Error('Convite inválido ou sem endereço do serviço local.');midi.selectNetwork();intentionalDisconnect=false;sessionRole='answer';sessionCode=payload.code;signalUrl=payload.signalUrl;showSessionCode(sessionCode);storeSession(false);await connectSignal(signalUrl);await answerIncomingOffer(offer);}catch(e){netState('Falha ao responder: '+e.message)}}
  async function finishConnection(){stopLocalSession(true)}
  const controllerHead=panel.querySelector('.ntvi-head');
