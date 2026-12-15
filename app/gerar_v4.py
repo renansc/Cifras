@@ -107,7 +107,7 @@ function load(){
 }
 function save(){try{localStorage.setItem(K,JSON.stringify(db))}catch(e){alert("Armazenamento cheio. Exporte seu backup antes de continuar. Nenhum dado antigo foi apagado automaticamente.");throw e}}
 function song(id){return db.songs.find(x=>x.id===id)}function R(id){return db.reps.find(x=>x.id===id)}
-function view(id){document.querySelectorAll(".view").forEach(x=>x.classList.remove("on"));$(id).classList.add("on");$("stage").classList.remove("on");$("shell").style.display="block";window.ntCloseStagePanel?.();window.ntCloseSongController?.();window.ntRememberStageView?.()}
+function view(id){document.querySelectorAll(".view").forEach(x=>x.classList.remove("on"));$(id).classList.add("on");$("stage").classList.remove("on");$("shell").style.display="block";window.ntCloseStagePanel?.();window.ntCloseSongController?.()}
 function limparOrfaos(){const usados=new Set(db.reps.flatMap(r=>r.songs||[]));const removidos=db.songs.filter(s=>!usados.has(s.id));if(!removidos.length)return 0;const ids=new Set(removidos.map(s=>String(s.id)));db.songs=db.songs.filter(s=>!ids.has(String(s.id)));ids.forEach(id=>{selectedSongIds.delete(id);localStorage.removeItem("nanotech_note_"+id)});return removidos.length}
 function limpezaSegura(){const usados=new Set(db.reps.flatMap(r=>r.songs||[]));const qtd=db.songs.filter(s=>!usados.has(s.id)).length;if(!qtd)return alert("Nenhuma cifra sem repertório encontrada.");if(!confirm("Excluir "+qtd+" cifras que não pertencem a nenhum repertório? Faça backup antes. Esta ação não pode ser desfeita."))return;limparOrfaos();save();library();alert(qtd+" cifras removidas. Exporte um novo backup para verificar a redução.")}
 function visibleSongs(){const q=($("libq")?.value||"").toLowerCase();return db.songs.filter(s=>(s.title+" "+s.artist+" "+s.key).toLowerCase().includes(q))}
@@ -176,7 +176,6 @@ function stage(id,rid){
  reading.scrollTop=0;
  reading.focus({preventScroll:true});
  window.ntControllerSongChanged?.(id);
- window.ntRememberStageView?.();
 }
 function renderStageChart(s){
  const chart=$("chart");

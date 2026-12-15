@@ -143,6 +143,32 @@ class InvitePageTests(unittest.TestCase):
                     worker.join(timeout=3)
 
 
+class DirectPairingTests(unittest.TestCase):
+    def test_only_pair_on_lan_from_cifras(self):
+        public = "https://renansc.github.io"
+        host = "192.168.200.10:8765"
+        for enabled, origin, peer, requested_host, allowed in [
+            (True, public, "192.168.200.20", host, True),
+            (True, "https://"+host, "192.168.200.20", host, True),
+            (False, public, "192.168.200.20", host, False),
+            (True, "https://outro.test", "192.168.200.20", host, False),
+            (True, public, "8.8.8.8", host, False),
+            (True, public, "192.168.200.20", "outro.test", False),
+        ]:
+            with self.subTest(enabled=enabled, origin=origin, peer=peer, host=requested_host):
+                handler = object.__new__(bridge.Handler)
+                handler.headers = {"Origin": origin, "Host": requested_host}
+                handler.client_address = (peer, 12345)
+                handler.connection = object()
+                with patch.multiple(bridge, rtp_target=("127.0.0.1", 5004), PORT=8765,
+                                    ADVERTISE_IP="192.168.200.10", rtp_lan_pairing=enabled), \
+                     patch.object(handler, "upgrade_websocket", return_value=True), \
+                     patch.object(bridge.rtp_slot, "claim", return_value=False) as claim, \
+                     patch.object(bridge, "ws_send"):
+                    handler.handle_rtp("parear")
+                    self.assertEqual(claim.called, allowed)
+
+
 class HTTPSControllerTests(unittest.TestCase):
     def test_short_link_pairs_and_sends_notes_over_https(self):
         events = []

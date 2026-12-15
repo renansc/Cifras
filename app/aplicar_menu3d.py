@@ -9,6 +9,6 @@ if 'id="nt-app-menu"' not in s:
     js=(base/'app/menu3d.js').read_text(encoding='utf-8')
     s=s.replace('</style>',css+'</style>',1)
     s=s.replace('<div id="stage">',html+'<div id="stage">',1)
-    s=s.replace('</body>','<script>'+js+'</script><script>window.addEventListener("load",()=>{if(ntMode==="3d")ntMenu("main");});</script></body>',1)
+    s=s.replace('</body>','<script>'+js+'</script></body>',1)
     p.write_text(s,encoding='utf-8')
 print('Menu 3D aplicado.')

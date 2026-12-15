@@ -12,10 +12,19 @@ const ntDrumPads=new Map([
  [36,{name:'Bumbo',kind:'kick'}]
 ]);
 
+const ntWindVoices=new Map([
+ ['flute',    {partials:[1,.13,.055,.018],                   attack:.055,release:.10,brightness:5, vibrato:9}],
+ ['clarinet', {partials:[1,.035,.65,.035,.31,.02,.13,.01],   attack:.035,release:.08,brightness:10,vibrato:2}],
+ ['alto-sax', {partials:[1,.82,.56,.32,.22,.16,.09,.05],     attack:.045,release:.12,brightness:9, vibrato:12}],
+ ['trumpet',  {partials:[.78,1,.87,.71,.54,.39,.28,.18,.10],attack:.028,release:.09,brightness:14,vibrato:6}],
+ ['trombone', {partials:[1,.71,.37,.21,.12,.06,.025],        attack:.065,release:.14,brightness:6, vibrato:4}]
+]);
+
 function ntCreateInstrumentVoices(audio,master){
  let bassWave=null,guitarWave=null;
  let noise=null;
  const hits=new Set();
+ const windWaves=new Map();
 
  function guitar(frequency,velocity){
   const now=audio.currentTime;
@@ -166,8 +175,48 @@ function ntCreateInstrumentVoices(audio,master){
   string.start(now);
   return {gain,filter,oscillators:[string],release:0.11};
  }
+ function windVoice(tone,frequency,velocity){
+  const now=audio.currentTime;
+  const touch=velocity/127;
+  let wave=windWaves.get(tone);
+  if(!wave){
+   const harmonics=Float32Array.of(0,...tone.partials);
+   wave=audio.createPeriodicWave(new Float32Array(harmonics.length),harmonics);
+   windWaves.set(tone,wave);
+  }
+  const pipe=audio.createOscillator();
+  pipe.setPeriodicWave(wave);
+  pipe.frequency.value=frequency;
+
+  const vibrato=audio.createOscillator();
+  const depth=audio.createGain();
+  vibrato.frequency.value=5.2;
+  depth.gain.setValueAtTime(0,now);
+  depth.gain.setTargetAtTime(tone.vibrato,now+.16,.12);
+  vibrato.connect(depth);
+  depth.connect(pipe.detune);
+
+  const filter=audio.createBiquadFilter();
+  const cutoff=Math.min(audio.sampleRate*.45,frequency*(2+tone.brightness*touch));
+  filter.type='lowpass';
+  filter.Q.value=.7;
+  filter.frequency.setValueAtTime(cutoff*.48,now);
+  filter.frequency.exponentialRampToValueAtTime(cutoff,now+tone.attack);
+  const gain=audio.createGain();
+  gain.gain.setValueAtTime(.0001,now);
+  gain.gain.linearRampToValueAtTime(.23*touch,now+tone.attack);
+  pipe.connect(filter);
+  filter.connect(gain);
+  gain.connect(master);
+  pipe.start(now);
+  vibrato.start(now);
+  return {gain,filter,oscillators:[pipe,vibrato],release:tone.release};
+ }
+
  function play(preset,note,velocity,synthPatch){
   const freq=440*Math.pow(2,(note-69)/12);
+  const wind=ntWindVoices.get(preset);
+  if(wind)return windVoice(wind,freq,velocity);
   if(preset==='synth')return ntCreateSynthVoice(audio,master,freq,velocity,synthPatch);
   if(preset==='bass')return makeBassVoice(freq,velocity);
   if(preset==='guitar')return guitar(freq,velocity);

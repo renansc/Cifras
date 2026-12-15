@@ -17,10 +17,9 @@ let ntLevel='main',ntItems=ntSections,ntIndex=0,ntCurrentRep=null,ntReturn=null;
 const ntEl=id=>document.getElementById(id);
 function ntIsOpen(){return ntEl('nt-app-menu').classList.contains('on')}
 function ntHasStage(){return !!(typeof sid!=='undefined'&&sid&&ntEl('stage')&&ntEl('stage').classList.contains('on'))}
-let ntMode=localStorage.getItem('nt_navigation_mode')||'3d';
+let ntMode='3d';
 function ntSetMode(mode){
  ntMode=mode;
- localStorage.setItem('nt_navigation_mode',mode);
  ntApplyMode();
  if(mode==='normal'){
   ntClose();
@@ -169,5 +168,10 @@ ntMenu2D.addEventListener('keydown',event=>{
  }
 });
 
-// Mantém o modo selecionado e a navegação compacta durante a apresentação.
-window.addEventListener('load',()=>{ntApplyMode();if(ntMode==='normal')ntClose();});
+const ntRefreshContent=window.ntRefreshViewAfterSync;
+window.ntRefreshViewAfterSync=previousSong=>{
+ const menuOpen=ntIsOpen();
+ ntRefreshContent(previousSong);
+ if(menuOpen)ntMenu(ntLevel,ntCurrentRep,ntIndex);
+};
+ntMenu('main');

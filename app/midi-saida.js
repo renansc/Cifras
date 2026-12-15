@@ -61,7 +61,7 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
   if(prefs.destination==='rtp'){
    if(rtpOutput)return 'RTP conectado à sessão '+rtpOutput.name+(rtpOutput.https?' por HTTPS':'')+'. Confirme a entrada no REAPER.';
    if(rtpMessage)return rtpMessage;
-   if(publishedCifras)return 'Conectar RTP abre a ponte local do REAPER.';
+   if(publishedCifras)return 'Toque em Conectar RTP para parear com a ponte neste painel.';
    return (
     rtpInvite?.origin===$('rtp-address').value
      ?'Convite carregado. Toque em Conectar RTP.'
@@ -423,16 +423,8 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
   const url=validRtpAddress($('rtp-address').value.trim());
   if(url)rememberRtpAddress(url);
   const local=isLocalRtpBridge(url);
-  if(publishedCifras&&url){
-   rtpMessage='Abrindo a ponte local do REAPER…';
-   refreshStatus();
-   const shortcut=rtpInvite?.origin===url.origin
-    ?'/controlador/'+rtpInvite.pathname.slice('/rtp/'.length)
-    :'/rtp/conexao';
-   location.assign('https://'+url.host+shortcut+'?conectar=1');
-   return;
-  }
-  if(!url||(!local&&rtpInvite?.origin!==url.origin)){
+  const invite=rtpInvite?.origin===url?.origin?rtpInvite:null;
+  if(!url||(!local&&!invite&&!publishedCifras)){
    rtpMessage=url
     ?'Abra o atalho /rtp/conexao da ponte ou cole o endereço completo do convite neste campo.'
     :'Informe um endereço válido, como wss://192.168.200.10:5004.';
@@ -447,7 +439,7 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
   rtpMessage='Abrindo a ponte em '+url.host+'…';
   refreshStatus();
   let socket;
-  try{socket=new WebSocket(rtpInvite.href)}catch(error){
+  try{socket=new WebSocket(invite?.href||new URL('/rtp/parear',url).href)}catch(error){
    if(local)void connectRtpHttps(url);
    else fail('O navegador não abriu o WebSocket da ponte',error);
    return;
@@ -503,7 +495,7 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
    if(serverError)rtpMessage=serverError;
    else if(connected)rtpMessage='Conexão RTP encerrada. Toque em Conectar RTP para retomar.';
    else if(bridgeReached)rtpMessage='A ponte respondeu, mas a sessão RTP do notebook não abriu.';
-   else rtpMessage='A ponte em '+url.host+' não respondeu ao navegador. Abra o link do controlador no Chrome e confira a rede Wi-Fi e o certificado local.';
+   else rtpMessage='A ponte em '+url.host+' não respondeu ao navegador. Confira o serviço, o certificado da ponte e a permissão de rede local do navegador.';
    record(rtpMessage);
    refreshStatus();
   };

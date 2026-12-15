@@ -224,7 +224,17 @@ class Handler(BaseHTTPRequestHandler):
         sock = self.connection
         peer = self.client_address[0]
         client = "Android" if "Android" in self.headers.get("User-Agent", "") else "navegador"
-        if not hmac.compare_digest(token.encode(), rtp_key.encode()):
+        if token == "parear":
+            origin = self.headers.get("Origin")
+            if not self.can_pair_on_lan() or origin not in (
+                "https://renansc.github.io", f"https://{ADVERTISE_IP}:{PORT}",
+            ):
+                ws_send(sock, json.dumps({
+                    "type": "error",
+                    "message": "Pareamento direto indisponível. Cole o convite completo da ponte no campo de endereço.",
+                }))
+                return
+        elif not hmac.compare_digest(token.encode(), rtp_key.encode()):
             print(f"[CIFRAS RTP] Convite inválido recebido de {peer}.", flush=True)
             ws_send(sock, json.dumps({
                 "type": "error",

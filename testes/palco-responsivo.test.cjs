@@ -25,7 +25,6 @@ async function layout(browser, width, height, maxColumns) {
  const errors=[];
  page.on('pageerror',error=>errors.push(error.message));
  await context.addInitScript(()=>{
-  localStorage.setItem('nt_navigation_mode','normal');
   localStorage.setItem('palco_colunas','3');
  });
  await context.route('**/*', route=>{
@@ -35,6 +34,7 @@ async function layout(browser, width, height, maxColumns) {
   return route.fulfill({status:404});
  });
  await page.goto(url);
+ await page.evaluate(()=>ntSetMode('normal'));
  const mainMenu=page.getByRole('navigation',{name:'Menu 2D'});
  const heights=await mainMenu.locator('summary, :scope > button').evaluateAll(elements=>
   [...new Set(elements.map(element=>Math.round(element.getBoundingClientRect().top)))]);
@@ -132,22 +132,39 @@ async function layout(browser, width, height, maxColumns) {
  await context.close();
 }
 
-async function resumeReading(browser){
+async function menuInicial(browser){
  const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
- await context.addInitScript(()=>localStorage.setItem('nt_navigation_mode','normal'));
+ await context.addInitScript(()=>{
+  localStorage.setItem('nt_navigation_mode','normal');
+  const lastView=JSON.stringify({view:'stage',songId:'a',repId:'set',scroll:410,panel:'nt-stage-audio'});
+  sessionStorage.setItem('cifras-posicao-leitura-v1',lastView);
+  localStorage.setItem('cifras-posicao-leitura-v1',lastView);
+ });
  let published=fixture;
+ let releaseCatalog;
+ const catalogReady=new Promise(resolve=>{releaseCatalog=resolve});
  await context.route('**/*', async route=>{
   const address=new URL(route.request().url());
   if(address.href===url)return route.fulfill({contentType:'text/html; charset=utf-8',body:html});
   if(address.pathname.endsWith('Dados_App_Cifras.json')){
-   if(published!==fixture)await new Promise(done=>setTimeout(done,250));
+   await catalogReady;
    return route.fulfill({json:published});
   }
   return route.fulfill({status:404});
  });
- let page=await context.newPage();
+ const page=await context.newPage();
  await page.goto(url);
+ async function assertMainMenu(){
+  assert.ok(await page.locator('#nt-app-menu.on').isVisible());
+  assert.equal(await page.locator('#nt-crumb').textContent(),'MENU PRINCIPAL');
+  assert.equal(await page.locator('#stage').isVisible(),false);
+ }
+ await assertMainMenu();
+ releaseCatalog();
+ await page.waitForFunction(()=>db.reps.some(item=>item.id==='set'));
+ await assertMainMenu();
  const sorted=['Águas','banda 2','Banda 10','Show','Zulu'];
+ await page.evaluate(()=>ntSetMode('normal'));
  await page.locator('#replist .card').filter({hasText:'Zulu'}).waitFor();
  assert.deepEqual((await page.locator('#replist .card b').allTextContents()).filter(name=>sorted.includes(name)),sorted);
  await page.evaluate(()=>{ntSetMode('3d');ntMenu('reps')});
@@ -161,24 +178,24 @@ async function resumeReading(browser){
  await page.locator('#nt-chart-scroll').evaluate(node=>{node.scrollTop=410});
  const offset=await page.locator('#nt-chart-scroll').evaluate(node=>node.scrollTop);
  assert.ok(offset>=400);
- await page.evaluate(()=>window.dispatchEvent(new Event('pagehide')));
- await page.close();
-
  published=JSON.parse(JSON.stringify(fixture));
  published.db.songs[0].title='Cifra atualizada durante a leitura';
- page=await context.newPage();
- await page.goto(url);
+ await page.evaluate(()=>atualizarDrive(true));
  await page.waitForFunction(()=>document.querySelector('#stitle').textContent.includes('atualizada durante a leitura'));
  assert.equal(await page.locator('#stage').isVisible(),true);
  assert.equal(await page.locator('#nt-stage-audio').isVisible(),true);
  assert.ok(Math.abs(await page.locator('#nt-chart-scroll').evaluate(node=>node.scrollTop)-offset)<=1);
  await page.getByRole('button',{name:'Próxima',exact:true}).click();
  assert.match(await page.locator('#stitle').textContent(),/Segunda música/);
- await page.getByRole('button',{name:'Voltar',exact:true}).click();
  await page.reload();
- assert.equal(await page.locator('#rep').isVisible(),true);
- assert.equal(await page.locator('#rtitle').textContent(),'Show');
- assert.equal(await page.locator('#stage').isVisible(),false);
+ await page.waitForFunction(()=>song('a')?.title==='Cifra atualizada durante a leitura');
+ await assertMainMenu();
+ const carousel=page.locator('#nt-app-menu');
+ await carousel.getByRole('button',{name:'Próximo',exact:true}).click();
+ await carousel.locator('.nt-card').filter({hasText:'TODAS AS CIFRAS'}).click();
+ await carousel.getByRole('button',{name:'Próximo',exact:true}).click();
+ await carousel.locator('.nt-card').filter({hasText:'Segunda música'}).click();
+ assert.match(await page.locator('#stitle').textContent(),/Segunda música/);
  await context.close();
 }
 
@@ -186,7 +203,7 @@ async function resumeReading(browser){
  const browser=await chromium.launch({executablePath:process.env.CIFRAS_CHROMIUM||undefined});
  try{
   for(const size of [[1280,800,3],[390,844,1],[320,640,1],[740,360,2],[1024,768,3]])await layout(browser,...size);
-  await resumeReading(browser);
-  console.log('Palco: barras, última linha, áudio, impressão e retomada da cifra verificados.');
+  await menuInicial(browser);
+  console.log('Palco: barras, última linha, áudio, impressão e abertura no menu 3D verificados.');
  }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});

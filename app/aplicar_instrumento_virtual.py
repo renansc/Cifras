@@ -165,6 +165,13 @@ panel = r"""
      <option value="drums">Bateria</option>
      <option value="organ">Órgão drawbar</option>
      <option value="strings">Cordas</option>
+     <optgroup label="Sopros">
+      <option value="flute">Flauta transversal</option>
+      <option value="clarinet">Clarinete</option>
+      <option value="alto-sax">Saxofone alto</option>
+      <option value="trumpet">Trompete</option>
+      <option value="trombone">Trombone</option>
+     </optgroup>
      <option value="pad">Synth Pad</option>
      <option value="lead">Synth Lead</option>
      <option value="pluck">Pluck</option>

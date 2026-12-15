@@ -27,11 +27,14 @@ O arquivo `cifras.html` da raiz e uma copia pronta da mesma aplicacao. Depois de
 gerar novamente, use sempre `saida/NanotechSoft-Cifras.html` como resultado
 principal.
 
+Ao abrir ou recarregar o Cifras, o menu principal aparece em 3D. Escolha
+**Repertórios** ou **Todas as cifras** para abrir uma música.
+
 ## Menu 2D
 
 | Entrada | Ações |
 | --- | --- |
-| Modo | Alternar entre 2D e 3D. A preferência fica no navegador. |
+| Modo | Alternar entre 2D e 3D. A escolha vale enquanto a página estiver aberta. |
 | Instrumento MIDI | Abrir o teclado virtual e acessar as conexões MIDI. |
 | Novos | Nova cifra e Novo repertório. |
 | Gerir | Repertórios e Todas as cifras. |
@@ -49,10 +52,9 @@ quando há largura. Em telas estreitas, os ajustes se expandem logo abaixo
 dos botões. O painel **Áudio** abre no cabeçalho com o player, os arquivos
 MIDI e o instrumento virtual. Toque de novo na seção para fechar o painel.
 
-O navegador guarda a última cifra, o repertório, a posição de leitura
-e o painel aberto. Ao voltar de outro app, inclusive se o navegador
-recriar a página, o Cifras retoma essa leitura. A atualização em segundo
-plano da biblioteca mantém a tela atual.
+Ao alternar para outro aplicativo e voltar com a página ainda aberta, a
+cifra continua na posição de leitura. A sincronização da biblioteca em
+segundo plano também mantém a tela atual.
 
 A cifra rola numa área própria até a última linha. A barra, os controles
 expandidos e o teclado virtual reservam sua própria altura. O celular em
@@ -278,11 +280,11 @@ produzirá o som. [Manual RTP do TouchDAW](https://xmmc.de/touchdaw/man_midi_rtp
 ### Teclado do Cifras no REAPER por RTP-MIDI
 
 No [Cifras do GitHub Pages](https://renansc.github.io/Cifras/cifras.html#reaper),
-toque em **Conectar RTP**. Na configuração deste notebook, qualquer
-dispositivo da rede local pode abrir a ponte pelo link, inclusive no
-primeiro acesso, sem senha ou código. O atalho local é
-**https://192.168.200.10:8765/rtp/conexao**. Ele carrega o controlador
-por HTTPS e usa a faixa que recebe **Renan-Note** no REAPER.
+escolha **RTP-MIDI (REAPER)** e toque em **Conectar RTP**. No notebook,
+o campo de endereço usa `wss://192.168.200.10:8765`. Com o pareamento LAN
+ativo, o painel conecta à ponte e mostra o nome da sessão confirmada pelo
+rtpMIDI. A cifra continua aberta. O navegador pode pedir permissão de rede
+local. No primeiro uso, o aparelho precisa confiar no certificado da ponte.
 
 A ponte precisa estar rodando enquanto o controlador estiver em uso.
 Nesse fluxo, ela usa TCP 8765 e o rtpMIDI usa UDP 5004/5005.
@@ -314,7 +316,7 @@ as notas ao REAPER pela porta MIDI da sessão. O áudio é gerado no REAPER.
    A ponte usa TCP 5004 por padrão no modo RTP. Use
    CIFRAS_LAN_PORT para escolher outra porta TCP. A sessão rtpMIDI usa UDP
    na porta de controle e na seguinte. TCP 5004 e UDP 5004 podem coexistir.
-3. No tablet, abra o **Link do controlador** exibido no terminal e confirme
+3. Para acessar o controlador diretamente pela ponte, abra o **Link do controlador** exibido no terminal e confirme
    o certificado HTTPS local se o navegador solicitar. O link abre **Instrumento
    MIDI > MIDI > RTP-MIDI (REAPER)** com o endereço visível e a chave da
    sessão preenchida pela ponte. Aguarde a indicação **Convite carregado**
@@ -435,6 +437,14 @@ captura as notas do teclado virtual ou da entrada MIDI. O hífen ou
 **Adicionar pausa** insere um silêncio. Use **Tocar** para iniciar. O modo
 **Arpejador** desse acompanhamento usa o timbre da sequência. A troca de pad
 encerra o acompanhamento e libera as notas do timbre anterior.
+
+### Instrumentos de sopro
+
+Em **Instrumento MIDI > Timbre > Sopros**, escolha **Flauta transversal**,
+**Clarinete**, **Saxofone alto**, **Trompete** ou **Trombone**. Toque no teclado
+virtual ou pela entrada MIDI. Segure a tecla para sustentar a nota. Os cinco
+timbres são sintetizados no aparelho e funcionam offline. Também podem ser
+escolhidos nos pads, no timbre de abertura e na sequência de cada cifra.
 
 ### Contrabaixo elétrico
 

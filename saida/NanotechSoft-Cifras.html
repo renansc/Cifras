@@ -1649,7 +1649,7 @@ function load(){
 }
 function save(){try{localStorage.setItem(K,JSON.stringify(db))}catch(e){alert("Armazenamento cheio. Exporte seu backup antes de continuar. Nenhum dado antigo foi apagado automaticamente.");throw e}}
 function song(id){return db.songs.find(x=>x.id===id)}function R(id){return db.reps.find(x=>x.id===id)}
-function view(id){document.querySelectorAll(".view").forEach(x=>x.classList.remove("on"));$(id).classList.add("on");$("stage").classList.remove("on");$("shell").style.display="block";window.ntCloseStagePanel?.();window.ntCloseSongController?.();window.ntRememberStageView?.()}
+function view(id){document.querySelectorAll(".view").forEach(x=>x.classList.remove("on"));$(id).classList.add("on");$("stage").classList.remove("on");$("shell").style.display="block";window.ntCloseStagePanel?.();window.ntCloseSongController?.()}
 function limparOrfaos(){const usados=new Set(db.reps.flatMap(r=>r.songs||[]));const removidos=db.songs.filter(s=>!usados.has(s.id));if(!removidos.length)return 0;const ids=new Set(removidos.map(s=>String(s.id)));db.songs=db.songs.filter(s=>!ids.has(String(s.id)));ids.forEach(id=>{selectedSongIds.delete(id);localStorage.removeItem("nanotech_note_"+id)});return removidos.length}
 function limpezaSegura(){const usados=new Set(db.reps.flatMap(r=>r.songs||[]));const qtd=db.songs.filter(s=>!usados.has(s.id)).length;if(!qtd)return alert("Nenhuma cifra sem repertório encontrada.");if(!confirm("Excluir "+qtd+" cifras que não pertencem a nenhum repertório? Faça backup antes. Esta ação não pode ser desfeita."))return;limparOrfaos();save();library();alert(qtd+" cifras removidas. Exporte um novo backup para verificar a redução.")}
 function visibleSongs(){const q=($("libq")?.value||"").toLowerCase();return db.songs.filter(s=>(s.title+" "+s.artist+" "+s.key).toLowerCase().includes(q))}
@@ -1718,7 +1718,6 @@ function stage(id,rid){
  reading.scrollTop=0;
  reading.focus({preventScroll:true});
  window.ntControllerSongChanged?.(id);
- window.ntRememberStageView?.();
 }
 function renderStageChart(s){
  const chart=$("chart");
@@ -1849,29 +1848,12 @@ function restore(){let i=document.createElement("input");i.type="file";i.accept=
  const stageRoot=document.getElementById("stage");
  const controls=[...stageRoot.querySelectorAll("[data-stage-panel]")];
  const reading=document.getElementById("nt-chart-scroll");
- const key="cifras-posicao-leitura-v1";
- let keepEnd=false,ready=false,queuedSave=0;
- let previous=null;
- try{previous=JSON.parse(sessionStorage.getItem(key)||localStorage.getItem(key)||"null")}catch{}
-
+ let keepEnd=false;
  function readingAtEnd(){
   return reading.scrollTop>0&&reading.scrollHeight-reading.clientHeight-reading.scrollTop<=2;
  }
- function rememberView(){
-  clearTimeout(queuedSave);
-  if(!ready)return;
-  const current=stageRoot.classList.contains("on")
-   ?{view:"stage",songId:sid,repId:rep,scroll:reading.scrollTop,
-     panel:controls.find(button=>button.getAttribute("aria-expanded")==="true")?.getAttribute("aria-controls")}
-   :{view:document.querySelector("#shell .view.on")?.id,repId:rep,search:document.getElementById("libq").value};
-  const value=JSON.stringify(current);
-  try{sessionStorage.setItem(key,value)}catch{}
-  try{localStorage.setItem(key,value)}catch{}
- }
  reading.addEventListener("scroll",()=>{
   keepEnd=readingAtEnd();
-  clearTimeout(queuedSave);
-  queuedSave=setTimeout(rememberView,150);
  },{passive:true});
  if(window.ResizeObserver){
   new ResizeObserver(()=>{
@@ -1886,25 +1868,7 @@ function restore(){let i=document.createElement("input");i.type="file";i.accept=
    document.getElementById(button.getAttribute("aria-controls")).hidden=!open;
   }
   if(atEnd)reading.scrollTop=reading.scrollHeight;
-  rememberView();
  }
- function restoreView(){
-  ready=true;
-  if(!previous||document.getElementById("nt-vi-panel")?.classList.contains("open"))return;
-  if(previous.view==="stage"&&song(previous.songId)){
-   stage(previous.songId,previous.repId);
-   changePanel(controls.find(button=>button.getAttribute("aria-controls")===previous.panel));
-   reading.scrollTop=Math.max(0,Number(previous.scroll)||0);
-   if(typeof ntApplyMode==="function")ntApplyMode();
-  }else if(previous.view==="rep"&&R(previous.repId)){
-   openrep(previous.repId);
-  }else if(previous.view==="library"){
-   document.getElementById("libq").value=typeof previous.search==="string"?previous.search:"";
-   library();
-  }
-  rememberView();
- }
- window.ntRememberStageView=rememberView;
  window.ntRefreshViewAfterSync=previousSong=>{
   if(stageRoot.classList.contains("on")&&song(sid)){
    const current=song(sid);
@@ -1914,7 +1878,6 @@ function restore(){let i=document.createElement("input");i.type="file";i.accept=
     renderStageChart(current);
     reading.scrollTop=offset;
    }else notes();
-   rememberView();
    return;
   }
   const view=document.querySelector("#shell .view.on")?.id;
@@ -1937,9 +1900,6 @@ function restore(){let i=document.createElement("input");i.type="file";i.accept=
    open.focus();
   }
  });
- document.addEventListener("visibilitychange",()=>{if(document.hidden)rememberView()});
- window.addEventListener("pagehide",rememberView);
- document.addEventListener("DOMContentLoaded",restoreView,{once:true});
  window.addEventListener("resize",applycols);
 })();
 </script><script>
@@ -2016,10 +1976,9 @@ let ntLevel='main',ntItems=ntSections,ntIndex=0,ntCurrentRep=null,ntReturn=null;
 const ntEl=id=>document.getElementById(id);
 function ntIsOpen(){return ntEl('nt-app-menu').classList.contains('on')}
 function ntHasStage(){return !!(typeof sid!=='undefined'&&sid&&ntEl('stage')&&ntEl('stage').classList.contains('on'))}
-let ntMode=localStorage.getItem('nt_navigation_mode')||'3d';
+let ntMode='3d';
 function ntSetMode(mode){
  ntMode=mode;
- localStorage.setItem('nt_navigation_mode',mode);
  ntApplyMode();
  if(mode==='normal'){
   ntClose();
@@ -2168,9 +2127,14 @@ ntMenu2D.addEventListener('keydown',event=>{
  }
 });
 
-// Mantém o modo selecionado e a navegação compacta durante a apresentação.
-window.addEventListener('load',()=>{ntApplyMode();if(ntMode==='normal')ntClose();});
-</script><script>window.addEventListener("load",()=>{if(ntMode==="3d")ntMenu("main");});</script><script>
+const ntRefreshContent=window.ntRefreshViewAfterSync;
+window.ntRefreshViewAfterSync=previousSong=>{
+ const menuOpen=ntIsOpen();
+ ntRefreshContent(previousSong);
+ if(menuOpen)ntMenu(ntLevel,ntCurrentRep,ntIndex);
+};
+ntMenu('main');
+</script><script>
 /* Correções V14: menu, rolagem e apresentação em duas telas */
 (function(){
  const oldNewsong=newsong;
@@ -2694,6 +2658,13 @@ window.addEventListener('load',()=>{ntApplyMode();if(ntMode==='normal')ntClose()
      <option value="drums">Bateria</option>
      <option value="organ">Órgão drawbar</option>
      <option value="strings">Cordas</option>
+     <optgroup label="Sopros">
+      <option value="flute">Flauta transversal</option>
+      <option value="clarinet">Clarinete</option>
+      <option value="alto-sax">Saxofone alto</option>
+      <option value="trumpet">Trompete</option>
+      <option value="trombone">Trombone</option>
+     </optgroup>
      <option value="pad">Synth Pad</option>
      <option value="lead">Synth Lead</option>
      <option value="pluck">Pluck</option>
@@ -3607,7 +3578,7 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
   if(prefs.destination==='rtp'){
    if(rtpOutput)return 'RTP conectado à sessão '+rtpOutput.name+(rtpOutput.https?' por HTTPS':'')+'. Confirme a entrada no REAPER.';
    if(rtpMessage)return rtpMessage;
-   if(publishedCifras)return 'Conectar RTP abre a ponte local do REAPER.';
+   if(publishedCifras)return 'Toque em Conectar RTP para parear com a ponte neste painel.';
    return (
     rtpInvite?.origin===$('rtp-address').value
      ?'Convite carregado. Toque em Conectar RTP.'
@@ -3969,16 +3940,8 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
   const url=validRtpAddress($('rtp-address').value.trim());
   if(url)rememberRtpAddress(url);
   const local=isLocalRtpBridge(url);
-  if(publishedCifras&&url){
-   rtpMessage='Abrindo a ponte local do REAPER…';
-   refreshStatus();
-   const shortcut=rtpInvite?.origin===url.origin
-    ?'/controlador/'+rtpInvite.pathname.slice('/rtp/'.length)
-    :'/rtp/conexao';
-   location.assign('https://'+url.host+shortcut+'?conectar=1');
-   return;
-  }
-  if(!url||(!local&&rtpInvite?.origin!==url.origin)){
+  const invite=rtpInvite?.origin===url?.origin?rtpInvite:null;
+  if(!url||(!local&&!invite&&!publishedCifras)){
    rtpMessage=url
     ?'Abra o atalho /rtp/conexao da ponte ou cole o endereço completo do convite neste campo.'
     :'Informe um endereço válido, como wss://192.168.200.10:5004.';
@@ -3993,7 +3956,7 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
   rtpMessage='Abrindo a ponte em '+url.host+'…';
   refreshStatus();
   let socket;
-  try{socket=new WebSocket(rtpInvite.href)}catch(error){
+  try{socket=new WebSocket(invite?.href||new URL('/rtp/parear',url).href)}catch(error){
    if(local)void connectRtpHttps(url);
    else fail('O navegador não abriu o WebSocket da ponte',error);
    return;
@@ -4049,7 +4012,7 @@ function ntCreateMidiDestination({stopPlaying, forwardInput, sendNetwork, networ
    if(serverError)rtpMessage=serverError;
    else if(connected)rtpMessage='Conexão RTP encerrada. Toque em Conectar RTP para retomar.';
    else if(bridgeReached)rtpMessage='A ponte respondeu, mas a sessão RTP do notebook não abriu.';
-   else rtpMessage='A ponte em '+url.host+' não respondeu ao navegador. Abra o link do controlador no Chrome e confira a rede Wi-Fi e o certificado local.';
+   else rtpMessage='A ponte em '+url.host+' não respondeu ao navegador. Confira o serviço, o certificado da ponte e a permissão de rede local do navegador.';
    record(rtpMessage);
    refreshStatus();
   };
@@ -4862,10 +4825,19 @@ const ntDrumPads=new Map([
  [36,{name:'Bumbo',kind:'kick'}]
 ]);
 
+const ntWindVoices=new Map([
+ ['flute',    {partials:[1,.13,.055,.018],                   attack:.055,release:.10,brightness:5, vibrato:9}],
+ ['clarinet', {partials:[1,.035,.65,.035,.31,.02,.13,.01],   attack:.035,release:.08,brightness:10,vibrato:2}],
+ ['alto-sax', {partials:[1,.82,.56,.32,.22,.16,.09,.05],     attack:.045,release:.12,brightness:9, vibrato:12}],
+ ['trumpet',  {partials:[.78,1,.87,.71,.54,.39,.28,.18,.10],attack:.028,release:.09,brightness:14,vibrato:6}],
+ ['trombone', {partials:[1,.71,.37,.21,.12,.06,.025],        attack:.065,release:.14,brightness:6, vibrato:4}]
+]);
+
 function ntCreateInstrumentVoices(audio,master){
  let bassWave=null,guitarWave=null;
  let noise=null;
  const hits=new Set();
+ const windWaves=new Map();
 
  function guitar(frequency,velocity){
   const now=audio.currentTime;
@@ -5016,8 +4988,48 @@ function ntCreateInstrumentVoices(audio,master){
   string.start(now);
   return {gain,filter,oscillators:[string],release:0.11};
  }
+ function windVoice(tone,frequency,velocity){
+  const now=audio.currentTime;
+  const touch=velocity/127;
+  let wave=windWaves.get(tone);
+  if(!wave){
+   const harmonics=Float32Array.of(0,...tone.partials);
+   wave=audio.createPeriodicWave(new Float32Array(harmonics.length),harmonics);
+   windWaves.set(tone,wave);
+  }
+  const pipe=audio.createOscillator();
+  pipe.setPeriodicWave(wave);
+  pipe.frequency.value=frequency;
+
+  const vibrato=audio.createOscillator();
+  const depth=audio.createGain();
+  vibrato.frequency.value=5.2;
+  depth.gain.setValueAtTime(0,now);
+  depth.gain.setTargetAtTime(tone.vibrato,now+.16,.12);
+  vibrato.connect(depth);
+  depth.connect(pipe.detune);
+
+  const filter=audio.createBiquadFilter();
+  const cutoff=Math.min(audio.sampleRate*.45,frequency*(2+tone.brightness*touch));
+  filter.type='lowpass';
+  filter.Q.value=.7;
+  filter.frequency.setValueAtTime(cutoff*.48,now);
+  filter.frequency.exponentialRampToValueAtTime(cutoff,now+tone.attack);
+  const gain=audio.createGain();
+  gain.gain.setValueAtTime(.0001,now);
+  gain.gain.linearRampToValueAtTime(.23*touch,now+tone.attack);
+  pipe.connect(filter);
+  filter.connect(gain);
+  gain.connect(master);
+  pipe.start(now);
+  vibrato.start(now);
+  return {gain,filter,oscillators:[pipe,vibrato],release:tone.release};
+ }
+
  function play(preset,note,velocity,synthPatch){
   const freq=440*Math.pow(2,(note-69)/12);
+  const wind=ntWindVoices.get(preset);
+  if(wind)return windVoice(wind,freq,velocity);
   if(preset==='synth')return ntCreateSynthVoice(audio,master,freq,velocity,synthPatch);
   if(preset==='bass')return makeBassVoice(freq,velocity);
   if(preset==='guitar')return guitar(freq,velocity);

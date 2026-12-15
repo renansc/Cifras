@@ -13,13 +13,12 @@ async function device(browser) {
  await context.route(pageUrl, route=>route.fulfill({contentType:'text/html; charset=utf-8', body:html}));
  await context.route('**/Dados_App_Cifras.json*', route=>route.fulfill({status:404}));
  await context.addInitScript(()=>{
-  localStorage.setItem('nt_navigation_mode','normal');
   window.BarcodeDetector=class { async detect(){return window.testQr?[{rawValue:window.testQr}]:[]} };
  });
  const page=await context.newPage();
  page.setDefaultTimeout(10000);
  await page.goto(pageUrl);
- await page.getByRole('button',{name:'Instrumento MIDI',exact:true}).click();
+ await page.locator('#nt-item-list button').filter({hasText:'CONTROLADOR MIDI'}).click();
  await page.locator('#ntvi-network-toggle').click();
  await page.locator('#ntvi-signal-url').fill(signalUrl);
  await page.locator('#ntvi-save-signal').click();

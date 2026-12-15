@@ -16,7 +16,7 @@ async function scenario(browser, permission='granted', network=false, bluetooth=
   return route.fulfill({status:404});
  });
  await context.addInitScript(({permission,network,bluetooth})=>{
-  localStorage.setItem('nt_navigation_mode','normal');
+  document.addEventListener('DOMContentLoaded',()=>ntSetMode('normal'),{once:true});
   const midi={inputs:new Map(),outputs:new Map(),sent:[]};
   const input={id:'input',name:'Teclado USB',manufacturer:'Teste',type:'input',state:'connected',connection:'closed'};
   const port=(id,name)=>({
@@ -625,27 +625,16 @@ async function checkRtp(browser){
  assert.deepEqual(sentHttps.slice(0,2),[[0x90,60,100],[0x80,60,0]]);
 
  const publicCifras='https://renansc.github.io/Cifras/cifras.html';
- const bridgeOrigin='https://192.168.200.10:8765';
- const bridgeShortcut=bridgeOrigin+'/rtp/conexao';
- const bridgeInvite='wss://192.168.200.10:8765/rtp/pareamento-de-teste-publicacao';
  await page.route(publicCifras,route=>route.fulfill({contentType:'text/html; charset=utf-8',body:html}));
- await page.route(bridgeShortcut+'?conectar=1',route=>route.fulfill({
-  contentType:'text/html; charset=utf-8',
-  body:html.replace('<head>', '<head><base href="/"><meta name="cifras-rtp-invite" content="'+bridgeInvite+'"><meta name="cifras-rtp-autoconnect" content="1">')
- }));
- let publicHandoff=0;
- await page.route(bridgeOrigin+'/rtp-http/connect',route=>{
-  publicHandoff++;
-  return route.fulfill({json:{type:'ready',id:'sessao-github',name:'Renan-Note'}});
- });
- await page.route(bridgeOrigin+'/rtp-http/sessao-github/close',route=>route.fulfill({json:{type:'ok'}}));
  await page.goto(publicCifras+'#reaper');
- await waitText(page,midiId('state'),'abre a ponte local');
+ await waitText(page,midiId('state'),'parear com a ponte neste painel');
  assert.equal(await address.inputValue(),'wss://192.168.200.10:8765');
  await page.locator(midiId('rtp-connect')).click();
- await waitText(page,midiId('state'),'Renan-Note por HTTPS');
- assert.equal(page.url(),bridgeShortcut);
- assert.equal(publicHandoff,1);
+ await waitText(page,midiId('state'),'Ponte aberta.');
+ assert.equal(await page.evaluate(()=>rtpUrl),'wss://192.168.200.10:8765/rtp/parear');
+ await page.evaluate(()=>finishRtpHandshake());
+ await waitText(page,midiId('state'),'Sessão de teste');
+ assert.equal(page.url(),publicCifras);
  await page.locator(midiId('rtp-connect')).click();
  assert.deepEqual(errors,[]);
  await context.close();
@@ -749,6 +738,17 @@ async function checkSongSequencer(browser){
  const arp=page.locator('#ntvi-live-arp');
  assert.equal(await buttons.count(),4);
  assert.ok(await buttons.nth(3).isDisabled());
+ const winds=['flute','clarinet','alto-sax','trumpet','trombone'];
+ assert.deepEqual(await preset.locator('optgroup[label="Sopros"] option').evaluateAll(options=>options.map(o=>o.value)),winds);
+ for(const wind of winds){
+  await toolbar.getByLabel('Pad 1',{exact:true}).selectOption('inst:'+wind);
+  await buttons.first().click();
+  assert.equal(await preset.inputValue(),wind);
+  const before=await page.evaluate(()=>bassCalls.releases);
+  await pointer(page,60,68,'pointerdown');
+  await pointer(page,60,68,'pointerup');
+  assert.equal(await page.evaluate(()=>bassCalls.releases),before+1);
+ }
  const assignments=['saved:Baixo para cifra','inst:strings','factory:2','saved:Solo para cifra'];
  for(const [index,value] of assignments.entries()){
   await toolbar.getByLabel('Pad '+(index+1),{exact:true}).selectOption(value);
