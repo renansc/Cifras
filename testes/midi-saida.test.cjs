@@ -292,7 +292,24 @@ async function run(browser){
  await lan.page.locator(midiId('destination')).selectOption('app');
  await lan.page.locator(midiId('output-port')).selectOption('virtual');
  await waitText(lan.page,midiId('state'),'Porta aberta');
+ const inputButton=lan.page.locator('#ntvi-midi-input-toggle');
+ const outputButton=lan.page.locator('#ntvi-midi-toggle');
+ assert.equal(await lan.page.locator(midiId('input-port')).isVisible(),false);
+ await inputButton.click();
+ assert.equal(await inputButton.getAttribute('aria-expanded'),'true');
+ assert.equal(await outputButton.getAttribute('aria-expanded'),'false');
+ assert.equal(await lan.page.locator(midiId('destination')).isVisible(),false);
+ assert.equal(await lan.page.locator(midiId('refresh')).isVisible(),true);
  await lan.page.locator(midiId('input-port')).selectOption('input');
+ await outputButton.click();
+ assert.equal(await lan.page.locator(midiId('output-port')).inputValue(),'virtual');
+ assert.equal(await lan.page.locator(midiId('input-port')).isVisible(),false);
+ await inputButton.click();
+ assert.equal(await lan.page.locator(midiId('input-port')).inputValue(),'input');
+ await lan.page.locator(midiId('input-port')).press('Escape');
+ assert.equal(await inputButton.getAttribute('aria-expanded'),'false');
+ assert.equal(await inputButton.evaluate(el=>document.activeElement===el),true);
+ await inputButton.click();
  await lan.page.getByText('Diagnóstico MIDI',{exact:true}).click();
  const beforeInput=await lan.page.evaluate(()=>window.audioCalls.starts);
  await lan.page.evaluate(()=>{
@@ -334,6 +351,7 @@ async function run(browser){
  const packets=await ble.page.evaluate(()=>bleFixture.packets);
  assert.ok(packets.every(bytes=>(bytes[0]&0xc0)===0x80&&(bytes[1]&0x80)===0x80));
  assert.deepEqual(packets.map(bytes=>bytes.slice(2)),[[0x90,60,100],[0x80,60,0]]);
+ await ble.page.locator('#ntvi-midi-input-toggle').click();
  assert.equal(await ble.page.locator(midiId('input-port')).inputValue(),'cifras-ble-direct');
  await ble.page.locator(midiId('input-route')).selectOption('observe');
  await ble.page.evaluate(()=>bleFixture.notify([0x80,0x81,0x90,60,100,64,90,0x82,67,80,0x83,0x80,60,0,64,0,67,0]));
@@ -346,6 +364,7 @@ async function run(browser){
  await ble.page.evaluate(()=>bleFixture.notify([0x80,0x82,0x80,60,0,64,0,67,0]));
  await ble.page.locator(midiId('chord')).click();
  await ble.page.waitForFunction(()=>bleFixture.packets.length>=5);
+ await ble.page.locator('#ntvi-midi-toggle').click();
  await ble.page.locator(midiId('ble-connect')).click();
  await ble.page.waitForFunction(()=>!bleFixture.device.gatt.connected);
  const stopped=await ble.page.evaluate(()=>bleFixture.packets.slice(-3).map(bytes=>bytes.slice(2)));
@@ -416,6 +435,7 @@ async function run(browser){
  assert.equal(await range.textContent(),'C2–B3');
  await bass.page.locator('#ntvi-midi-toggle').click();
  await bass.page.locator(midiId('destination')).selectOption('internal');
+ await bass.page.locator('#ntvi-midi-input-toggle').click();
  await bass.page.locator(midiId('input-port')).selectOption('input');
  async function playBassFromMidi(velocity){
   return bass.page.evaluate(velocity=>{
@@ -977,10 +997,10 @@ async function checkAudioRouting(browser){
  await audioPage.waitForFunction(()=>filePlayers.length===3&&filePlayers[1].paused);
  assert.equal(await audioPage.evaluate(()=>audioCalls.starts),liveStarts);
  await preset.selectOption('bass');
- await audioPage.locator('#ntvi-midi-toggle').click();
+ await audioPage.locator('#ntvi-midi-input-toggle').click();
  await audioPage.locator(midiId('refresh')).click();
  await audioPage.locator(midiId('input-port')).selectOption({value:'input'});
- await audioPage.locator('#ntvi-midi-toggle').click();
+ await audioPage.locator('#ntvi-midi-input-toggle').click();
  await audioPage.evaluate(()=>{
   const input=midiFixture.inputs.get('input');
   input.onmidimessage({data:new Uint8Array([0x90,28,64])});

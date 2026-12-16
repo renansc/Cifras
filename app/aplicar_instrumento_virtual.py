@@ -81,7 +81,13 @@ css = r"""
 #nt-vi-panel .ntvi-network{display:none;flex-direction:column;gap:5px;padding:6px;background:#0b1710;border:1px solid #55715b;border-radius:8px;max-height:34%;overflow:auto}
 #nt-vi-panel .ntvi-network.open{display:flex;position:absolute;inset:var(--ntvi-menu-top,42px) 8px 14px;z-index:30;max-height:none;overflow:auto;background:#0b1710f7;box-shadow:0 8px 28px #000b;padding:10px}
 #nt-vi-panel .ntvi-network-row{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
-#ntvi-midi-rtp[hidden]{display:none}
+#ntvi-midi-rtp[hidden],#ntvi-midi-panel [hidden]{display:none!important}
+#nt-vi-panel .ntvi-midi-section{display:grid;gap:7px;min-width:0}
+#nt-vi-panel .ntvi-midi-section h3{margin:0;color:#d4ff9d;font-size:14px}
+#nt-vi-panel .ntvi-midi-section p{margin:0;color:#bed1c1;font-size:11px;line-height:1.35}
+#nt-vi-panel .ntvi-midi-section label{white-space:normal;max-width:100%;flex-wrap:wrap}
+#nt-vi-panel .ntvi-midi-section select{max-width:100%;min-width:0}
+#nt-vi-panel .ntvi-midi-view-button[aria-expanded=true]{border-color:#b8ff56;color:#d4ff9d}
 #nt-vi-panel .ntvi-network textarea{box-sizing:border-box;width:100%;height:62px;resize:vertical;background:#07100d;color:#dff5df;border:1px solid #66836b;border-radius:6px;padding:6px;font:10px monospace}
 #nt-vi-panel .ntvi-network textarea{display:none}
 #nt-vi-panel .ntvi-network.manual-mode textarea{display:block}
@@ -151,7 +157,7 @@ html = html.replace("</head>", "<style>\n" + css + "\n" + fretboard_css + "\n</s
 panel = r"""
 <div id="nt-vi-panel" aria-label="Instrumento virtual">
  <section class="ntvi-shell">
-  <div class="ntvi-head"><span class="ntvi-title">♫ CONTROLADOR MIDI — CIFRAS</span><button type="button" id="ntvi-audio-enable">ATIVAR ÁUDIO</button><button type="button" id="ntvi-fullscreen">TELA CHEIA</button><button type="button" id="ntvi-audio-toggle" aria-controls="ntvi-audio-panel" aria-expanded="false">SAÍDA DE ÁUDIO</button><button type="button" id="ntvi-seq-toggle" aria-controls="ntvi-seq-panel" aria-expanded="false" hidden>Sequenciador</button><button type="button" id="ntvi-midi-toggle" aria-controls="ntvi-midi-panel" aria-expanded="false">MIDI</button><button type="button" id="ntvi-network-toggle">CONEXÃO WI-FI</button><button type="button" id="ntvi-close">FECHAR ✕</button></div>
+  <div class="ntvi-head"><span class="ntvi-title">♫ CONTROLADOR MIDI — CIFRAS</span><button type="button" id="ntvi-audio-enable">ATIVAR ÁUDIO</button><button type="button" id="ntvi-fullscreen">TELA CHEIA</button><button type="button" id="ntvi-audio-toggle" aria-controls="ntvi-audio-panel" aria-expanded="false">SAÍDA DE ÁUDIO</button><button type="button" id="ntvi-seq-toggle" aria-controls="ntvi-seq-panel" aria-expanded="false" hidden>Sequenciador</button><button type="button" id="ntvi-midi-input-toggle" class="ntvi-midi-view-button" aria-controls="ntvi-midi-panel" aria-expanded="false">ENTRADA MIDI</button><button type="button" id="ntvi-midi-toggle" class="ntvi-midi-view-button" aria-controls="ntvi-midi-panel" aria-expanded="false">SAÍDA MIDI</button><button type="button" id="ntvi-network-toggle">CONEXÃO WI-FI</button><button type="button" id="ntvi-close">FECHAR ✕</button></div>
   <div class="ntvi-controls">
    <label>TIMBRE
     <select id="ntvi-preset">
@@ -1128,10 +1134,17 @@ js = r"""
    showAudioPanel(false);
   }
  }
- function showMidiPanel(visible){
-  $('ntvi-midi-panel').classList.toggle('open',visible);
-  $('ntvi-midi-toggle').setAttribute('aria-expanded',String(visible));
-  if(visible){
+ let midiView='';
+ function showMidiPanel(mode){
+  midiView=mode||'';
+  const midiPanel=$('ntvi-midi-panel');
+  midiPanel.classList.toggle('open',Boolean(midiView));
+  $('ntvi-midi-input-settings').hidden=midiView!=='input';
+  $('ntvi-midi-output-settings').hidden=midiView!=='output';
+  $('ntvi-midi-input-toggle').setAttribute('aria-expanded',String(midiView==='input'));
+  $('ntvi-midi-toggle').setAttribute('aria-expanded',String(midiView==='output'));
+  if(midiView){
+   midiPanel.scrollTop=0;
    positionControllerMenus();
    showNetworkPanel(false);
    showAudioPanel(false);
@@ -1199,7 +1212,16 @@ js = r"""
   openController();
  });
  seqToggle.addEventListener('click',()=>showSequencePanel(seqPanel.hidden));
- $('ntvi-midi-toggle').addEventListener('click',()=>showMidiPanel(!$('ntvi-midi-panel').classList.contains('open')));
+ for(const [button,view] of [['ntvi-midi-input-toggle','input'],['ntvi-midi-toggle','output']]){
+  $(button).addEventListener('click',()=>showMidiPanel(midiView===view?'':view));
+ }
+ $('ntvi-midi-panel').addEventListener('keydown',event=>{
+  if(event.key!=='Escape'||!midiView)return;
+  const trigger=$(midiView==='input'?'ntvi-midi-input-toggle':'ntvi-midi-toggle');
+  event.stopPropagation();
+  showMidiPanel(false);
+  trigger.focus();
+ });
  $('ntvi-network-toggle').addEventListener('click',()=>showNetworkPanel(!$('ntvi-network').classList.contains('open')));
  $('ntvi-offer').addEventListener('click',()=>{midi.selectNetwork();makeOffer()});$('ntvi-disconnect').addEventListener('click',disconnectSession);$('ntvi-save-signal').addEventListener('click',saveSignalSetting);
  $('ntvi-copy').addEventListener('click',()=>{const t=$('ntvi-sdp');t.select();if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t.value).then(()=>netState('Código completo copiado')).catch(()=>netState('Selecione e copie o código manualmente'));else netState('Selecione e copie o código manualmente')});
@@ -1303,7 +1325,7 @@ js = r"""
  });
  document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAll();else if(savedSession())resumeSavedSession()});
  updateAudioControls();initSignalSetting();selectInstrument(standaloneTone,false);render();updateHarmony();
- if(midi.readRtpInvite()){openController();showMidiPanel(true)}
+ if(midi.readRtpInvite()){openController();showMidiPanel('output')}
  setTimeout(resumeSavedSession,500);
 })();
 </script>
