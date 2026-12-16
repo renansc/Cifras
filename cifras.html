@@ -620,6 +620,16 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 #ntvi-seq-panel{flex:0 1 auto;min-height:0;max-height:52%;overflow:auto;overscroll-behavior:contain;padding:7px 8px;background:#101f16;border:1px solid #55715b;border-radius:8px;display:grid;gap:6px}
 #nt-vi-panel #ntvi-seq-panel:not([hidden]) ~ .ntvi-keyboard-wrap{min-height:56px}
 #nt-vi-panel .ntvi-head,#nt-vi-panel .ntvi-controls,#nt-vi-panel .ntvi-effects,#ntvi-pads{flex-shrink:0}
+#nt-vi-panel .ntvi-quick-strip{display:flex;flex:none;align-items:stretch;gap:4px;min-width:0}
+#ntvi-quick-pads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;flex:1;min-width:0}
+#ntvi-quick-pads button{min-width:0;min-height:30px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ntvi-quick-pads button[aria-pressed=true]{background:#b8ff56;color:#102013}
+#ntvi-quick-pads button.ntvi-pad-empty{color:#b3c3b5;border-style:dashed}
+#ntvi-quick-edit{flex:none}
+#ntvi-quick-panel h3{margin:0;color:#d4ff9d;font-size:14px}
+#ntvi-quick-panel p{margin:0;font-size:11px;color:#bed1c1;line-height:1.35}
+#ntvi-quick-name{min-width:100px;max-width:100%;background:#172e1c;color:#f2f8f2;border:1px solid #66836b;border-radius:6px;padding:6px;font:inherit}
+#ntvi-quick-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #ntvi-pads:not([hidden]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
 #ntvi-pads button{min-height:34px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #ntvi-pads button:disabled{opacity:.55}
@@ -2695,6 +2705,21 @@ ntMenu('main');
    <label>CHORUS <input type="range" id="ntvi-chorus" min="0" max="100" value="12"></label>
    <label>DELAY <input type="range" id="ntvi-delay" min="0" max="100" value="8"></label>
   </div>
+  <div class="ntvi-quick-strip" role="group" aria-label="Pads de preset do controlador">
+   <div id="ntvi-quick-pads"></div>
+   <button type="button" id="ntvi-quick-edit" aria-controls="ntvi-quick-panel" aria-expanded="false">Editar pads</button>
+   <output id="ntvi-quick-live" aria-live="polite"></output>
+  </div>
+  <section class="ntvi-network" id="ntvi-quick-panel" aria-label="Editar pads de preset">
+   <h3>Presets do controlador</h3>
+   <p>Ajuste o timbre e os efeitos no controlador e salve no pad. Esses presets ficam neste navegador e valem em qualquer música.</p>
+   <div class="ntvi-network-row"><label>PAD <select id="ntvi-quick-slot"><option value="0">Pad 1 (programa 0)</option><option value="1">Pad 2 (programa 1)</option><option value="2">Pad 3 (programa 2)</option><option value="3">Pad 4 (programa 3)</option></select></label>
+   <label>NOME <input id="ntvi-quick-name" maxlength="22" placeholder="Ex.: Piano com reverb" autocomplete="off"></label></div>
+   <div class="ntvi-network-row"><button type="button" id="ntvi-quick-save">Salvar som atual</button><button type="button" id="ntvi-quick-close">Fechar</button></div>
+   <small id="ntvi-quick-current"></small>
+   <p>Para chamar pelo tablet, use os pads em MIDI externo com os programas 0, 1, 2 e 3.</p>
+   <small id="ntvi-quick-edit-status" role="status"></small>
+  </section>
   <div class="ntvi-network" id="ntvi-network"><div class="ntvi-net-state" id="ntvi-net-state">Sem conexão • Wi-Fi local ponto a ponto</div><div class="ntvi-network-row"><label>ENDEREÇO DO SERVIÇO LOCAL <input id="ntvi-signal-url" type="url" value="wss://192.168.200.10:8766" style="min-width:210px;width:260px"></label><button type="button" id="ntvi-save-signal">SALVAR ENDEREÇO</button><button type="button" id="ntvi-offer">GERAR QR DE CONEXÃO</button><button type="button" id="ntvi-disconnect">DESCONECTAR</button></div><small>O endereço salvo fica neste aparelho. A conexão tenta se recuperar ao voltar à página; use DESCONECTAR em qualquer aparelho para encerrar nos dois.</small><div class="ntvi-codebox"><span> CÓDIGO DA SESSÃO </span><strong id="ntvi-session-code">------</strong><small>Leia o QR no pareamento inicial. Depois, a sessão salva pode ser retomada sem ler outro QR.</small></div><div class="ntvi-qr-area"><div id="ntvi-qr" aria-label="QR Code de pareamento"></div><video id="ntvi-qr-video" playsinline muted></video></div><div class="ntvi-network-row"><button type="button" id="ntvi-scan">LER QR CODE</button><button type="button" id="ntvi-stop-scan">PARAR CÂMERA</button><button type="button" id="ntvi-manual-toggle">MOSTRAR CAMPO MANUAL</button><button type="button" id="ntvi-copy">COPIAR CÓDIGO COMPLETO</button></div><textarea id="ntvi-sdp" spellcheck="false" placeholder="Alternativa: cole aqui o código completo recebido..."></textarea></div>
   <section class="ntvi-network" id="ntvi-audio-panel" aria-label="Saída de áudio">
    <div class="ntvi-network-row">
@@ -4489,6 +4514,13 @@ function ntCreateSynthEditor({panel,onPatch,preview,onPresets}){
  refresh();
  return {
   patch:()=>current().draft,
+  setPadPatch(value){
+   const selection=current();
+   selection.selected='';
+   selection.draft=ntSynthPatch(value);
+   refresh();
+   onPatch(selection.draft);
+  },
   patchFor:key=>lookup(key)?.patch,
   tones:()=>[
    ...ntSynthFactory.map(({name},index)=>({name:'Synth · '+name,id:'factory:'+index})),
@@ -5266,6 +5298,21 @@ function ntCreateFileInstrument({volume,synthSettings,onError}){
  let synthWarmup=0, synthPreviewTimer=0;
  const seqPanel=$('ntvi-seq-panel'),seqToggle=$('ntvi-seq-toggle'),presetSelect=$('ntvi-preset');
  const instruments=[...presetSelect.options].filter(option=>option.value!=='synth');
+ const quickStorage='cifras-pads-controlador-v1';
+ const quickFx=['volume','reverb','chorus','delay'];
+ const quickPanel=$('ntvi-quick-panel'),quickEdit=$('ntvi-quick-edit'),quickSlot=$('ntvi-quick-slot');
+ let quickPresets=Array(4).fill(null),quickActive=-1,quickEverApplied=false;
+ try{
+  const saved=JSON.parse(localStorage.getItem(quickStorage)||'null');
+  if(Array.isArray(saved))quickPresets=quickPresets.map((_,i)=>{
+   const value=saved[i];
+   if(!value||typeof value.name!=='string'||![...presetSelect.options].some(option=>option.value===value.tone))return null;
+   if(!value.effects||!quickFx.every(k=>Number.isFinite(value.effects[k])&&value.effects[k]>=0&&value.effects[k]<=100))return null;
+   return {name:value.name.trim().slice(0,22)||'Pad '+(i+1),tone:value.tone,
+    effects:Object.fromEntries(quickFx.map(k=>[k,value.effects[k]])),
+    patch:value.tone==='synth'?ntSynthPatch(value.patch):null};
+  });
+ }catch{}
  let controllerSong=null,standaloneTone='piano';
  try{
   const saved=localStorage.getItem('cifras-timbre-controlador-v1');
@@ -5552,6 +5599,7 @@ function ntCreateFileInstrument({volume,synthSettings,onError}){
    const chorusDelay=audio.createDelay(0.06);chorusDelay.delayTime.value=0.018;chorusWet=audio.createGain();chorusWet.gain.value=0.12;
    const lfo=audio.createOscillator(),depth=audio.createGain();lfo.frequency.value=0.75;depth.gain.value=0.006;lfo.connect(depth);depth.connect(chorusDelay.delayTime);lfo.start();master.connect(chorusDelay);chorusDelay.connect(chorusWet);chorusWet.connect(audioOutput);
    const echo=audio.createDelay(1);echo.delayTime.value=0.28;const feedback=audio.createGain();feedback.gain.value=0.22;delayWet=audio.createGain();delayWet.gain.value=0.08;master.connect(echo);echo.connect(feedback);feedback.connect(echo);echo.connect(delayWet);delayWet.connect(audioOutput);
+   if(quickEverApplied)quickFx.forEach(key=>$('ntvi-'+key).dispatchEvent(new Event('input')));
   }
   if(audio.state!=='running'){
    const context=audio;
@@ -6008,6 +6056,10 @@ function ntCreateFileInstrument({volume,synthSettings,onError}){
  }
  function playIncomingMidi(bytes,origin,sound){
   const status=bytes[0]&0xf0,source=origin+':'+(bytes[0]&15),note=bytes[1],velocity=bytes[2]||0;
+  if(status===0xc0&&bytes.length===2&&sound&&panel.classList.contains('open')){
+   if(Number.isInteger(note)&&note>=0&&note<quickPresets.length&&quickPresets[note])activateQuickPad(note);
+   return;
+  }
   if(status===0x90&&velocity>0)down(note,source,velocity,sound);
   else if(status===0x80||(status===0x90&&velocity===0))up(note,source);
   else if(status===0xb0&&[120,123].includes(note)){
@@ -6104,10 +6156,84 @@ function ntCreateFileInstrument({volume,synthSettings,onError}){
   panel.style.setProperty('--ntvi-menu-top',top+'px');
  }
  if(window.ResizeObserver)new ResizeObserver(positionControllerMenus).observe(controllerHead);
+ function paintQuickPads(){
+  const bar=$('ntvi-quick-pads');
+  if(!bar.childElementCount)for(let index=0;index<4;index++){
+   const button=document.createElement('button');button.type='button';button.id='ntvi-quick-pad-'+(index+1);
+   button.addEventListener('click',()=>{
+    if(!activateQuickPad(index)){showQuickPanel(true,index);$('ntvi-quick-name').focus();}
+   });
+   bar.append(button);
+  }
+  Array.from(bar.children).forEach((button,index)=>{
+   const value=quickPresets[index];
+   button.textContent=value?.name||'Pad '+(index+1);
+   button.classList.toggle('ntvi-pad-empty',!value);
+   button.setAttribute('aria-pressed',String(index===quickActive));
+   button.setAttribute('aria-label','Pad '+(index+1)+(value?': '+value.name:', sem preset salvo'));
+  });
+ }
+ function loadQuickEditor(){
+  const index=Number(quickSlot.value);
+  $('ntvi-quick-name').value=quickPresets[index]?.name||'';
+  $('ntvi-quick-current').textContent='Som atual: '+presetSelect.selectedOptions[0].textContent+' • presets salvos só neste navegador.';
+  $('ntvi-quick-edit-status').textContent='';
+ }
+ function showQuickPanel(visible,index){
+  quickPanel.classList.toggle('open',visible);
+  quickEdit.setAttribute('aria-expanded',String(visible));
+  if(!visible)return;
+  positionControllerMenus();
+  showMidiPanel(false);
+  showNetworkPanel(false);
+  showAudioPanel(false);
+  showSequencePanel(false);
+  showSynthPanel(false);
+  if(Number.isInteger(index))quickSlot.value=String(index);
+  quickPanel.scrollTop=0;
+  loadQuickEditor();
+ }
+ function activateQuickPad(index){
+  const value=quickPresets[index];
+  if(!value)return false;
+  releaseAll();
+  sequence.clearPad();
+  const updatePatch=value.tone==='synth';
+  if(updatePatch)synth.setPadPatch(value.patch);
+  quickActive=index;quickEverApplied=true;
+  selectInstrument(value.tone,false);
+  for(const key of quickFx){
+   const input=$('ntvi-'+key);
+   input.value=String(value.effects[key]);
+   input.dispatchEvent(new Event('input'));
+  }
+  paintQuickPads();
+  $('ntvi-quick-live').textContent='Pad '+(index+1)+' ativado: '+value.name;
+  return true;
+ }
+ quickEdit.addEventListener('click',()=>showQuickPanel(!quickPanel.classList.contains('open')));
+ quickSlot.addEventListener('change',loadQuickEditor);
+ $('ntvi-quick-close').addEventListener('click',()=>{showQuickPanel(false);quickEdit.focus()});
+ $('ntvi-quick-save').addEventListener('click',()=>{
+  const index=Number(quickSlot.value);
+  if(!Number.isInteger(index)||index<0||index>=quickPresets.length)return;
+  const name=$('ntvi-quick-name').value.trim().slice(0,22)||presetSelect.selectedOptions[0].textContent.trim().slice(0,22);
+  const value={name,tone:preset,effects:Object.fromEntries(quickFx.map(key=>[key,Number($('ntvi-'+key).value)])),
+   patch:preset==='synth'?ntSynthPatch(synth.patch()):null};
+  const next=quickPresets.map((previous,i)=>i===index?value:previous);
+  try{localStorage.setItem(quickStorage,JSON.stringify(next))}
+  catch{$('ntvi-quick-edit-status').textContent='O navegador não permitiu salvar o pad.';return}
+  quickPresets=next;quickActive=index;paintQuickPads();
+  showQuickPanel(false);
+  $('ntvi-quick-live').textContent='Pad '+(index+1)+' salvo: '+name;
+  $('ntvi-quick-pad-'+(index+1)).focus();
+ });
+ paintQuickPads();
  function showSequencePanel(visible){
   seqPanel.hidden=!visible;
   seqToggle.setAttribute('aria-expanded',String(visible));
   if(visible){
+   showQuickPanel(false);
    if(window.innerHeight<=440&&!panel.classList.contains('controller-full'))openController(true);
    sequence.refreshTones();
    showSynthPanel(false);
@@ -6120,6 +6246,7 @@ function ntCreateFileInstrument({volume,synthSettings,onError}){
   synthPanel.hidden=!visible;
   synthToggle.setAttribute('aria-expanded',String(visible));
   if(visible){
+   showQuickPanel(false);
    if(window.innerHeight<=440&&!panel.classList.contains('controller-full'))openController(true);
    showSequencePanel(false);
    showMidiPanel(false);
@@ -6137,6 +6264,7 @@ function ntCreateFileInstrument({volume,synthSettings,onError}){
   $('ntvi-midi-input-toggle').setAttribute('aria-expanded',String(midiView==='input'));
   $('ntvi-midi-toggle').setAttribute('aria-expanded',String(midiView==='output'));
   if(midiView){
+   showQuickPanel(false);
    midiPanel.scrollTop=0;
    positionControllerMenus();
    showNetworkPanel(false);
@@ -6148,12 +6276,13 @@ function ntCreateFileInstrument({volume,synthSettings,onError}){
  }
  function showNetworkPanel(visible){
   $('ntvi-network').classList.toggle('open',visible);
-  if(visible){positionControllerMenus();showMidiPanel(false);showAudioPanel(false);showSynthPanel(false);showSequencePanel(false);}
+  if(visible){showQuickPanel(false);positionControllerMenus();showMidiPanel(false);showAudioPanel(false);showSynthPanel(false);showSequencePanel(false);}
  }
  function showAudioPanel(visible){
   $('ntvi-audio-panel').classList.toggle('open',visible);
   $('ntvi-audio-toggle').setAttribute('aria-expanded',String(visible));
   if(visible){
+   showQuickPanel(false);
    positionControllerMenus();
    showMidiPanel(false);
    showNetworkPanel(false);
@@ -6251,6 +6380,7 @@ function ntCreateFileInstrument({volume,synthSettings,onError}){
  });
  synthToggle.addEventListener('click',()=>showSynthPanel(synthPanel.hidden));
  function closeController(){
+  showQuickPanel(false);
   releaseAll();
   stopQrScan();
   showSynthPanel(false);

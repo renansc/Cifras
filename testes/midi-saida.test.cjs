@@ -359,6 +359,16 @@ async function run(browser){
  assert.match(await ble.page.locator(midiId('log')).inputValue(),/Recebido de iPhone simulado .*90 40 5A/);
  assert.equal(await ble.page.evaluate(()=>bleFixture.packets.length),2);
  await ble.page.locator(midiId('input-route')).selectOption('synth');
+ await ble.page.locator('#ntvi-midi-input-toggle').click();
+ await ble.page.locator('#ntvi-quick-edit').click();
+ await ble.page.locator('#ntvi-quick-name').fill('Piano Bluetooth');
+ await ble.page.locator('#ntvi-quick-save').click();
+ await ble.page.locator('#ntvi-preset').selectOption('organ');
+ await ble.page.locator('#ntvi-midi-input-toggle').click();
+ await ble.page.evaluate(()=>bleFixture.notify([0x80,0x81,0xc0,0]));
+ assert.equal(await ble.page.locator('#ntvi-preset').inputValue(),'piano');
+ assert.equal(await ble.page.evaluate(()=>bleFixture.packets.length),2);
+
  await ble.page.evaluate(()=>bleFixture.notify([0x80,0x81,0x90,60,100,64,90,67,80]));
  assert.match(await ble.page.locator('#ntvi-harmony-name').textContent(),/Dó maior/);
  await ble.page.evaluate(()=>bleFixture.notify([0x80,0x82,0x80,60,0,64,0,67,0]));
@@ -457,6 +467,7 @@ async function run(browser){
  assert.equal(fromMidi.releases,4);
  assert.deepEqual(bass.errors,[]);
  await bass.context.close();
+ await checkQuickPresets(browser);
  await checkTranspose(browser);
  await checkInstruments(browser);
  await checkEditableSynth(browser);
@@ -464,6 +475,57 @@ async function run(browser){
  await checkAudioRouting(browser);
  await checkRtp(browser);
  console.log('MIDI, RTP, instrumentos, editor de synth, presets e rotas de áudio verificados.');
+}
+
+async function checkQuickPresets(browser){
+ const {page,context,errors}=await scenario(browser);
+ const timbre=page.locator('#ntvi-preset');
+ const effects=['volume','reverb','chorus','delay'];
+ const names=()=>page.locator('#ntvi-quick-pads button').allTextContents();
+ assert.deepEqual(await names(),['Pad 1','Pad 2','Pad 3','Pad 4']);
+ const save=async(index,name,tone,values,patch)=>{
+  await timbre.selectOption(tone);
+  await page.evaluate(({effects,values,patch})=>{
+   effects.forEach((key,i)=>{const el=document.getElementById('ntvi-'+key);el.value=String(values[i]);el.dispatchEvent(new Event('input'))});
+   if(patch){const field=document.querySelector('#ntvi-synth-cutoff');field.value=String(patch);field.dispatchEvent(new Event('input'))}
+  },{effects,values,patch});
+  if(tone==='synth')await page.locator('#ntvi-synth-toggle').click();
+  await page.locator('#ntvi-quick-edit').click();
+  await page.locator('#ntvi-quick-slot').selectOption(String(index));
+  await page.locator('#ntvi-quick-name').fill(name);
+  await page.locator('#ntvi-quick-save').click();
+ };
+ await save(0,'Piano limpo','piano',[74,12,8,0]);
+ await save(1,'Synth solo','synth',[61,57,22,30],1350);
+ assert.deepEqual(await names(),['Piano limpo','Synth solo','Pad 3','Pad 4']);
+ assert.equal(await page.locator('#ntvi-quick-panel').isVisible(),false);
+ await page.locator('#ntvi-quick-pad-1').click();
+ assert.equal(await timbre.inputValue(),'piano');
+ await page.locator('#ntvi-midi-input-toggle').click();
+ await page.locator(midiId('refresh')).click();
+ await page.locator(midiId('input-port')).selectOption('input');
+ await page.locator(midiId('input-route')).selectOption('synth');
+ const program=number=>page.evaluate(number=>midiFixture.inputs.get('input').onmidimessage({data:new Uint8Array([0xc0,number])}),number);
+ await program(1);
+ assert.equal(await timbre.inputValue(),'synth');
+ assert.equal(await page.locator('#ntvi-quick-pad-2').getAttribute('aria-pressed'),'true');
+ for(const [i,key] of effects.entries())assert.equal(await page.locator('#ntvi-'+key).inputValue(),String([61,57,22,30][i]));
+ assert.equal(await page.locator('#ntvi-synth-cutoff').inputValue(),'1350');
+ assert.equal(await page.locator('#ntvi-midi-input-toggle').getAttribute('aria-expanded'),'true');
+ await program(4);assert.equal(await timbre.inputValue(),'synth');
+ await page.locator(midiId('input-route')).selectOption('observe');
+ await program(0);assert.equal(await timbre.inputValue(),'synth');
+ await page.locator(midiId('input-route')).selectOption('synth');
+ await program(0);assert.equal(await timbre.inputValue(),'piano');
+ assert.deepEqual(await messages(page),[]);
+ await page.reload();
+ await page.getByRole('button',{name:'Instrumento MIDI',exact:true}).click();
+ assert.deepEqual(await names(),['Piano limpo','Synth solo','Pad 3','Pad 4']);
+ await page.locator('#ntvi-quick-pad-2').click();
+ assert.equal(await timbre.inputValue(),'synth');
+ assert.equal(await page.locator('#ntvi-synth-cutoff').inputValue(),'1350');
+ assert.deepEqual(errors,[]);
+ await context.close();
 }
 
 async function checkTranspose(browser){

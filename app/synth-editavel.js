@@ -237,6 +237,13 @@ function ntCreateSynthEditor({panel,onPatch,preview,onPresets}){
  refresh();
  return {
   patch:()=>current().draft,
+  setPadPatch(value){
+   const selection=current();
+   selection.selected='';
+   selection.draft=ntSynthPatch(value);
+   refresh();
+   onPatch(selection.draft);
+  },
   patchFor:key=>lookup(key)?.patch,
   tones:()=>[
    ...ntSynthFactory.map(({name},index)=>({name:'Synth · '+name,id:'factory:'+index})),
