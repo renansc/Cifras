@@ -457,12 +457,45 @@ async function run(browser){
  assert.equal(fromMidi.releases,4);
  assert.deepEqual(bass.errors,[]);
  await bass.context.close();
+ await checkTranspose(browser);
  await checkInstruments(browser);
  await checkEditableSynth(browser);
  await checkSongSequencer(browser);
  await checkAudioRouting(browser);
  await checkRtp(browser);
  console.log('MIDI, RTP, instrumentos, editor de synth, presets e rotas de áudio verificados.');
+}
+
+async function checkTranspose(browser){
+ const {page,context,errors}=await scenario(browser);
+ const up=page.locator('#ntvi-transpose-up'), down=page.locator('#ntvi-transpose-down'), reset=page.locator('#ntvi-transpose-reset');
+ await page.locator('#ntvi-midi-toggle').click();
+ await page.locator(midiId('destination')).selectOption('app');
+ await page.locator(midiId('output-port')).selectOption('virtual');
+ await waitText(page,midiId('state'),'Porta aberta');
+ await page.locator(midiId('monitor')).uncheck();
+ await page.locator('#ntvi-midi-toggle').click();
+ await pointer(page,60,313,'pointerdown');
+ await up.click();
+ assert.equal(await reset.textContent(),'+1');
+ assert.deepEqual((await messages(page)).slice(0,2),[['virtual',0x90,60,100],['virtual',0x80,60,0]]);
+ for(const note of [61,65,68])await pointer(page,note,note+300,'pointerdown');
+ assert.match(await page.locator('#ntvi-harmony-name').textContent(),/Dó♯ maior|Dó# maior/);
+ for(const note of [61,65,68])await pointer(page,note,note+300,'pointerup');
+ assert.deepEqual((await messages(page)).slice(-6).map(x=>x.slice(1)),[[0x90,61,100],[0x90,65,100],[0x90,68,100],[0x80,61,0],[0x80,65,0],[0x80,68,0]]);
+ for(let i=0;i<11;i++)await up.click();
+ assert.equal(await reset.textContent(),'+12');assert.equal(await up.isDisabled(),true);
+ await page.locator('#ntvi-preset').selectOption('drums');
+ assert.equal(await up.isVisible(),false);
+ assert.equal(await page.locator('.ntvi-drum-pad[data-note="36"]').count(),1);
+ await page.locator('#ntvi-preset').selectOption('guitar');
+ assert.equal(await up.isVisible(),true);
+ assert.equal(await page.locator('.ntvi-fret[data-string="1"][data-fret="0"]').getAttribute('data-note'),'76');
+ await reset.click();await down.click();
+ assert.equal(await reset.textContent(),'-1');
+ assert.equal(await page.locator('.ntvi-fret[data-string="1"][data-fret="0"]').getAttribute('data-note'),'63');
+ assert.deepEqual(errors,[]);
+ await context.close();
 }
 
 async function checkInstruments(browser){
